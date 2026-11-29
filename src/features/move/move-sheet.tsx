@@ -77,7 +77,7 @@ export function MoveSheet({
       onOpenChange={(next) => !isPending && onOpenChange(next)}
       title="Mover para…"
       description={summary(nodes)}
-      className="h-[55dvh]"
+      size="full"
       footer={
         <>
           <Button

@@ -7,15 +7,18 @@ import { z } from 'zod'
 import { TagSelector } from '@/components/tag-selector'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 import { nodeNameSchema } from '@/features/node-form/node-form-schema'
 import type { PickedPhoto } from '@/hooks/use-photo-picker'
-import { EMPTY_TAG_SELECTION } from '@/lib/tags'
 import type { TagSelection } from '@/lib/tags'
 
+import { EMPTY_DRAFT } from './batch-entry'
 import type { BatchDraft } from './batch-entry'
 
 const schema = z.object({
   name: nodeNameSchema,
+  isContainer: z.boolean(),
   tags: z.custom<TagSelection>(),
 })
 type Values = z.infer<typeof schema>
@@ -41,14 +44,18 @@ export function BatchCurrentForm({
 }: BatchCurrentFormProps) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: { name: '', tags: EMPTY_TAG_SELECTION },
+    defaultValues: EMPTY_DRAFT,
   })
   const { errors } = form.formState
   const name = useWatch({ control: form.control, name: 'name' })
 
+  const isContainer = useWatch({ control: form.control, name: 'isContainer' })
   const tags = useWatch({ control: form.control, name: 'tags' })
 
-  useEffect(() => onDraftChange({ name, tags }), [name, tags, onDraftChange])
+  useEffect(
+    () => onDraftChange({ name, isContainer, tags }),
+    [name, isContainer, tags, onDraftChange],
+  )
 
   return (
     <form
@@ -104,6 +111,26 @@ export function BatchCurrentForm({
           </div>
         </div>
       </div>
+
+      <Controller
+        control={form.control}
+        name="isContainer"
+        render={({ field }) => (
+          <div className="flex items-start justify-between gap-3 rounded-xl bg-muted/50 p-3">
+            <div className="space-y-1">
+              <Label htmlFor="batch-is-container">Guarda coisas</Label>
+              <p className="text-sm text-muted-foreground">
+                Ligue se tem coisas dentro, como uma caixa ou mochila.
+              </p>
+            </div>
+            <Switch
+              id="batch-is-container"
+              checked={field.value}
+              onCheckedChange={field.onChange}
+            />
+          </div>
+        )}
+      />
 
       <Controller
         control={form.control}

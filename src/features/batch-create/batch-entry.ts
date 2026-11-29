@@ -4,16 +4,25 @@ import type { TagSelection } from '@/lib/tags'
 
 export type BatchStatus = 'uploading' | 'saving' | 'saved' | 'error'
 
-/** O que se preenche para cada foto: nome e etiquetas. */
-export type BatchDraft = { name: string; tags: TagSelection }
+/** O que se preenche para cada foto: nome, se guarda coisas e etiquetas. */
+export type BatchDraft = {
+  name: string
+  isContainer: boolean
+  tags: TagSelection
+}
 
-export const EMPTY_DRAFT: BatchDraft = { name: '', tags: EMPTY_TAG_SELECTION }
+export const EMPTY_DRAFT: BatchDraft = {
+  name: '',
+  isContainer: false,
+  tags: EMPTY_TAG_SELECTION,
+}
 
 /** Um item da fila do cadastro em sequência. */
 export type BatchEntry = {
   id: number
   parentId: number
   name: string
+  isContainer: boolean
   tags: TagSelection
   /** Object URL da miniatura (primeiro a foto recortada, depois a miniatura pequena). */
   thumbUrl: string

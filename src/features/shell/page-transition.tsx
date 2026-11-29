@@ -61,6 +61,9 @@ const variants: Variants = {
 }
 
 /**
+ * `relative` é necessário: `z-index` só vale em elemento posicionado. Sem ele, a
+ * tela que sai (que o `popLayout` torna `absolute`) pintava por cima da nova.
+ *
  * Anima a troca de tela. `children` deve ser o `useOutlet()` calculado no
  * pai: assim a tela que está saindo mantém o próprio conteúdo.
  */
@@ -85,7 +88,7 @@ export function PageTransition({ children }: { children: ReactNode }) {
         initial="enter"
         animate="center"
         exit="exit"
-        className="min-h-[calc(100dvh-5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full bg-background"
+        className="relative min-h-[calc(100dvh-5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full bg-background"
       >
         <Suspense fallback={null}>{children}</Suspense>
       </motion.div>

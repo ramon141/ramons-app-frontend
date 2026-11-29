@@ -65,6 +65,7 @@ export function LendSheet({ node, open, onOpenChange }: LendSheetProps) {
       open={open}
       onOpenChange={(next) => !lending && onOpenChange(next)}
       title="Emprestar ou levar para fora"
+      size="full"
       description={`“${node.name}”`}
       footer={
         <>

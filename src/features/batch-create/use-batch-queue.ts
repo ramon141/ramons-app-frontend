@@ -84,7 +84,7 @@ export function useBatchQueue(
             photoKey: photo.photoKey,
             thumbKey: photo.thumbKey,
             hasQuantity: false,
-            isContainer: false,
+            isContainer: entry.isContainer,
             ...toTagPayload(entry.tags),
           },
           { signal },
@@ -117,7 +117,7 @@ export function useBatchQueue(
 
   /** Entra na fila e começa a enviar na hora. A fila passa a ser dona do `previewUrl`. */
   const add = useCallback(
-    ({ name, tags, blob, previewUrl }: NewEntry) => {
+    ({ name, isContainer, tags, blob, previewUrl }: NewEntry) => {
       const id = nextId.current++
       commit([
         ...entriesRef.current,
@@ -125,6 +125,7 @@ export function useBatchQueue(
           id,
           parentId,
           name,
+          isContainer,
           tags,
           thumbUrl: previewUrl,
           status: 'uploading',

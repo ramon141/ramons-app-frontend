@@ -51,7 +51,7 @@ export function NodeFormSheet({
           onOpenChange(next)
         }}
         title={title}
-        className="max-h-[calc(80dvh-9rem)]"
+        size="full"
         footer={
           <>
             <Button
