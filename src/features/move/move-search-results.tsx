@@ -2,10 +2,10 @@ import { CloudOff, SearchX } from 'lucide-react'
 
 import { useListMoveTargets } from '@/api/generated/nodes/nodes'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { getErrorMessageFromRequest } from '@/lib/request-error'
 
 import { MoveThumb } from './move-folder-browser'
+import { MoveRowsSkeleton } from './move-row-skeleton'
 
 const LIMIT = 50
 
@@ -32,13 +32,7 @@ export function MoveSearchResults({
   )
 
   if (results.isPending) {
-    return (
-      <div className="space-y-2" aria-busy="true">
-        {[0, 1, 2].map((key) => (
-          <Skeleton key={key} className="h-16 rounded-xl" />
-        ))}
-      </div>
-    )
+    return <MoveRowsSkeleton />
   }
   if (results.isError) {
     return (

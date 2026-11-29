@@ -1,5 +1,6 @@
 import { Camera, Loader2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import type { PickedPhoto } from '@/hooks/use-photo-picker'
@@ -7,6 +8,7 @@ import { slideUp, useMotion } from '@/lib/motion'
 
 import { BatchCurrentForm } from './batch-current-form'
 import { BatchEntryRow } from './batch-entry-row'
+import { BatchExitSheet } from './batch-exit-sheet'
 import type { BatchEntry, countBy } from './batch-entry'
 
 type BatchCreateScreenProps = {
@@ -20,6 +22,7 @@ type BatchCreateScreenProps = {
   onSave: (name: string) => void
   onSaveAndFinish: (name: string) => void
   onFinish: () => void
+  onDiscardCurrentAndFinish: () => void
   onRetry: (id: number) => void
   onDiscard: (id: number) => void
 }
@@ -40,10 +43,13 @@ export function BatchCreateScreen({
   onSave,
   onSaveAndFinish,
   onFinish,
+  onDiscardCurrentAndFinish,
   onRetry,
   onDiscard,
 }: BatchCreateScreenProps) {
   const { variants } = useMotion()
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [name, setName] = useState('')
 
   return (
     <motion.div
@@ -68,7 +74,10 @@ export function BatchCreateScreen({
               .join(' · ') || 'Cadastro em sequência'}
           </p>
         </div>
-        <Button onClick={onFinish} disabled={finishing}>
+        <Button
+          onClick={() => (current ? setConfirmOpen(true) : onFinish())}
+          disabled={finishing}
+        >
           {finishing && <Loader2 className="animate-spin" aria-hidden />}
           {finishing ? 'Concluindo…' : 'Concluir'}
         </Button>
@@ -83,6 +92,7 @@ export function BatchCreateScreen({
             onSaveAndFinish={onSaveAndFinish}
             onRedo={onTakePhoto}
             onGallery={onGallery}
+            onNameChange={setName}
           />
         ) : (
           <Button
@@ -120,6 +130,20 @@ export function BatchCreateScreen({
           ))}
         </AnimatePresence>
       </ul>
+
+      <BatchExitSheet
+        open={confirmOpen && !!current}
+        onOpenChange={setConfirmOpen}
+        canSave={!!name.trim()}
+        onSaveAndExit={() => {
+          setConfirmOpen(false)
+          onSaveAndFinish(name.trim())
+        }}
+        onExitWithoutSaving={() => {
+          setConfirmOpen(false)
+          onDiscardCurrentAndFinish()
+        }}
+      />
     </motion.div>
   )
 }

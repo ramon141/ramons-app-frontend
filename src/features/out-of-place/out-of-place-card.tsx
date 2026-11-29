@@ -15,6 +15,10 @@ import { cn } from '@/lib/utils'
 import { OutOfPlaceContents } from './out-of-place-contents'
 import { outSinceLabel } from './out-of-place-time'
 
+/** Caixa do card; o skeleton usa a mesma. */
+export const OUT_OF_PLACE_CARD_CLASS =
+  'flex flex-col gap-2 rounded-xl border bg-card p-3 shadow-sm'
+
 type OutOfPlaceCardProps = {
   node: OutOfPlaceNodeDto
   onStore: (node: OutOfPlaceNodeDto) => void
@@ -45,7 +49,7 @@ export function OutOfPlaceCard({ node, onStore }: OutOfPlaceCardProps) {
       <SwipeCard action={swipe}>
         <article
           className={cn(
-            'flex flex-col gap-2 rounded-xl border bg-card p-3 shadow-sm',
+            OUT_OF_PLACE_CARD_CLASS,
             overdue &&
               'border-2 border-warning bg-warning-soft shadow-md ring-2 ring-warning/30',
           )}

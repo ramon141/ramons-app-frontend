@@ -9,6 +9,7 @@ import { PageHeader } from '@/components/page-header'
 import { PullIndicator } from '@/components/pull-indicator'
 import { SegmentedFilter } from '@/components/segmented-filter'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { usePullToRefresh } from '@/hooks/use-pull-to-refresh'
 import { stagger, useMotion } from '@/lib/motion'
 import { runWithUndo } from '@/lib/run-with-undo'
@@ -55,13 +56,27 @@ export function LentScreen() {
   }
 
   const all = (query.data ?? []).filter((node) => !returned.includes(node.id))
+  const filterBar = (
+    <SegmentedFilter
+      label="Filtrar por tipo"
+      options={FILTERS}
+      value={filter}
+      onChange={setFilter}
+    />
+  )
   const shown = all.filter((node) => filter === 'todos' || node.type === filter)
 
   return (
     <main>
       <PageHeader
         title="Emprestados"
-        subtitle={subtitleOf(all.length)}
+        subtitle={
+          query.isPending ? (
+            <Skeleton className="mt-0.5 h-4 w-20" />
+          ) : (
+            subtitleOf(all.length)
+          )
+        }
         back="/mais"
         actions={
           <Button
@@ -78,7 +93,7 @@ export function LentScreen() {
       <PullIndicator distance={pull.distance} refreshing={pull.refreshing} />
 
       {query.isPending ? (
-        <LentSkeleton />
+        <LentSkeleton filter={filterBar} />
       ) : query.isError ? (
         <EmptyState
           icon={CloudOff}
@@ -98,12 +113,7 @@ export function LentScreen() {
         />
       ) : (
         <div className="space-y-3 px-page pb-section">
-          <SegmentedFilter
-            label="Filtrar por tipo"
-            options={FILTERS}
-            value={filter}
-            onChange={setFilter}
-          />
+          {filterBar}
           {shown.length === 0 ? (
             <p className="py-section text-center text-sm text-muted-foreground">
               Nada nesse filtro.

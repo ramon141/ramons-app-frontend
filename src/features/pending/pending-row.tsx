@@ -9,6 +9,10 @@ import { Button } from '@/components/ui/button'
 import { exitCollapse, slideUp, useMotion } from '@/lib/motion'
 import { prefetchNode } from '@/lib/prefetch-node'
 
+/** Caixa da linha; o skeleton usa a mesma. */
+export const PENDING_ROW_CLASS =
+  'space-y-2 rounded-xl border bg-card p-3 shadow-sm'
+
 type PendingRowProps = {
   place: PendingPlaceDto
   /** Só os lugares sem foto têm "Adicionar foto". */
@@ -26,7 +30,7 @@ export function PendingRow({ place, onAddPhoto, busy }: PendingRowProps) {
       exit={exitCollapse}
       className="pb-3"
     >
-      <div className="space-y-2 rounded-xl border bg-card p-3 shadow-sm">
+      <div className={PENDING_ROW_CLASS}>
         <div className="flex items-center gap-3">
           <div className="w-16 shrink-0">
             <Thumb src={place.thumbUrl} alt="" kind="lugar" />

@@ -13,6 +13,9 @@ import { prefetchNode } from '@/lib/prefetch-node'
 
 const MAX_TAGS = 3
 
+/** Caixa do resultado; o skeleton usa a mesma. */
+export const SEARCH_ROW_CLASS = 'rounded-xl border bg-card p-2 shadow-sm'
+
 type SearchResultRowProps = {
   node: NodeDetailDto
   query: string
@@ -31,10 +34,7 @@ export function SearchResultRow({ node, query, onOpen }: SearchResultRowProps) {
     })
 
   return (
-    <motion.li
-      variants={variants(slideUp)}
-      className="rounded-xl border bg-card p-2 shadow-sm"
-    >
+    <motion.li variants={variants(slideUp)} className={SEARCH_ROW_CLASS}>
       <Link
         to={nodeHref(node)}
         draggable={false}

@@ -54,6 +54,10 @@ export type NodeCardProps = {
 
 const MAX_TAGS = 2
 
+/** Caixa do card; o skeleton usa a mesma. */
+export const NODE_CARD_SHELL =
+  'flex h-full flex-col gap-2 rounded-xl border bg-card p-2 shadow-sm'
+
 function Indicator({
   icon: Icon,
   children,
@@ -118,7 +122,8 @@ export function NodeCard({
           onPointerDown={warm}
           onFocus={warm}
           className={cn(
-            'flex h-full flex-col gap-2 rounded-xl border bg-card p-2 shadow-sm transition-colors outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-3 focus-visible:ring-ring/50',
+            NODE_CARD_SHELL,
+            'transition-colors outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-3 focus-visible:ring-ring/50',
             selection?.selected && 'border-primary ring-2 ring-primary',
           )}
         >

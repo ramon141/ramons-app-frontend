@@ -7,6 +7,10 @@ import { TagChip } from '@/components/tag-chip'
 import { Button } from '@/components/ui/button'
 import { exitCollapse, slideUp, useMotion } from '@/lib/motion'
 
+/** Caixa da linha; o skeleton usa a mesma. */
+export const TAG_ROW_CLASS =
+  'flex items-center rounded-xl border bg-card pl-3 shadow-sm'
+
 type TagRowProps = {
   tag: TagDto
   onEdit: (tag: TagDto) => void
@@ -28,7 +32,7 @@ export function TagRow({ tag, onEdit, onDelete }: TagRowProps) {
       exit={exitCollapse}
       className="pb-2"
     >
-      <div className="flex items-center rounded-xl border bg-card pl-3 shadow-sm">
+      <div className={TAG_ROW_CLASS}>
         <Link
           to={`/buscar?tags=${tag.id}`}
           draggable={false}

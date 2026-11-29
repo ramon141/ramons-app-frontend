@@ -15,7 +15,6 @@ import { normalizeTagName } from '@/lib/tags'
 import type { TagSelection } from '@/lib/tags'
 
 const MAX_NAME_LENGTH = 50
-const MAX_SUGGESTIONS = 12
 
 type TagSelectorProps = {
   value: TagSelection
@@ -145,12 +144,12 @@ export function TagSelector({ value, onChange, className }: TagSelectorProps) {
         </p>
       )}
 
-      {matches.length > 0 && (wanted !== '' || value.existing.length === 0) && (
+      {matches.length > 0 && (
         <ul
           aria-label="Etiquetas existentes"
           className="mt-2 flex flex-wrap gap-2"
         >
-          {matches.slice(0, MAX_SUGGESTIONS).map((tag) => (
+          {matches.map((tag) => (
             <li key={tag.id}>
               <button
                 type="button"

@@ -21,6 +21,8 @@ type BottomSheetProps = {
   /** Área fixa embaixo (botões de ação). */
   footer?: ReactNode
   className?: string
+  /** Abre acima de telas cheias (z-60), como o cadastro em sequência. */
+  elevated?: boolean
 }
 
 /**
@@ -35,13 +37,15 @@ export function BottomSheet({
   children,
   footer,
   className,
+  elevated = false,
 }: BottomSheetProps) {
   const { reduced, transition: resolve } = useMotion()
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
-        className="rounded-t-2xl"
+        className={cn('rounded-t-2xl', elevated && 'z-70')}
+        overlayClassName={elevated ? 'z-70' : undefined}
         // telas cheias abertas por cima (ex.: recorte de foto) não fecham o sheet
         onInteractOutside={(event) => {
           if (

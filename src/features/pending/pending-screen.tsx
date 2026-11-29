@@ -11,6 +11,7 @@ import { useGetPending } from '@/api/generated/history/history'
 import { EmptyState } from '@/components/empty-state'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
 import { PendingSection } from './pending-section'
@@ -39,13 +40,17 @@ export function PendingScreen() {
       <PageHeader
         title="Pendências"
         subtitle={
-          query.data
-            ? total === 0
-              ? 'Nada pendente'
-              : total === 1
-                ? '1 lugar para resolver'
-                : `${total} lugares para resolver`
-            : undefined
+          query.data ? (
+            total === 0 ? (
+              'Nada pendente'
+            ) : total === 1 ? (
+              '1 lugar para resolver'
+            ) : (
+              `${total} lugares para resolver`
+            )
+          ) : query.isPending ? (
+            <Skeleton className="mt-0.5 h-4 w-28" />
+          ) : undefined
         }
         back="/mais"
         actions={

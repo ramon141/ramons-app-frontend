@@ -7,7 +7,8 @@ import { cn } from '@/lib/utils'
 
 type PageHeaderProps = {
   title: string
-  subtitle?: string
+  /** Texto ou um `Skeleton` enquanto o dado carrega. */
+  subtitle?: ReactNode
   /** `true` volta no histórico; uma string leva a essa rota. */
   back?: boolean | string
   /** Ações à direita (botões de ícone). */
@@ -55,7 +56,9 @@ export function PageHeader({
           {title}
         </h1>
         {subtitle && (
-          <p className="truncate text-sm text-muted-foreground">{subtitle}</p>
+          <div className="truncate text-sm text-muted-foreground">
+            {subtitle}
+          </div>
         )}
       </div>
 

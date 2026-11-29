@@ -42,6 +42,10 @@ const ACTIONS: Record<
   },
 }
 
+/** Caixa da linha; o skeleton usa a mesma. */
+export const RECENT_ROW_CLASS =
+  'flex min-h-tap items-center gap-3 rounded-xl border bg-card p-2 shadow-sm'
+
 /** Linha de um nó recente: miniatura, nome, ação, tempo e caminho. */
 export function RecentRow({ node }: { node: RecentNodeDto }) {
   const { variants } = useMotion()
@@ -55,7 +59,10 @@ export function RecentRow({ node }: { node: RecentNodeDto }) {
         draggable={false}
         onPointerEnter={() => prefetchNode({ id: node.id, kind: node.kind })}
         onPointerDown={() => prefetchNode({ id: node.id, kind: node.kind })}
-        className="flex min-h-tap items-center gap-3 rounded-xl border bg-card p-2 shadow-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted"
+        className={cn(
+          RECENT_ROW_CLASS,
+          'transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:bg-muted',
+        )}
       >
         <div className="w-14 shrink-0">
           <Thumb src={node.thumbUrl} alt="" kind={node.kind} />

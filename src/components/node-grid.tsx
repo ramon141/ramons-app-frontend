@@ -28,6 +28,10 @@ const cell: Variants = {
   }),
 }
 
+/** Colunas da grade; o skeleton usa as mesmas. */
+export const NODE_GRID_CLASS =
+  'grid grid-cols-2 gap-3 px-page sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
+
 type NodeGridProps = {
   nodes: NodeCardData[]
   /**
@@ -128,10 +132,7 @@ export function NodeGrid({
     <motion.ul
       initial="hidden"
       animate="visible"
-      className={cn(
-        'grid grid-cols-2 gap-3 px-page sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5',
-        className,
-      )}
+      className={cn(NODE_GRID_CLASS, className)}
     >
       <AnimatePresence mode="popLayout">
         {nodes.map((node, index) => (

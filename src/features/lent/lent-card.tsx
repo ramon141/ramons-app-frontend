@@ -16,6 +16,10 @@ const TYPE = {
   fora_de_casa: { label: 'Fora de casa', icon: Plane, who: 'Em' },
 } as const
 
+/** Caixa do card; o skeleton usa a mesma. */
+export const LENT_CARD_CLASS =
+  'flex flex-col gap-2 rounded-xl border bg-card p-3 shadow-sm'
+
 type LentCardProps = {
   node: LentNodeDto
   onReturn: (node: LentNodeDto) => void
@@ -47,7 +51,7 @@ export function LentCard({ node, onReturn }: LentCardProps) {
           onTrigger: () => onReturn(node),
         }}
       >
-        <article className="flex flex-col gap-2 rounded-xl border bg-card p-3 shadow-sm">
+        <article className={LENT_CARD_CLASS}>
           <div className="flex gap-3">
             <Link
               to={nodeHref(node)}

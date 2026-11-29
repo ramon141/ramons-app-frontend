@@ -1,3 +1,4 @@
+import { NodeGridSkeleton } from '@/components/node-card-skeleton'
 import { Skeleton } from '@/components/ui/skeleton'
 
 /** Esqueleto da tela de lugar: cabeçalho, trilha, capa e grade. */
@@ -12,11 +13,7 @@ export function PlaceSkeleton() {
       <div className="mx-auto mb-section max-w-sm px-page">
         <Skeleton className="aspect-square w-full rounded-2xl" />
       </div>
-      <div className="grid grid-cols-2 gap-3 px-page">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="aspect-square rounded-xl" />
-        ))}
-      </div>
+      <NodeGridSkeleton />
     </div>
   )
 }

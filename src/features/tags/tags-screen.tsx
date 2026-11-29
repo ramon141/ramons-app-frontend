@@ -9,6 +9,7 @@ import { ConfirmSheet } from '@/components/confirm-sheet'
 import { EmptyState } from '@/components/empty-state'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { stagger, useMotion } from '@/lib/motion'
 import { getErrorMessageFromRequest } from '@/lib/request-error'
 import { toastPromise } from '@/lib/toast-promise'
@@ -68,11 +69,15 @@ export function TagsScreen() {
       <PageHeader
         title="Etiquetas"
         subtitle={
-          query.data
-            ? tags.length === 1
-              ? '1 etiqueta'
-              : `${tags.length} etiquetas`
-            : undefined
+          query.data ? (
+            tags.length === 1 ? (
+              '1 etiqueta'
+            ) : (
+              `${tags.length} etiquetas`
+            )
+          ) : query.isPending ? (
+            <Skeleton className="mt-0.5 h-4 w-24" />
+          ) : undefined
         }
         back="/mais"
       />

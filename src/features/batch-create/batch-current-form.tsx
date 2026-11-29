@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Camera, Images } from 'lucide-react'
+import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { z } from 'zod'
 
@@ -17,6 +18,8 @@ type BatchCurrentFormProps = {
   onSaveAndFinish: (name: string) => void
   onRedo: () => void
   onGallery: () => void
+  /** Avisa o nome digitado (a tela usa ao concluir com item em edição). */
+  onNameChange: (name: string) => void
 }
 
 /** Foto recém-recortada + nome. Enter salva e abre a câmera de novo. */
@@ -26,6 +29,7 @@ export function BatchCurrentForm({
   onSaveAndFinish,
   onRedo,
   onGallery,
+  onNameChange,
 }: BatchCurrentFormProps) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
@@ -33,6 +37,8 @@ export function BatchCurrentForm({
   })
   const { errors } = form.formState
   const name = useWatch({ control: form.control, name: 'name' })
+
+  useEffect(() => onNameChange(name), [name, onNameChange])
 
   return (
     <form

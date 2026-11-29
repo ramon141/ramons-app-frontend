@@ -2,8 +2,8 @@ import { CloudOff } from 'lucide-react'
 
 import type { NodeSelection } from '@/components/node-selection'
 import { EmptyState } from '@/components/empty-state'
+import { NodeGridSkeleton } from '@/components/node-card-skeleton'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 
 import { PlaceContents } from './place-contents'
 import { usePlaceChildren } from './use-place-data'
@@ -25,13 +25,7 @@ export function NodeChildren({
   const children = usePlaceChildren(id)
 
   if (children.isPending) {
-    return (
-      <div className="grid grid-cols-2 gap-3 px-page" aria-busy="true">
-        {Array.from({ length: 4 }, (_, index) => (
-          <Skeleton key={index} className="aspect-square rounded-xl" />
-        ))}
-      </div>
-    )
+    return <NodeGridSkeleton />
   }
   if (children.isError) {
     return (

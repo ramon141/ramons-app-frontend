@@ -4,9 +4,10 @@ import { useGetNode, useGetNodeChildren } from '@/api/generated'
 import type { NodeDto } from '@/api/generated/model'
 import { Photo } from '@/components/photo'
 import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { plural } from '@/features/place/node-links'
 import { getErrorMessageFromRequest } from '@/lib/request-error'
+
+import { MoveRowsSkeleton } from './move-row-skeleton'
 
 type MoveFolderBrowserProps = {
   folderId: number
@@ -80,13 +81,7 @@ export function MoveFolderBrowser({
         </ol>
       </nav>
 
-      {children.isPending && (
-        <div className="space-y-2" aria-busy="true">
-          {[0, 1, 2].map((key) => (
-            <Skeleton key={key} className="h-16 rounded-xl" />
-          ))}
-        </div>
-      )}
+      {children.isPending && <MoveRowsSkeleton />}
       {children.isError && (
         <div className="flex flex-col items-center gap-3 py-6 text-center">
           <CloudOff className="size-8 text-muted-foreground" aria-hidden />

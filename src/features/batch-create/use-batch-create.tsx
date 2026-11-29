@@ -107,6 +107,12 @@ export function useBatchCreate(parentId: number): {
     settle()
   }
 
+  /** Descarta a foto em edição e conclui; o que já está na fila continua. */
+  function discardCurrentAndFinish() {
+    setCurrentPhoto(null)
+    finish()
+  }
+
   const node = (
     <>
       {picker.portal}
@@ -124,6 +130,7 @@ export function useBatchCreate(parentId: number): {
             onSave={(name) => save(name, false)}
             onSaveAndFinish={(name) => save(name, true)}
             onFinish={finish}
+            onDiscardCurrentAndFinish={discardCurrentAndFinish}
             onRetry={queue.retry}
             onDiscard={queue.discard}
           />

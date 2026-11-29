@@ -7,6 +7,7 @@ import type { OutOfPlaceNodeDto } from '@/api/generated/model'
 import { EmptyState } from '@/components/empty-state'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
+import { Skeleton } from '@/components/ui/skeleton'
 import { useOutOfPlaceBadge } from '@/features/shell/out-of-place-badge-context'
 import { runWithUndo } from '@/lib/run-with-undo'
 import { cn } from '@/lib/utils'
@@ -56,7 +57,13 @@ export function OutOfPlaceScreen() {
     <main>
       <PageHeader
         title="Fora do lugar"
-        subtitle={subtitleOf(count)}
+        subtitle={
+          query.isPending ? (
+            <Skeleton className="mt-0.5 h-4 w-32" />
+          ) : (
+            subtitleOf(count)
+          )
+        }
         actions={
           <Button
             variant="ghost"
