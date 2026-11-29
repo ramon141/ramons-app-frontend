@@ -7,11 +7,9 @@
  */
 
 /**
- * Token JWT emitido no login
+ * Sessão iniciada. O JWT vai em cookie HttpOnly, nunca no corpo.
  */
 export interface LoginResponseDto {
-  /** Enviar em `Authorization: Bearer`. */
-  token: string;
-  /** Quando o token expira (ISO 8601). */
+  /** Quando a sessão expira (ISO 8601). */
   expiresAt: string;
 }

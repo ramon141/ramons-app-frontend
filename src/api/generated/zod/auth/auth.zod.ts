@@ -23,15 +23,20 @@ export const LoginBody = zod.object({
 }).describe('Corpo de POST /auth/login')
 
 export const LoginResponse = zod.object({
-  "token": zod.string().describe('Enviar em `Authorization: Bearer`.'),
-  "expiresAt": zod.iso.datetime({"offset":true}).describe('Quando o token expira (ISO 8601).')
-}).describe('Token JWT emitido no login')
+  "expiresAt": zod.iso.datetime({"offset":true}).describe('Quando a sessão expira (ISO 8601).')
+}).describe('Sessão iniciada. O JWT vai em cookie HttpOnly, nunca no corpo.')
+
+/**
+ * @summary Sair (apaga o cookie de sessão)
+ */
+export const LogoutResponse = zod.void()
 
 /**
  * @summary Usuário autenticado
  */
 export const GetMeResponse = zod.object({
   "id": zod.int(),
-  "username": zod.string()
+  "username": zod.string(),
+  "expiresAt": zod.iso.datetime({"offset":true}).describe('Quando a sessão expira (ISO 8601).')
 }).describe('Usuário autenticado')
 

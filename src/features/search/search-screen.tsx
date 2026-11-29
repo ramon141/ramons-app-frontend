@@ -49,7 +49,7 @@ export function SearchScreen() {
   return (
     <main>
       <PageHeader title="Buscar" />
-      <div className="space-y-3 px-page pb-section">
+      <div className="space-y-3 px-page pt-1 pb-section">
         <SearchBar
           value={text}
           onChange={setText}

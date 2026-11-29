@@ -78,7 +78,7 @@ export function MoreScreen() {
         destructive
         onConfirm={() => {
           setConfirming(false)
-          logout()
+          void logout()
         }}
       />
     </main>

@@ -48,7 +48,7 @@ export function OutOfPlaceSection({
         variants={variants(stagger)}
         initial="hidden"
         animate="visible"
-        className="md:grid md:grid-cols-2 md:items-start md:gap-x-3"
+        className="md:grid md:grid-cols-2 md:gap-x-3"
       >
         <AnimatePresence initial={false}>
           {nodes.map((node) => (

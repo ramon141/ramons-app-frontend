@@ -12,4 +12,6 @@
 export interface MeDto {
   id: number;
   username: string;
+  /** Quando a sessão expira (ISO 8601). */
+  expiresAt: string;
 }

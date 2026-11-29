@@ -3,13 +3,15 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock'
 import type { PickedPhoto } from '@/hooks/use-photo-picker'
 import { slideUp, useMotion } from '@/lib/motion'
 
 import { BatchCurrentForm } from './batch-current-form'
 import { BatchEntryRow } from './batch-entry-row'
 import { BatchExitSheet } from './batch-exit-sheet'
-import type { BatchEntry, countBy } from './batch-entry'
+import { EMPTY_DRAFT } from './batch-entry'
+import type { BatchDraft, BatchEntry, countBy } from './batch-entry'
 
 type BatchCreateScreenProps = {
   entries: BatchEntry[]
@@ -19,8 +21,8 @@ type BatchCreateScreenProps = {
   finishing: boolean
   onTakePhoto: () => void
   onGallery: () => void
-  onSave: (name: string) => void
-  onSaveAndFinish: (name: string) => void
+  onSave: (draft: BatchDraft) => void
+  onSaveAndFinish: (draft: BatchDraft) => void
   onFinish: () => void
   onDiscardCurrentAndFinish: () => void
   onRetry: (id: number) => void
@@ -48,8 +50,10 @@ export function BatchCreateScreen({
   onDiscard,
 }: BatchCreateScreenProps) {
   const { variants } = useMotion()
+  useBodyScrollLock()
+  const isEmpty = entries.length === 0
   const [confirmOpen, setConfirmOpen] = useState(false)
-  const [name, setName] = useState('')
+  const [draft, setDraft] = useState<BatchDraft>(EMPTY_DRAFT)
 
   return (
     <motion.div
@@ -75,15 +79,16 @@ export function BatchCreateScreen({
           </p>
         </div>
         <Button
+          variant={isEmpty ? 'outline' : 'default'}
           onClick={() => (current ? setConfirmOpen(true) : onFinish())}
           disabled={finishing}
         >
           {finishing && <Loader2 className="animate-spin" aria-hidden />}
-          {finishing ? 'Concluindo…' : 'Concluir'}
+          {finishing ? 'Concluindo…' : isEmpty ? 'Cancelar' : 'Concluir'}
         </Button>
       </header>
 
-      <div className="px-page py-3">
+      <div className="max-h-[60dvh] overflow-y-auto px-page py-3">
         {current ? (
           <BatchCurrentForm
             key={current.previewUrl}
@@ -92,7 +97,7 @@ export function BatchCreateScreen({
             onSaveAndFinish={onSaveAndFinish}
             onRedo={onTakePhoto}
             onGallery={onGallery}
-            onNameChange={setName}
+            onDraftChange={setDraft}
           />
         ) : (
           <Button
@@ -108,7 +113,7 @@ export function BatchCreateScreen({
             )}
             {preparing
               ? 'Preparando…'
-              : entries.length === 0
+              : isEmpty
                 ? 'Tirar a primeira foto'
                 : 'Tirar a próxima foto'}
           </Button>
@@ -134,10 +139,10 @@ export function BatchCreateScreen({
       <BatchExitSheet
         open={confirmOpen && !!current}
         onOpenChange={setConfirmOpen}
-        canSave={!!name.trim()}
+        canSave={!!draft.name.trim()}
         onSaveAndExit={() => {
           setConfirmOpen(false)
-          onSaveAndFinish(name.trim())
+          onSaveAndFinish({ ...draft, name: draft.name.trim() })
         }}
         onExitWithoutSaving={() => {
           setConfirmOpen(false)

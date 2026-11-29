@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { clearSession, emitUnauthorized, getToken } from '@/lib/auth-storage'
+import { emitUnauthorized } from '@/lib/auth-events'
 
 /**
  * Mutator do Orval (httpClient fetch). A API fica em outro domínio:
@@ -8,7 +8,8 @@ import { clearSession, emitUnauthorized, getToken } from '@/lib/auth-storage'
  */
 export const API_URL = import.meta.env.VITE_API_URL
 
-const LOGIN_PATH = '/auth/login'
+/** Rotas de sessão tratam o próprio 401 (login errado, sem sessão ao abrir). */
+const AUTH_PATH = '/auth/'
 
 const errorEnvelopeSchema = z.object({
   error: z.object({
@@ -89,14 +90,17 @@ export async function apiClient<T>(
   options: RequestInit = {},
 ): Promise<T> {
   const headers = new Headers(options.headers)
-  const token = getToken()
-  if (token) headers.set('Authorization', `Bearer ${token}`)
   // multipart: o navegador define o Content-Type (com o boundary)
   if (options.body instanceof FormData) headers.delete('Content-Type')
 
   let response: Response
   try {
-    response = await fetch(`${API_URL}${url}`, { ...options, headers })
+    response = await fetch(`${API_URL}${url}`, {
+      ...options,
+      headers,
+      // a sessão é um cookie HttpOnly: o navegador o envia, o JS nunca o lê
+      credentials: 'include',
+    })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') {
       throw error
@@ -110,8 +114,7 @@ export async function apiClient<T>(
   const body = parseJson(await response.text())
 
   if (!response.ok) {
-    if (response.status === 401 && !url.startsWith(LOGIN_PATH)) {
-      clearSession()
+    if (response.status === 401 && !url.startsWith(AUTH_PATH)) {
       emitUnauthorized()
     }
     throw buildError(response.status, body)

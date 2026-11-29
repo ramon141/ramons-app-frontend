@@ -6,9 +6,10 @@ type LocationState = { from?: string } | null
 
 /** Sem sessão → /login, guardando a rota pedida para voltar depois. */
 export function ProtectedRoute() {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
 
+  if (isLoading) return null
   if (!isAuthenticated) {
     const from = location.pathname + location.search + location.hash
     return <Navigate to="/login" replace state={{ from }} />
@@ -18,9 +19,10 @@ export function ProtectedRoute() {
 
 /** Logado em /login → volta para a rota pedida (ou início). */
 export function PublicOnlyRoute() {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
 
+  if (isLoading) return null
   if (isAuthenticated) {
     const state = location.state as LocationState
     return <Navigate to={state?.from ?? '/'} replace />

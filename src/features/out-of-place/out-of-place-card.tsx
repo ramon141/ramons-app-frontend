@@ -50,6 +50,7 @@ export function OutOfPlaceCard({ node, onStore }: OutOfPlaceCardProps) {
         <article
           className={cn(
             OUT_OF_PLACE_CARD_CLASS,
+            'h-full', // lado a lado, o menor estica até a altura do maior
             overdue &&
               'border-2 border-warning bg-warning-soft shadow-md ring-2 ring-warning/30',
           )}
@@ -106,7 +107,7 @@ export function OutOfPlaceCard({ node, onStore }: OutOfPlaceCardProps) {
           <Button
             type="button"
             size="lg"
-            className="min-h-tap w-full"
+            className="mt-auto min-h-tap w-full"
             onClick={() => onStore(node)}
           >
             <PackageCheck aria-hidden />

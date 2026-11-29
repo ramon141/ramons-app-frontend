@@ -51,7 +51,7 @@ Rode `api:generate` sempre que o backend mudar (com o backend rodando). Commite 
 
 - Hooks e tipos: `src/api/generated/<tag>/` e `src/api/generated/model`.
 - Schemas zod: `src/api/generated/zod`.
-- Mutator (`src/api/client.ts`): base em `VITE_API_URL`, `Authorization: Bearer` (token em `src/lib/auth-storage.ts`), multipart no upload, erros como `ApiError { status, code?, message, details?, data? }`. Em 401 limpa o token e dispara o evento de `onUnauthorized`.
+- Mutator (`src/api/client.ts`): base em `VITE_API_URL`, `credentials: 'include'` (a sessão é um cookie HttpOnly, o JS não lê o token), multipart no upload, erros como `ApiError { status, code?, message, details?, data? }`. Em 401 (fora de `/auth/`) dispara o evento de `onUnauthorized` (`src/lib/auth-events.ts`).
 
 ## Cache (TanStack Query)
 
@@ -65,7 +65,7 @@ src/api/          cliente, query-keys e código gerado
 src/components/   componentes (ui/ = shadcn)
 src/features/     código por área
 src/pages/        telas
-src/lib/          utilitários (motion, dayjs, auth-storage, label-colors)
+src/lib/          utilitários (motion, dayjs, auth-events, label-colors)
 src/hooks/        hooks
 ```
 
@@ -147,5 +147,5 @@ Quem estava com o app aberto durante a troca recebe uma tela "Recarregar" se uma
 
 - Sem service worker/PWA offline: o app precisa de conexão. O `manifest` permite só "adicionar à tela inicial".
 - `VITE_API_URL` é fixa por build (uma imagem por ambiente).
-- O token fica no `localStorage` (JWT de 30 dias, sem refresh); ao expirar ou dar 401, volta ao login.
+- O JWT (30 dias, sem refresh) fica em cookie `HttpOnly` definido pela API; o app descobre a sessão com `GET /auth/me` ao abrir. Ao expirar ou dar 401, volta ao login. `COOKIE_SECURE`/`COOKIE_SAME_SITE` no backend; front e API precisam estar no mesmo site (ex.: `app.x.com` e `api.x.com`) com `SameSite=lax`, ou sites distintos com `none`.
 - Fotos do iPhone em HEIC/HEVC podem ser recusadas pelo backend (415); o app recorta e comprime no navegador antes de enviar.

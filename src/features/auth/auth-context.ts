@@ -3,9 +3,11 @@ import { createContext, useContext } from 'react'
 import type { LoginRequest } from '@/api/generated/model'
 
 export type AuthContextValue = {
+  /** Verificando se já existe sessão (cookie) ao abrir o app. */
+  isLoading: boolean
   isAuthenticated: boolean
   login: (credentials: LoginRequest) => Promise<void>
-  logout: () => void
+  logout: () => Promise<void>
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

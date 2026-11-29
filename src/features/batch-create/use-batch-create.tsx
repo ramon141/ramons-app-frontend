@@ -8,6 +8,7 @@ import { usePhotoPicker } from '@/hooks/use-photo-picker'
 import type { PickedPhoto } from '@/hooks/use-photo-picker'
 
 import { BatchCreateScreen } from './batch-create-screen'
+import type { BatchDraft } from './batch-entry'
 import { useBatchQueue } from './use-batch-queue'
 
 function savedMessage(count: number) {
@@ -92,10 +93,10 @@ export function useBatchCreate(parentId: number): {
   }
 
   /** Entrega a foto atual à fila (que passa a cuidar do object URL). */
-  function save(name: string, andFinish: boolean) {
+  function save(draft: BatchDraft, andFinish: boolean) {
     const photo = currentRef.current
     if (!photo) return
-    queue.add({ name, blob: photo.blob, previewUrl: photo.previewUrl })
+    queue.add({ ...draft, blob: photo.blob, previewUrl: photo.previewUrl })
     currentRef.current = null
     setCurrent(null)
     if (andFinish) finish()
@@ -127,8 +128,8 @@ export function useBatchCreate(parentId: number): {
             finishing={finishing}
             onTakePhoto={picker.openCamera}
             onGallery={picker.openGallery}
-            onSave={(name) => save(name, false)}
-            onSaveAndFinish={(name) => save(name, true)}
+            onSave={(draft) => save(draft, false)}
+            onSaveAndFinish={(draft) => save(draft, true)}
             onFinish={finish}
             onDiscardCurrentAndFinish={discardCurrentAndFinish}
             onRetry={queue.retry}

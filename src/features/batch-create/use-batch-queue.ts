@@ -4,14 +4,15 @@ import { createItem } from '@/api/generated/nodes/nodes'
 import { createLimiter } from '@/lib/limiter'
 import { getErrorMessageFromRequest } from '@/lib/request-error'
 import { getUploadErrorMessage, uploadPhotoBlob } from '@/lib/photo-upload'
+import { toTagPayload } from '@/lib/tags'
 import { makeTinyThumbnail } from '@/lib/tiny-thumbnail'
 
 import { countBy } from './batch-entry'
-import type { BatchEntry } from './batch-entry'
+import type { BatchDraft, BatchEntry } from './batch-entry'
 
 const MAX_PARALLEL_UPLOADS = 3
 
-type NewEntry = { name: string; blob: Blob; previewUrl: string }
+type NewEntry = BatchDraft & { blob: Blob; previewUrl: string }
 
 /**
  * Fila do cadastro em sequência: cada item envia a foto e cria o item em
@@ -84,6 +85,7 @@ export function useBatchQueue(
             thumbKey: photo.thumbKey,
             hasQuantity: false,
             isContainer: false,
+            ...toTagPayload(entry.tags),
           },
           { signal },
         )
@@ -115,7 +117,7 @@ export function useBatchQueue(
 
   /** Entra na fila e começa a enviar na hora. A fila passa a ser dona do `previewUrl`. */
   const add = useCallback(
-    ({ name, blob, previewUrl }: NewEntry) => {
+    ({ name, tags, blob, previewUrl }: NewEntry) => {
       const id = nextId.current++
       commit([
         ...entriesRef.current,
@@ -123,6 +125,7 @@ export function useBatchQueue(
           id,
           parentId,
           name,
+          tags,
           thumbUrl: previewUrl,
           status: 'uploading',
           failedAt: null,
