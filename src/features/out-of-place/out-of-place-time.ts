@@ -11,7 +11,3 @@ export function outSinceLabel(
   if (node.daysOut < 1) return 'fora desde hoje'
   return `fora há ${dayjs().subtract(node.daysOut, 'day').fromNow(true)}`
 }
-
-export function nodeHref(node: { id: number; kind: 'lugar' | 'item' }) {
-  return node.kind === 'lugar' ? `/lugar/${node.id}` : `/item/${node.id}`
-}

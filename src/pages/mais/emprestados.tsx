@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { LentScreen } from '@/features/lent/lent-screen'
 
 export default function LoanedPage() {
-  return <PagePlaceholder title="Emprestados" />
+  return <LentScreen />
 }

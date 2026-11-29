@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { RecentScreen } from '@/features/recent/recent-screen'
 
 export default function RecentPage() {
-  return <PagePlaceholder title="Recentes" />
+  return <RecentScreen />
 }

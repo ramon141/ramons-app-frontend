@@ -9,10 +9,11 @@ import { SwipeCard } from '@/components/swipe-card'
 import type { SwipeAction } from '@/components/swipe-card'
 import { Button } from '@/components/ui/button'
 import { slideUp, useMotion } from '@/lib/motion'
+import { nodeHref } from '@/lib/node-href'
 import { cn } from '@/lib/utils'
 
 import { OutOfPlaceContents } from './out-of-place-contents'
-import { nodeHref, outSinceLabel } from './out-of-place-time'
+import { outSinceLabel } from './out-of-place-time'
 
 type OutOfPlaceCardProps = {
   node: OutOfPlaceNodeDto

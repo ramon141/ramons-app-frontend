@@ -14,8 +14,8 @@ import { cn } from '@/lib/utils'
 import { AllInPlace } from './all-in-place'
 import { OutOfPlaceSection } from './out-of-place-section'
 import { OutOfPlaceSkeleton } from './out-of-place-skeleton'
-import { PullIndicator } from './pull-indicator'
-import { usePullToRefresh } from './use-pull-to-refresh'
+import { PullIndicator } from '@/components/pull-indicator'
+import { usePullToRefresh } from '@/hooks/use-pull-to-refresh'
 
 function subtitleOf(count: number) {
   if (count === 0) return 'Tudo no lugar'

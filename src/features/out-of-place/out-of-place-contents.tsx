@@ -6,9 +6,8 @@ import { Link } from 'react-router'
 import type { ContentNodeDto } from '@/api/generated/model'
 import { Thumb } from '@/components/photo'
 import { transition, useMotion } from '@/lib/motion'
+import { nodeHref } from '@/lib/node-href'
 import { cn } from '@/lib/utils'
-
-import { nodeHref } from './out-of-place-time'
 
 type Flat = ContentNodeDto & { depth: number }
 

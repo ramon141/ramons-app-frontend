@@ -2,7 +2,7 @@ import { RefreshCw } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 
-import { PULL_THRESHOLD_PX } from './use-pull-to-refresh'
+import { PULL_THRESHOLD_PX } from '@/hooks/use-pull-to-refresh'
 
 type PullIndicatorProps = { distance: number; refreshing: boolean }
 
