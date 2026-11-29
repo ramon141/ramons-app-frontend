@@ -10,7 +10,7 @@
   npm run migrate && npm run seed                  # só na primeira vez ou após mudança de schema
   npm run dev                                      # ou: nodemon .
   ```
-- **Credenciais de desenvolvimento** (só locais, do `.env`): usuário `ramon`, senha `admin-dev-123`.
+- **Credenciais de desenvolvimento** (só locais): definidas no `.env` do backend, nunca versionadas.
 - **CORS:** o `.env` local libera só `http://localhost:5173`. Outra origem recebe `Access-Control-Allow-Origin` ausente. Para outras origens, ajuste `CORS_ORIGIN` (várias, separadas por vírgula).
 - **Autenticação:** cookie de sessão `HttpOnly; Secure; SameSite` em tudo, exceto `POST /auth/login`, `POST /auth/logout`, `GET /health`, `/openapi.json` e `/explorer`. O JWT dura 30 dias por padrão, vai no `Set-Cookie` do login (nunca no corpo) e o front envia com `credentials: 'include'`. `GET /auth/me` informa se há sessão.
 

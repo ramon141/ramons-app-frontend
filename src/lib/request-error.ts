@@ -8,13 +8,16 @@ const MESSAGE_BY_CODE: Record<string, string> = {
   TAG_NAME_TAKEN: 'Já existe uma etiqueta com esse nome.',
 }
 
+const GENERIC_MESSAGE = 'Não foi possível concluir a operação. Tente novamente.'
+
 /** Mensagem em português para qualquer falha de requisição. */
 export function getErrorMessageFromRequest(error: Error): string {
   if (error instanceof ApiError) {
     const byCode = error.code ? MESSAGE_BY_CODE[error.code] : undefined
     if (byCode) return byCode
+    if (error.status >= 500) return GENERIC_MESSAGE
     const detail = error.details?.[0]?.mensagem
     return detail ? `${error.message} ${detail}` : error.message
   }
-  return 'Não foi possível concluir a operação. Tente novamente.'
+  return GENERIC_MESSAGE
 }

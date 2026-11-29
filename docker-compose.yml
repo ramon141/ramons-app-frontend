@@ -9,9 +9,13 @@ services:
       args:
         # URL pública da API (outro domínio), sem barra no fim.
         VITE_API_URL: "${VITE_API_URL:?defina VITE_API_URL no .env, ex https://api.seudominio.com}"
+        # Origem(ns) das fotos (MinIO/CDN) para a CSP img-src; padrão https:.
+        CSP_IMG_SRC: "${CSP_IMG_SRC:-https:}"
     image: ramons-app-frontend:latest
     container_name: ramons-app-frontend
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     # Só loopback: o proxy do host faz o HTTPS e aponta para esta porta.
     ports:
       - "127.0.0.1:${FRONTEND_PORT:-8080}:80"

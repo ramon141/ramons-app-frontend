@@ -4,7 +4,13 @@ import type { ReactNode } from 'react'
 
 import { getMe, useLogin, useLogout } from '@/api/generated/auth/auth'
 import type { LoginRequest } from '@/api/generated/model'
-import { onUnauthorized } from '@/lib/auth-events'
+import { clearRecentSearches } from '@/features/search/recent-searches'
+import { ApiError } from '@/api/client'
+import {
+  broadcastLogout,
+  onRemoteLogout,
+  onUnauthorized,
+} from '@/lib/auth-events'
 import { purgeLegacySession } from '@/lib/legacy-session'
 
 import { AuthContext } from './auth-context'
@@ -32,21 +38,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const endSession = useCallback(() => {
     setSession(ANONYMOUS)
     queryClient.clear()
+    clearRecentSearches()
   }, [queryClient])
 
   const logout = useCallback(async () => {
     try {
       await signOut() // a API apaga o cookie; só ela consegue
-    } finally {
-      endSession()
+    } catch (error) {
+      // Falhou (ex.: sem rede): o cookie pode seguir válido, então a sessão
+      // local é mantida e o erro sobe para o usuário tentar de novo.
+      // 401 = a sessão já tinha acabado no servidor.
+      if (!(error instanceof ApiError && error.status === 401)) throw error
     }
+    endSession()
+    broadcastLogout()
   }, [signOut, endSession])
 
   const login = useCallback(
     async (credentials: LoginRequest) => {
       const response = await signIn({ data: credentials })
       if (response.status !== 200) return
-      setSession({ status: 'authenticated', expiresAt: response.data.expiresAt })
+      setSession({
+        status: 'authenticated',
+        expiresAt: response.data.expiresAt,
+      })
     },
     [signIn],
   )
@@ -71,6 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // 401 em qualquer chamada: a sessão acabou
   useEffect(() => onUnauthorized(endSession), [endSession])
+
+  // Logout em outra aba: esta também sai
+  useEffect(() => onRemoteLogout(endSession), [endSession])
 
   // Sessão expirada = deslogado, mesmo com a aba aberta
   useEffect(() => {

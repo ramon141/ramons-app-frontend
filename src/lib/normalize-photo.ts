@@ -3,6 +3,11 @@ import { disposeCanvas, loadImage } from '@/lib/crop-image'
 /** Lado máximo da imagem de trabalho do editor (poupa memória do celular). */
 const WORK_SIDE = 2400
 
+/** Teto do arquivo de entrada, antes de decodificar (evita travar a aba). */
+export const MAX_INPUT_BYTES = 25 * 1024 * 1024
+
+const ALLOWED_TYPE = /^image\/(jpeg|png|webp|hei[cf])$/i
+
 export class PhotoFileError extends Error {}
 
 function isHeic(file: File) {
@@ -14,8 +19,11 @@ function isHeic(file: File) {
  * canvas reduzido: o resultado já está "em pé", sem EXIF, e leve para o editor.
  */
 export async function normalizePhoto(file: File): Promise<Blob> {
-  if (file.type && !file.type.startsWith('image/') && !isHeic(file)) {
-    throw new PhotoFileError('Escolha um arquivo de imagem.')
+  if (file.type && !ALLOWED_TYPE.test(file.type) && !isHeic(file)) {
+    throw new PhotoFileError('Formato não aceito. Use JPEG, PNG ou WebP.')
+  }
+  if (file.size > MAX_INPUT_BYTES) {
+    throw new PhotoFileError('A foto é grande demais (máximo de 25 MB).')
   }
 
   const url = URL.createObjectURL(file)

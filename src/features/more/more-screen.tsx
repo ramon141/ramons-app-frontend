@@ -8,6 +8,8 @@ import { ConfirmSheet } from '@/components/confirm-sheet'
 import { PageHeader } from '@/components/page-header'
 import { useAuth } from '@/features/auth/auth-context'
 import { stagger, useMotion } from '@/lib/motion'
+import { getErrorMessageFromRequest } from '@/lib/request-error'
+import { toastPromise } from '@/lib/toast-promise'
 
 import { MoreRow } from './more-row'
 
@@ -78,7 +80,11 @@ export function MoreScreen() {
         destructive
         onConfirm={() => {
           setConfirming(false)
-          void logout()
+          toastPromise(logout(), {
+            loading: 'Saindo…',
+            success: () => 'Você saiu da conta.',
+            error: getErrorMessageFromRequest,
+          })
         }}
       />
     </main>

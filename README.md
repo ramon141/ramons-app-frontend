@@ -37,7 +37,7 @@ npm run migrate && npm run seed                  # só na primeira vez ou após 
 npm run dev                                      # API em http://localhost:3000
 ```
 
-Depois, no frontend, `npm run dev`. O CORS do backend libera só `http://localhost:5173`: se o Vite subir em outra porta, ajuste `CORS_ORIGIN` no `.env` do backend. Login de desenvolvimento: usuário `ramon`, senha `admin-dev-123`.
+Depois, no frontend, `npm run dev`. O CORS do backend libera só `http://localhost:5173`: se o Vite subir em outra porta, ajuste `CORS_ORIGIN` no `.env` do backend. O usuário de desenvolvimento é criado pelo seed local do backend (credenciais definidas no `.env` do backend, nunca versionadas).
 
 ## Cliente da API (Orval)
 

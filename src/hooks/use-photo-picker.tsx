@@ -92,7 +92,7 @@ export function usePhotoPicker({ onPick, onError }: UsePhotoPickerOptions) {
       <input
         ref={ref}
         type="file"
-        accept="image/*"
+        accept="image/jpeg,image/png,image/webp,image/heic"
         capture={capture ? 'environment' : undefined}
         className="hidden"
         tabIndex={-1}

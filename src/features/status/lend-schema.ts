@@ -1,6 +1,9 @@
 import { z } from 'zod'
 
-import { LendNodesBody } from '@/api/generated/zod/status/status.zod'
+import {
+  LendNodesBody,
+  lendNodesBodyNoteMax,
+} from '@/api/generated/zod/status/status.zod'
 import dayjs from '@/lib/dayjs'
 
 export const DATE_FORMAT = 'YYYY-MM-DD'
@@ -11,7 +14,10 @@ export const lendFormSchema = LendNodesBody.pick({ type: true }).extend({
     .string()
     .trim()
     .min(1, 'Diga com quem ou onde está.')
-    .max(500, 'O texto pode ter até 500 caracteres.'),
+    .max(
+      lendNodesBodyNoteMax,
+      `O texto pode ter até ${lendNodesBodyNoteMax} caracteres.`,
+    ),
   date: z
     .string()
     .min(1, 'Informe a data de saída.')

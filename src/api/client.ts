@@ -8,6 +8,10 @@ import { emitUnauthorized } from '@/lib/auth-events'
  */
 export const API_URL = import.meta.env.VITE_API_URL
 
+if (!import.meta.env.DEV && !API_URL?.startsWith('https://')) {
+  throw new Error('VITE_API_URL deve ser definida e usar HTTPS em produção.')
+}
+
 /** Rotas de sessão tratam o próprio 401 (login errado, sem sessão ao abrir). */
 const AUTH_PATH = '/auth/'
 

@@ -25,7 +25,13 @@ export function PublicOnlyRoute() {
   if (isLoading) return null
   if (isAuthenticated) {
     const state = location.state as LocationState
-    return <Navigate to={state?.from ?? '/'} replace />
+    return <Navigate to={safeFrom(state?.from)} replace />
   }
   return <Outlet />
+}
+
+/** Aceita apenas caminhos internos ("/x"), nunca "//host" ou "/\host". */
+function safeFrom(from: string | undefined): string {
+  if (from && from.startsWith('/') && !/^\/[/\\]/.test(from)) return from
+  return '/'
 }

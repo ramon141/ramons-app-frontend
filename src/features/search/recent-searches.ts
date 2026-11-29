@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 const KEY = 'ramons-app:recent-searches'
 const MAX = 8
-const schema = z.array(z.string())
+const schema = z.array(z.string().max(100))
 
 export function loadRecentSearches(): string[] {
   try {
@@ -23,9 +23,17 @@ export function saveRecentSearches(terms: string[]) {
   }
 }
 
+export function clearRecentSearches() {
+  try {
+    localStorage.removeItem(KEY)
+  } catch {
+    // armazenamento bloqueado: nada a limpar
+  }
+}
+
 /** Põe `term` no topo, sem repetir (sem diferenciar maiúsculas). */
 export function withTerm(terms: string[], term: string) {
-  const clean = term.trim()
+  const clean = term.trim().slice(0, 100)
   if (clean.length < 2) return terms
   const rest = terms.filter(
     (item) => item.toLowerCase() !== clean.toLowerCase(),
