@@ -5,8 +5,6 @@ import { toast } from 'sonner'
 export type PlaceActions = {
   onEdit: () => void
   onMove: () => void
-  onMarkOut: () => void
-  onLend: () => void
   onHistory: () => void
   onDelete: () => void
 }
@@ -26,8 +24,6 @@ export function usePlaceActions(
     return {
       onEdit,
       onMove: soon('Mover'),
-      onMarkOut: soon('Tirei do lugar'),
-      onLend: soon('Emprestar'),
       onHistory: () => navigate(`/historico/${placeId}`),
       onDelete: soon('Excluir'),
     }

@@ -4,6 +4,7 @@ import { motion } from 'motion/react'
 import type { NodeDetailDto } from '@/api/generated/model'
 import { ExpandablePhoto } from '@/components/expandable-photo'
 import { TagChip } from '@/components/tag-chip'
+import { CheckFlash } from '@/features/status/check-flash'
 import { fade, slideUp, stagger, useMotion } from '@/lib/motion'
 
 import { ItemStatus } from './item-status'
@@ -37,7 +38,7 @@ export function ItemDetails({
       aria-label="Sobre o item"
       className="space-y-4 px-page pb-section"
     >
-      <motion.div variants={variants(fade)}>
+      <motion.div variants={variants(fade)} className="relative">
         <ExpandablePhoto
           src={item.photoUrl}
           thumbSrc={item.thumbUrl}
@@ -46,6 +47,7 @@ export function ItemDetails({
           nodeId={item.id}
           className="aspect-[4/3] rounded-2xl shadow-md"
         />
+        <CheckFlash status={item.status} />
       </motion.div>
 
       <motion.div variants={variants(slideUp)}>{action}</motion.div>

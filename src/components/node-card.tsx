@@ -1,5 +1,6 @@
 import { Archive, Layers } from 'lucide-react'
 import { motion } from 'motion/react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 
 import type { NodeDto } from '@/api/generated/model'
@@ -32,6 +33,8 @@ export type NodeCardProps = {
   /** Destino do toque; por padrão a página do nó. */
   to?: string
   className?: string
+  /** Menu "⋮" no canto da foto (fora do link, para não aninhar botões). */
+  menu?: ReactNode
 }
 
 const MAX_TAGS = 2
@@ -56,7 +59,7 @@ function childrenLabel(count: number) {
 }
 
 /** Base visual de PlaceCard e ItemCard. */
-export function NodeCard({ node, to, className }: NodeCardProps) {
+export function NodeCard({ node, to, className, menu }: NodeCardProps) {
   const { tap } = useMotion()
   const href =
     to ?? (node.kind === 'lugar' ? `/lugar/${node.id}` : `/item/${node.id}`)
@@ -69,7 +72,7 @@ export function NodeCard({ node, to, className }: NodeCardProps) {
     })
 
   return (
-    <motion.div whileTap={tap} className={className}>
+    <motion.div whileTap={tap} className={cn('relative', className)}>
       <Link
         to={href}
         onPointerEnter={warm}
@@ -129,6 +132,7 @@ export function NodeCard({ node, to, className }: NodeCardProps) {
           )}
         </div>
       </Link>
+      {menu && <div className="absolute top-3 right-3">{menu}</div>}
     </motion.div>
   )
 }

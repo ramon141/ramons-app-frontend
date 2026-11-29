@@ -4,6 +4,7 @@ import type { NodeDetailDto } from '@/api/generated/model'
 import { ExpandablePhoto } from '@/components/expandable-photo'
 import { StatusBadge } from '@/components/status-badge'
 import { TagChip } from '@/components/tag-chip'
+import { CheckFlash } from '@/features/status/check-flash'
 import { fade, slideUp, stagger, useMotion } from '@/lib/motion'
 
 /** Capa do lugar: foto grande, selo de status, descrição e etiquetas. */
@@ -19,7 +20,7 @@ export function PlaceCover({ place }: { place: NodeDetailDto }) {
       className="space-y-3 px-page pb-section"
     >
       {(place.photoUrl || !place.isRoot) && (
-        <motion.div variants={variants(fade)}>
+        <motion.div variants={variants(fade)} className="relative">
           <ExpandablePhoto
             src={place.photoUrl}
             thumbSrc={place.thumbUrl}
@@ -28,6 +29,7 @@ export function PlaceCover({ place }: { place: NodeDetailDto }) {
             nodeId={place.id}
             className="aspect-[4/3] rounded-2xl shadow-md"
           />
+          <CheckFlash status={place.status} />
         </motion.div>
       )}
 

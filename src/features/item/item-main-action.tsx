@@ -3,16 +3,16 @@ import { MapPinOff, PackageCheck, Undo2 } from 'lucide-react'
 import type { NodeDtoStatus } from '@/api/generated/model'
 import { Button } from '@/components/ui/button'
 
-import type { ItemActions } from './use-item-actions'
+import type { StatusHandlers } from '@/features/status/status-handlers'
 
 type ItemMainActionProps = {
   status: NodeDtoStatus
-  actions: Pick<ItemActions, 'onMarkOut' | 'onMarkBack' | 'onReturn'>
+  actions: Pick<StatusHandlers, 'onMarkOut' | 'onMarkBack' | 'onReturn'>
 }
 
 /**
  * Ação principal do item, grande e logo abaixo da foto:
- * "Tirei do lugar" → "Guardei" (fora do lugar) → "Devolvido" (emprestado/fora de casa).
+ * "Tirei do lugar" → "Guardei" (fora do lugar) → "Voltou" (emprestado/fora de casa).
  */
 export function ItemMainAction({ status, actions }: ItemMainActionProps) {
   if (status === 'no_lugar') {
@@ -39,7 +39,7 @@ export function ItemMainAction({ status, actions }: ItemMainActionProps) {
       ) : (
         <Undo2 className="size-5" aria-hidden />
       )}
-      {back ? 'Guardei' : 'Devolvido'}
+      {back ? 'Guardei' : 'Voltou'}
     </Button>
   )
 }

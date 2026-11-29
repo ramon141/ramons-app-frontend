@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import type { Variants } from 'motion/react'
+import type { ReactNode } from 'react'
 
 import { ItemCard } from '@/components/item-card'
 import type { NodeCardData } from '@/components/node-card'
@@ -25,11 +26,13 @@ const cell: Variants = {
 
 type NodeGridProps = {
   nodes: NodeCardData[]
+  /** Menu "⋮" de cada card (ex.: ações de status). */
+  renderMenu?: (node: NodeCardData) => ReactNode
   className?: string
 }
 
 /** Grade de cards quadrados: 2 colunas no celular, até 5 no computador. */
-export function NodeGrid({ nodes, className }: NodeGridProps) {
+export function NodeGrid({ nodes, renderMenu, className }: NodeGridProps) {
   const { variants } = useMotion()
 
   return (
@@ -49,9 +52,17 @@ export function NodeGrid({ nodes, className }: NodeGridProps) {
           className="min-w-0"
         >
           {node.kind === 'lugar' ? (
-            <PlaceCard node={node} className="h-full" />
+            <PlaceCard
+              node={node}
+              menu={renderMenu?.(node)}
+              className="h-full"
+            />
           ) : (
-            <ItemCard node={node} className="h-full" />
+            <ItemCard
+              node={node}
+              menu={renderMenu?.(node)}
+              className="h-full"
+            />
           )}
         </motion.li>
       ))}

@@ -9,6 +9,7 @@ import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
 import { useBatchCreate } from '@/features/batch-create/use-batch-create'
 import { useNewItem } from '@/features/node-form/use-new-item'
 import { useNewPlace } from '@/features/node-form/use-new-place'
+import { useStatusFlow } from '@/features/status/use-status-flow'
 import { cn } from '@/lib/utils'
 
 import { NodeChildren } from './node-children'
@@ -41,6 +42,7 @@ export function PlaceView({ id }: { id: number }) {
   const newItem = useNewItem(id)
   const newPlace = useNewPlace(id)
   const batch = useBatchCreate(id)
+  const statusFlow = useStatusFlow()
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
     return <PlaceSkeleton />
@@ -71,7 +73,13 @@ export function PlaceView({ id }: { id: number }) {
         title={place.name}
         subtitle={subtitleOf(children.data, place.childrenCount)}
         back={parentHref(place)}
-        actions={<PlaceActionsMenu actions={actions} isRoot={place.isRoot} />}
+        actions={
+          <PlaceActionsMenu
+            actions={{ ...actions, ...statusFlow.handlersFor(place) }}
+            isRoot={place.isRoot}
+            status={place.status}
+          />
+        }
         className="bg-transparent"
       />
       {!place.isRoot && <Breadcrumb items={trail} className="px-page pb-2" />}
@@ -94,6 +102,7 @@ export function PlaceView({ id }: { id: number }) {
       {newItem.node}
       {newPlace.node}
       {batch.node}
+      {statusFlow.lendSheet}
       <EditNodeSheet node={place} open={editing} onOpenChange={setEditing} />
     </div>
   )

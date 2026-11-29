@@ -4,7 +4,7 @@ import { motion } from 'motion/react'
 
 import type { EffectiveStatusDto, NodeDtoStatus } from '@/api/generated/model'
 import dayjs from '@/lib/dayjs'
-import { scaleIn, useMotion } from '@/lib/motion'
+import { pop, useMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 /** Depois disso fora do lugar ganha destaque maior (igual ao `isOverdue`). */
@@ -99,7 +99,9 @@ export function StatusBadge({
 
   return (
     <motion.span
-      variants={variants(scaleIn)}
+      // remonta ao mudar o status: o selo novo "pula"
+      key={key}
+      variants={variants(pop)}
       initial="hidden"
       animate="visible"
       title={title}

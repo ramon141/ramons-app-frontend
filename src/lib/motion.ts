@@ -53,6 +53,13 @@ export const slideLeft: Variants = {
   exit: { opacity: 0, x: SLIDE, transition: transition.fast },
 }
 
+/** Selo que "pula" ao aparecer (status mudou). */
+export const pop: Variants = {
+  hidden: { opacity: 0, scale: 0.5 },
+  visible: { opacity: 1, scale: 1, transition: transition.snappy },
+  exit: { opacity: 0, scale: 0.8, transition: transition.fast },
+}
+
 export const scaleIn: Variants = {
   hidden: { opacity: 0, scale: 0.96 },
   visible: { opacity: 1, scale: 1, transition: transition.base },

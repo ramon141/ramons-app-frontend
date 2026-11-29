@@ -3,11 +3,14 @@ import {
   MapPinOff,
   MoreVertical,
   MoveRight,
+  PackageCheck,
   Pencil,
   Share2,
   Trash2,
+  Undo2,
 } from 'lucide-react'
 
+import type { NodeDtoStatus } from '@/api/generated/model'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -17,16 +20,18 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
+import type { StatusHandlers } from '@/features/status/status-handlers'
+
 import type { PlaceActions } from './use-place-actions'
 
 type PlaceActionsMenuProps = {
-  actions: Pick<
-    PlaceActions,
-    'onEdit' | 'onMove' | 'onMarkOut' | 'onLend' | 'onHistory' | 'onDelete'
-  >
+  actions: Pick<PlaceActions, 'onEdit' | 'onMove' | 'onHistory' | 'onDelete'> &
+    StatusHandlers
+  /** Status próprio do nó: decide entre tirei do lugar / guardei / voltou. */
+  status?: NodeDtoStatus
   /** A raiz não pode ser movida, ter status nem ser excluída. */
   isRoot?: boolean
-  /** Itens têm o botão grande "Tirei do lugar"; o menu o omite. */
+  /** Itens têm o botão grande de status; o menu o omite. */
   withMarkOut?: boolean
   label?: string
 }
@@ -35,6 +40,7 @@ type PlaceActionsMenuProps = {
 export function PlaceActionsMenu({
   actions,
   isRoot = false,
+  status = 'no_lugar',
   withMarkOut = true,
   label = 'Ações do lugar',
 }: PlaceActionsMenuProps) {
@@ -54,7 +60,7 @@ export function PlaceActionsMenu({
             <DropdownMenuItem className="min-h-tap" onSelect={actions.onMove}>
               <MoveRight /> Mover
             </DropdownMenuItem>
-            {withMarkOut && (
+            {withMarkOut && status === 'no_lugar' && (
               <DropdownMenuItem
                 className="min-h-tap"
                 onSelect={actions.onMarkOut}
@@ -62,9 +68,28 @@ export function PlaceActionsMenu({
                 <MapPinOff /> Tirei do lugar
               </DropdownMenuItem>
             )}
-            <DropdownMenuItem className="min-h-tap" onSelect={actions.onLend}>
-              <Share2 /> Emprestar
-            </DropdownMenuItem>
+            {withMarkOut && status === 'fora_do_lugar' && (
+              <DropdownMenuItem
+                className="min-h-tap"
+                onSelect={actions.onMarkBack}
+              >
+                <PackageCheck /> Guardei
+              </DropdownMenuItem>
+            )}
+            {withMarkOut &&
+              (status === 'emprestado' || status === 'fora_de_casa') && (
+                <DropdownMenuItem
+                  className="min-h-tap"
+                  onSelect={actions.onReturn}
+                >
+                  <Undo2 /> Voltou
+                </DropdownMenuItem>
+              )}
+            {(status === 'no_lugar' || status === 'fora_do_lugar') && (
+              <DropdownMenuItem className="min-h-tap" onSelect={actions.onLend}>
+                <Share2 /> Emprestar / fora de casa
+              </DropdownMenuItem>
+            )}
           </>
         )}
         <DropdownMenuItem className="min-h-tap" onSelect={actions.onHistory}>

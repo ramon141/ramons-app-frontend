@@ -4,6 +4,7 @@ import type { NodeDto } from '@/api/generated/model'
 import { EmptyState } from '@/components/empty-state'
 import { NodeGrid } from '@/components/node-grid'
 import { Button } from '@/components/ui/button'
+import { NodeStatusMenu } from '@/features/status/node-status-menu'
 
 type PlaceContentsProps = {
   nodes: NodeDto[]
@@ -18,7 +19,10 @@ function Section({ title, nodes }: { title: string; nodes: NodeDto[] }) {
       <h2 className="px-page text-sm font-semibold text-muted-foreground">
         {title} · {nodes.length}
       </h2>
-      <NodeGrid nodes={nodes} />
+      <NodeGrid
+        nodes={nodes}
+        renderMenu={(node) => <NodeStatusMenu node={node} />}
+      />
     </section>
   )
 }

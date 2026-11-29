@@ -6,6 +6,7 @@ import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
 import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
 import { useBatchCreate } from '@/features/batch-create/use-batch-create'
+import { useStatusFlow } from '@/features/status/use-status-flow'
 import { useNewItem } from '@/features/node-form/use-new-item'
 import { useNewPlace } from '@/features/node-form/use-new-place'
 import { NodeChildren } from '@/features/place/node-children'
@@ -34,6 +35,7 @@ export function ItemView({ id }: { id: number }) {
   const newItem = useNewItem(id)
   const newPlace = useNewPlace(id)
   const batch = useBatchCreate(id)
+  const statusFlow = useStatusFlow()
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
     return <ItemSkeleton />
@@ -53,6 +55,7 @@ export function ItemView({ id }: { id: number }) {
     return <Navigate to={item.isRoot ? '/' : `/lugar/${item.id}`} replace />
   }
 
+  const handlers = statusFlow.handlersFor(item)
   const trail = [
     ...item.path,
     { id: item.id, name: item.name, kind: item.kind },
@@ -65,7 +68,8 @@ export function ItemView({ id }: { id: number }) {
         back={parentHref(item)}
         actions={
           <PlaceActionsMenu
-            actions={actions}
+            actions={{ ...actions, ...handlers }}
+            status={item.status}
             withMarkOut={false}
             label="Ações do item"
           />
@@ -76,7 +80,7 @@ export function ItemView({ id }: { id: number }) {
       <div className="pt-2">
         <ItemDetails
           item={item}
-          action={<ItemMainAction status={item.status} actions={actions} />}
+          action={<ItemMainAction status={item.status} actions={handlers} />}
         />
         {item.isContainer && (
           <section aria-label="Conteúdo do item" className="space-y-3">
@@ -100,6 +104,7 @@ export function ItemView({ id }: { id: number }) {
       {newItem.node}
       {newPlace.node}
       {batch.node}
+      {statusFlow.lendSheet}
       <EditNodeSheet node={item} open={editing} onOpenChange={setEditing} />
     </div>
   )
