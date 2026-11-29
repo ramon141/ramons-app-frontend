@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/empty-state'
 import type { NodeSelection } from '@/components/node-selection'
 import { NodeGrid } from '@/components/node-grid'
 import { Button } from '@/components/ui/button'
+import { swipeActionFor } from '@/features/status/swipe-status'
 import { NodeStatusMenu } from '@/features/status/node-status-menu'
 
 type PlaceContentsProps = {
@@ -32,6 +33,7 @@ function Section({
       <NodeGrid
         nodes={nodes}
         renderMenu={(node) => <NodeStatusMenu node={node} />}
+        swipeAction={swipeActionFor}
         selection={selection}
       />
     </section>

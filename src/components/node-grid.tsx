@@ -3,6 +3,7 @@ import type { Variants } from 'motion/react'
 import type { ReactNode } from 'react'
 
 import type { NodeSelection } from '@/components/node-selection'
+import type { SwipeAction } from '@/components/swipe-card'
 import { ItemCard } from '@/components/item-card'
 import type { NodeCardData } from '@/components/node-card'
 import { PlaceCard } from '@/components/place-card'
@@ -31,6 +32,8 @@ type NodeGridProps = {
   nodes: NodeCardData[]
   /** Menu "⋮" de cada card (ex.: ações de status). */
   renderMenu?: (node: NodeCardData) => ReactNode
+  /** Ação do arrasto de cada card (ex.: tirei do lugar / guardei). */
+  swipeAction?: (node: NodeCardData) => SwipeAction | undefined
   selection?: NodeSelection
   className?: string
 }
@@ -40,6 +43,7 @@ export function NodeGrid({
   nodes,
   renderMenu,
   selection,
+  swipeAction,
   className,
 }: NodeGridProps) {
   const { variants } = useMotion()
@@ -64,6 +68,7 @@ export function NodeGrid({
               onToggle: () => selection.toggle(node.id),
               onLongPress: () => selection.start(node.id),
             },
+            swipe: swipeAction?.(node),
             className: 'h-full',
           }
           return (
