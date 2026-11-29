@@ -1,0 +1,17 @@
+# Frontend na VPS. O HTTPS e o domínio ficam no proxy reverso do host.
+# Uso: docker compose up -d --build   (lê o .env desta pasta: veja .env.example)
+name: ramons-app-frontend
+
+services:
+  web:
+    build:
+      context: .
+      args:
+        # URL pública da API (outro domínio), sem barra no fim.
+        VITE_API_URL: "${VITE_API_URL:?defina VITE_API_URL no .env, ex https://api.seudominio.com}"
+    image: ramons-app-frontend:latest
+    container_name: ramons-app-frontend
+    restart: unless-stopped
+    # Só loopback: o proxy do host faz o HTTPS e aponta para esta porta.
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"

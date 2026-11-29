@@ -14,11 +14,14 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       className="toaster group"
       position="bottom-center"
+      // acima do botão "+" (senão o toast cobre o toque no FAB)
       offset={{
-        bottom: 'calc(env(safe-area-inset-bottom) + var(--spacing-nav))',
+        bottom:
+          'calc(env(safe-area-inset-bottom) + var(--spacing-nav) + var(--spacing-fab))',
       }}
       mobileOffset={{
-        bottom: 'calc(env(safe-area-inset-bottom) + var(--spacing-nav))',
+        bottom:
+          'calc(env(safe-area-inset-bottom) + var(--spacing-nav) + var(--spacing-fab))',
       }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,

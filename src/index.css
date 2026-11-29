@@ -100,6 +100,7 @@
   --spacing-section: 1.5rem; /* respiro entre blocos */
   --spacing-tap: 2.75rem; /* alvo de toque mínimo (44px) */
   --spacing-nav: 4.5rem; /* altura da barra inferior + respiro */
+  --spacing-fab: 4.5rem; /* botão "+" (3.5rem) + respiro: toasts ficam acima dele */
   --container-app: 64rem; /* largura máxima do app em telas grandes */
 
   /* ---------- Raios (cards bem arredondados) ---------- */

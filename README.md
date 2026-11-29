@@ -16,13 +16,15 @@ A página `/design` mostra os tokens do design system e só existe em desenvolvi
 
 ## Variáveis de ambiente
 
-| Variável       | Descrição                                          |
-| -------------- | -------------------------------------------------- |
-| `VITE_API_URL` | URL base da API (outro domínio), sem barra no fim. |
+| Variável        | Onde    | Descrição                                                                       |
+| --------------- | ------- | ------------------------------------------------------------------------------- |
+| `VITE_API_URL`  | build   | URL pública da API (outro domínio), sem barra no fim. É **embutida no bundle**. |
+| `FRONTEND_PORT` | compose | Porta local (só loopback) do container. Padrão `8080`.                          |
 
-- `.env.example`: modelo.
+- `.env.example`: modelo (copie para `.env` na VPS).
 - `.env.development`: `http://localhost:3000` (versionado).
-- Para produção, defina `VITE_API_URL` no build. Arquivos `.env`, `.env.local` e `.env.*.local` não são versionados.
+- `.env`, `.env.local` e `.env.*.local` não são versionados.
+- Como o Vite embute `VITE_API_URL` no build, **trocar a URL da API exige novo build** da imagem.
 
 ## Rodando junto com o backend local
 
@@ -67,3 +69,84 @@ src/pages/        telas
 src/lib/          utilitários (motion, dayjs, auth-storage, label-colors)
 src/hooks/        hooks
 ```
+
+## Build
+
+```bash
+npm run build     # tsc -b + vite build → dist/
+npm run lint
+npm run preview   # serve o dist/ localmente
+```
+
+O build separa `react`, `router`, `motion` e `query` em chunks próprios (cache entre deploys) e cada tela é carregada sob demanda. A página `/design` não entra no build de produção.
+
+## Deploy (VPS, Docker + nginx)
+
+O frontend é um site estático servido por nginx dentro de um container. O domínio e o HTTPS ficam no **proxy reverso do dono da VPS** (fora do escopo deste repositório). Exemplo de desenho, com dois domínios:
+
+```
+https://app.seudominio.com  ──proxy──▶  127.0.0.1:8080  (este container, nginx)
+https://api.seudominio.com  ──proxy──▶  127.0.0.1:3000  (backend)
+```
+
+Arquivos: `Dockerfile` (multi-stage: Node faz o build → nginx serve o `dist`), `deploy/nginx.conf`, `docker-compose.yml`, `.dockerignore`.
+
+O nginx faz:
+
+- fallback de SPA: qualquer rota (`/lugar/12`, `/buscar`...) devolve o `index.html`;
+- `/assets/*` (nome com hash) com `Cache-Control: public, max-age=31536000, immutable`;
+- `index.html` com `Cache-Control: no-store`, para um deploy novo chegar na hora;
+- ícones e manifest com `no-cache`; gzip ligado; `GET /healthz` para o healthcheck.
+
+### Passo a passo
+
+1. Suba o **backend** primeiro (`../ramons-app-backend/doc/deploy.md`), com a API acessível em `https://api.seudominio.com`.
+2. No backend, configure o **CORS** com a origem exata do frontend (esquema + domínio, sem barra no fim, sem caminho):
+
+   ```env
+   CORS_ORIGIN=https://app.seudominio.com
+   ```
+
+   Várias origens: separadas por vírgula. Sem isso o navegador bloqueia todas as chamadas (login falha com "Sem conexão com o servidor"). Reinicie o backend depois de mudar.
+
+3. No backend, `MINIO_PUBLIC_URL` precisa apontar para um endereço público do MinIO (via proxy), senão as fotos não abrem no navegador.
+4. Na VPS, dentro desta pasta:
+
+   ```bash
+   cp .env.example .env
+   # edite o .env:  VITE_API_URL=https://api.seudominio.com
+   docker compose up -d --build
+   ```
+
+   (ou sem compose: `docker build --build-arg VITE_API_URL=https://api.seudominio.com -t ramons-app-frontend .` e `docker run -d -p 127.0.0.1:8080:80 ramons-app-frontend`).
+
+5. Aponte o proxy do host para `127.0.0.1:8080` (o container só escuta em loopback). Exemplo em nginx:
+
+   ```nginx
+   server {
+       server_name app.seudominio.com;
+       # listen 443 ssl; certificados: por conta do dono do proxy
+       location / {
+           proxy_pass http://127.0.0.1:8080;
+           proxy_set_header Host $host;
+           proxy_set_header X-Forwarded-Proto $scheme;
+       }
+   }
+   ```
+
+6. Abra `https://app.seudominio.com`, entre e confira. Se o login falhar por rede, revise `VITE_API_URL` (rebuild) e `CORS_ORIGIN`.
+
+### Atualizando
+
+```bash
+git pull && docker compose up -d --build
+```
+
+Quem estava com o app aberto durante a troca recebe uma tela "Recarregar" se uma tela nova não existir mais no servidor (o app tenta recarregar sozinho uma vez).
+
+## Limitações conhecidas
+
+- Sem service worker/PWA offline: o app precisa de conexão. O `manifest` permite só "adicionar à tela inicial".
+- `VITE_API_URL` é fixa por build (uma imagem por ambiente).
+- O token fica no `localStorage` (JWT de 30 dias, sem refresh); ao expirar ou dar 401, volta ao login.
+- Fotos do iPhone em HEIC/HEVC podem ser recusadas pelo backend (415); o app recorta e comprime no navegador antes de enviar.

@@ -6,7 +6,7 @@ import dayjs from '@/lib/dayjs'
 import { slideUp, useMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
-import { HISTORY_ACTIONS } from './history-actions'
+import { getHistoryAction } from './history-actions'
 
 function Value({ text, strike }: { text: string | null; strike?: boolean }) {
   return (
@@ -25,7 +25,7 @@ export function HistoryEntry({
   last: boolean
 }) {
   const { variants } = useMotion()
-  const style = HISTORY_ACTIONS[entry.action]
+  const style = getHistoryAction(entry.action)
   const Icon = style.icon
   const when = dayjs(entry.at)
   // o caminho só aparece à parte se a frase não o trouxer

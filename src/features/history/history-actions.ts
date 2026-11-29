@@ -52,3 +52,10 @@ export const HISTORY_ACTIONS: Record<HistoryEntryDtoAction, ActionStyle> = {
   fora_de_casa: { label: 'Fora de casa', icon: Plane, tone: BLUE },
   devolvido: { label: 'Devolvido', icon: CornerUpLeft, tone: GREEN },
 }
+
+const FALLBACK: ActionStyle = { label: 'Alteração', icon: Pencil, tone: NEUTRAL }
+
+/** Estilo da ação; uma ação nova do backend ainda desconhecida não quebra a tela. */
+export function getHistoryAction(action: string): ActionStyle {
+  return HISTORY_ACTIONS[action as HistoryEntryDtoAction] ?? FALLBACK
+}
