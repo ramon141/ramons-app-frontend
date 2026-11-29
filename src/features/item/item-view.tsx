@@ -5,6 +5,7 @@ import { Breadcrumb } from '@/components/breadcrumb'
 import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
 import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
+import { useBatchCreate } from '@/features/batch-create/use-batch-create'
 import { useNewItem } from '@/features/node-form/use-new-item'
 import { useNewPlace } from '@/features/node-form/use-new-place'
 import { NodeChildren } from '@/features/place/node-children'
@@ -32,6 +33,7 @@ export function ItemView({ id }: { id: number }) {
   const actions = useItemActions(id, () => setEditing(true))
   const newItem = useNewItem(id)
   const newPlace = useNewPlace(id)
+  const batch = useBatchCreate(id)
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
     return <ItemSkeleton />
@@ -91,12 +93,13 @@ export function ItemView({ id }: { id: number }) {
         <Fab
           onNewPlace={newPlace.open}
           onNewItem={newItem.open}
-          onBatchCreate={actions.onBatchCreate}
+          onBatchCreate={batch.open}
         />
       )}
 
       {newItem.node}
       {newPlace.node}
+      {batch.node}
       <EditNodeSheet node={item} open={editing} onOpenChange={setEditing} />
     </div>
   )

@@ -1,0 +1,136 @@
+import { AnimatePresence } from 'motion/react'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
+import { toast } from 'sonner'
+
+import { invalidateAfterTreeChange } from '@/api/query-keys'
+import { usePhotoPicker } from '@/hooks/use-photo-picker'
+import type { PickedPhoto } from '@/hooks/use-photo-picker'
+
+import { BatchCreateScreen } from './batch-create-screen'
+import { useBatchQueue } from './use-batch-queue'
+
+function savedMessage(count: number) {
+  return count === 1 ? '1 item cadastrado.' : `${count} itens cadastrados.`
+}
+
+/**
+ * Cadastro em sequência dentro de `parentId`: câmera → recorte → nome →
+ * "Salvar e próximo" (a câmera abre de novo) sem sair da tela. Envio e
+ * criação rodam em segundo plano. Devolve `open` (chame num toque, para a
+ * câmera poder abrir) e `node` (renderize uma vez).
+ */
+export function useBatchCreate(parentId: number): {
+  open: () => void
+  node: ReactNode
+} {
+  const [isOpen, setIsOpen] = useState(false)
+  const [current, setCurrent] = useState<PickedPhoto | null>(null)
+  const [finishing, setFinishing] = useState(false)
+  const currentRef = useRef<PickedPhoto | null>(null)
+  const finishingRef = useRef(false)
+
+  const setCurrentPhoto = useCallback((photo: PickedPhoto | null) => {
+    if (currentRef.current) URL.revokeObjectURL(currentRef.current.previewUrl)
+    currentRef.current = photo
+    setCurrent(photo)
+  }, [])
+
+  const setFinishingFlag = useCallback((value: boolean) => {
+    finishingRef.current = value
+    setFinishing(value)
+  }, [])
+
+  const queueRef = useRef<ReturnType<typeof useBatchQueue> | null>(null)
+
+  /** Fecha a sessão; o lugar já mostra os novos itens (invalidação). */
+  const close = useCallback(() => {
+    const saved = queueRef.current?.reset() ?? 0
+    setCurrentPhoto(null)
+    setFinishingFlag(false)
+    setIsOpen(false)
+    if (saved > 0) {
+      void invalidateAfterTreeChange()
+      toast.success(savedMessage(saved))
+    }
+  }, [setCurrentPhoto, setFinishingFlag])
+
+  const settle = useCallback(() => {
+    if (!finishingRef.current) return
+    const counts = queueRef.current?.getCounts()
+    if (!counts || counts.pending > 0) return
+    if (counts.failed > 0) {
+      setFinishingFlag(false)
+      toast.error('Alguns itens não foram salvos. Tente de novo ou descarte.')
+      return
+    }
+    close()
+  }, [close, setFinishingFlag])
+
+  const queue = useBatchQueue(parentId, {
+    onIdle: settle,
+    onLeave: (saved) => {
+      void invalidateAfterTreeChange()
+      toast.success(savedMessage(saved))
+    },
+  })
+  useEffect(() => {
+    queueRef.current = queue
+  })
+
+  const picker = usePhotoPicker({
+    onPick: setCurrentPhoto,
+    onError: (message) => toast.error(message),
+  })
+
+  function open() {
+    queue.reset()
+    setCurrentPhoto(null)
+    setFinishingFlag(false)
+    setIsOpen(true)
+    picker.openCamera() // no mesmo toque que abriu o "+"
+  }
+
+  /** Entrega a foto atual à fila (que passa a cuidar do object URL). */
+  function save(name: string, andFinish: boolean) {
+    const photo = currentRef.current
+    if (!photo) return
+    queue.add({ name, blob: photo.blob, previewUrl: photo.previewUrl })
+    currentRef.current = null
+    setCurrent(null)
+    if (andFinish) finish()
+    else picker.openCamera() // sem trocar de tela: a câmera abre de novo
+  }
+
+  function finish() {
+    setFinishingFlag(true)
+    settle()
+  }
+
+  const node = (
+    <>
+      {picker.portal}
+      <AnimatePresence>
+        {isOpen && (
+          <BatchCreateScreen
+            key="batch"
+            entries={queue.entries}
+            counts={queue.counts}
+            current={current}
+            preparing={picker.preparing}
+            finishing={finishing}
+            onTakePhoto={picker.openCamera}
+            onGallery={picker.openGallery}
+            onSave={(name) => save(name, false)}
+            onSaveAndFinish={(name) => save(name, true)}
+            onFinish={finish}
+            onRetry={queue.retry}
+            onDiscard={queue.discard}
+          />
+        )}
+      </AnimatePresence>
+    </>
+  )
+
+  return { open, node }
+}

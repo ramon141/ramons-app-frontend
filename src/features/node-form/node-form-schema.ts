@@ -16,19 +16,22 @@ import { UploadPhotoResponse } from '@/api/generated/zod/photos/photos.zod'
 import { EMPTY_TAG_SELECTION, toTagPayload } from '@/lib/tags'
 import type { TagSelection } from '@/lib/tags'
 
+/** Nome de item/lugar, com mensagens em português. */
+export const nodeNameSchema = z
+  .string()
+  .trim()
+  .min(1, 'Dê um nome.')
+  .max(
+    createItemBodyNameMax,
+    `O nome pode ter até ${createItemBodyNameMax} caracteres.`,
+  )
+
 const baseSchema = CreateItemBody.pick({
   hasQuantity: true,
   isContainer: true,
 }).extend({
   photo: UploadPhotoResponse.nullable(),
-  name: z
-    .string()
-    .trim()
-    .min(1, 'Dê um nome.')
-    .max(
-      createItemBodyNameMax,
-      `O nome pode ter até ${createItemBodyNameMax} caracteres.`,
-    ),
+  name: nodeNameSchema,
   quantity: z
     .number()
     .int('Use um número inteiro.')

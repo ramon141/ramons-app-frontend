@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router'
 import { toast } from 'sonner'
 
 export type PlaceActions = {
-  onBatchCreate: () => void
   onEdit: () => void
   onMove: () => void
   onMarkOut: () => void
@@ -25,7 +24,6 @@ export function usePlaceActions(
   return useMemo(() => {
     const soon = (label: string) => () => toast(`${label}: em breve`)
     return {
-      onBatchCreate: soon('Cadastro em sequência'),
       onEdit,
       onMove: soon('Mover'),
       onMarkOut: soon('Tirei do lugar'),

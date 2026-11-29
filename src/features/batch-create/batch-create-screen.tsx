@@ -1,0 +1,125 @@
+import { Camera, Loader2 } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+
+import { Button } from '@/components/ui/button'
+import type { PickedPhoto } from '@/hooks/use-photo-picker'
+import { slideUp, useMotion } from '@/lib/motion'
+
+import { BatchCurrentForm } from './batch-current-form'
+import { BatchEntryRow } from './batch-entry-row'
+import type { BatchEntry, countBy } from './batch-entry'
+
+type BatchCreateScreenProps = {
+  entries: BatchEntry[]
+  counts: ReturnType<typeof countBy>
+  current: PickedPhoto | null
+  preparing: boolean
+  finishing: boolean
+  onTakePhoto: () => void
+  onGallery: () => void
+  onSave: (name: string) => void
+  onSaveAndFinish: (name: string) => void
+  onFinish: () => void
+  onRetry: (id: number) => void
+  onDiscard: (id: number) => void
+}
+
+function counterText(saved: number) {
+  return `${saved} ${saved === 1 ? 'cadastrado' : 'cadastrados'}`
+}
+
+/** Tela cheia do cadastro em sequência: contador, foto atual e lista. */
+export function BatchCreateScreen({
+  entries,
+  counts,
+  current,
+  preparing,
+  finishing,
+  onTakePhoto,
+  onGallery,
+  onSave,
+  onSaveAndFinish,
+  onFinish,
+  onRetry,
+  onDiscard,
+}: BatchCreateScreenProps) {
+  const { variants } = useMotion()
+
+  return (
+    <motion.div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Cadastro em sequência"
+      variants={variants(slideUp)}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      className="fixed inset-0 z-[60] flex flex-col bg-background"
+    >
+      <header className="flex items-center justify-between gap-3 px-page pt-safe-2 pb-2">
+        <div aria-live="polite">
+          <h1 className="text-lg font-semibold">{counterText(counts.saved)}</h1>
+          <p className="text-sm text-muted-foreground">
+            {[
+              counts.pending > 0 && `${counts.pending} em andamento`,
+              counts.failed > 0 && `${counts.failed} com erro`,
+            ]
+              .filter(Boolean)
+              .join(' · ') || 'Cadastro em sequência'}
+          </p>
+        </div>
+        <Button onClick={onFinish} disabled={finishing}>
+          {finishing && <Loader2 className="animate-spin" aria-hidden />}
+          {finishing ? 'Concluindo…' : 'Concluir'}
+        </Button>
+      </header>
+
+      <div className="px-page py-3">
+        {current ? (
+          <BatchCurrentForm
+            key={current.previewUrl}
+            photo={current}
+            onSave={onSave}
+            onSaveAndFinish={onSaveAndFinish}
+            onRedo={onTakePhoto}
+            onGallery={onGallery}
+          />
+        ) : (
+          <Button
+            size="lg"
+            className="h-16 w-full text-base"
+            disabled={preparing || finishing}
+            onClick={onTakePhoto}
+          >
+            {preparing ? (
+              <Loader2 className="animate-spin" aria-hidden />
+            ) : (
+              <Camera aria-hidden />
+            )}
+            {preparing
+              ? 'Preparando…'
+              : entries.length === 0
+                ? 'Tirar a primeira foto'
+                : 'Tirar a próxima foto'}
+          </Button>
+        )}
+      </div>
+
+      <ul
+        aria-label="Itens cadastrados"
+        className="min-h-0 flex-1 space-y-2 overflow-y-auto px-page pb-safe-4"
+      >
+        <AnimatePresence initial={false}>
+          {[...entries].reverse().map((entry) => (
+            <BatchEntryRow
+              key={entry.id}
+              entry={entry}
+              onRetry={onRetry}
+              onDiscard={onDiscard}
+            />
+          ))}
+        </AnimatePresence>
+      </ul>
+    </motion.div>
+  )
+}
