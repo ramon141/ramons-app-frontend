@@ -1,5 +1,8 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { useParams } from 'react-router'
+
+import { ItemView } from '@/features/item/item-view'
 
 export default function ItemPage() {
-  return <PagePlaceholder title="Item" />
+  const { id } = useParams()
+  return <ItemView id={Number(id)} />
 }

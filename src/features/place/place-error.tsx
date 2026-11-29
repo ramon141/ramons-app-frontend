@@ -6,12 +6,17 @@ import { EmptyState } from '@/components/empty-state'
 import { Button } from '@/components/ui/button'
 
 type PlaceErrorProps = {
+  kind?: 'lugar' | 'item'
   error: Error | null
   onRetry: () => void
 }
 
 /** 404 → "Esse lugar não existe mais"; qualquer outro erro → tentar de novo. */
-export function PlaceError({ error, onRetry }: PlaceErrorProps) {
+export function PlaceError({
+  kind = 'lugar',
+  error,
+  onRetry,
+}: PlaceErrorProps) {
   const notFound =
     error === null || (error instanceof ApiError && error.status === 404)
 
@@ -19,7 +24,7 @@ export function PlaceError({ error, onRetry }: PlaceErrorProps) {
     return (
       <EmptyState
         icon={MapPinOff}
-        title="Esse lugar não existe mais"
+        title={`Esse ${kind} não existe mais`}
         description="Ele pode ter sido excluído ou movido."
         action={
           <Button asChild>

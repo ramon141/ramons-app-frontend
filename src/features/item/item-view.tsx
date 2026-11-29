@@ -1,0 +1,92 @@
+import { Navigate } from 'react-router'
+
+import { Breadcrumb } from '@/components/breadcrumb'
+import { Fab } from '@/components/fab'
+import { PageHeader } from '@/components/page-header'
+import { NodeChildren } from '@/features/place/node-children'
+import { parentHref } from '@/features/place/node-links'
+import { PlaceActionsMenu } from '@/features/place/place-actions-menu'
+import { PlaceError } from '@/features/place/place-error'
+import { useNodeDetail } from '@/features/place/use-place-data'
+
+import { ItemDetails } from './item-details'
+import { ItemMainAction } from './item-main-action'
+import { ItemSkeleton } from './item-skeleton'
+import { useItemActions } from './use-item-actions'
+
+/**
+ * Tela de um item. Decisão: se o item guarda coisas, o conteúdo aparece como
+ * uma seção abaixo dos detalhes (mesma tela, sem abas). Assim a navegação
+ * segue como pastas: lugar → `/lugar/:id`, item → `/item/:id` (que, se
+ * guardar coisas, mostra o próprio conteúdo), reaproveitando `NodeChildren`
+ * e a grade da tela de lugar. Abas esconderiam o conteúdo atrás de um toque
+ * extra e dividiriam a atenção num item que quase sempre é só um objeto.
+ */
+export function ItemView({ id }: { id: number }) {
+  const detail = useNodeDetail(id)
+  const actions = useItemActions(id)
+
+  if (detail.isPending && Number.isInteger(id) && id > 0) {
+    return <ItemSkeleton />
+  }
+  if (detail.isError || !detail.data) {
+    return (
+      <PlaceError
+        kind="item"
+        error={detail.error}
+        onRetry={() => void detail.refetch()}
+      />
+    )
+  }
+
+  const item = detail.data
+  if (item.kind === 'lugar') {
+    return <Navigate to={item.isRoot ? '/' : `/lugar/${item.id}`} replace />
+  }
+
+  const trail = [
+    ...item.path,
+    { id: item.id, name: item.name, kind: item.kind },
+  ]
+
+  return (
+    <div>
+      <PageHeader
+        title={item.name}
+        back={parentHref(item)}
+        actions={
+          <PlaceActionsMenu
+            actions={actions}
+            withMarkOut={false}
+            label="Ações do item"
+          />
+        }
+      />
+      <Breadcrumb items={trail} className="px-page pb-2" />
+
+      <div className="pt-2">
+        <ItemDetails
+          item={item}
+          action={<ItemMainAction status={item.status} actions={actions} />}
+        />
+        {item.isContainer && (
+          <section aria-label="Conteúdo do item" className="space-y-3">
+            <NodeChildren
+              id={id}
+              onNewPlace={actions.onNewPlace}
+              onNewItem={actions.onNewItem}
+            />
+          </section>
+        )}
+      </div>
+
+      {item.isContainer && (
+        <Fab
+          onNewPlace={actions.onNewPlace}
+          onNewItem={actions.onNewItem}
+          onBatchCreate={actions.onBatchCreate}
+        />
+      )}
+    </div>
+  )
+}

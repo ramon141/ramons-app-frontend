@@ -14,8 +14,8 @@ export function useRootPlace() {
   })
 }
 
-/** Detalhe do nó (com `path`). `id` inválido não dispara a requisição. */
-export function usePlaceDetail(id: number) {
+/** Detalhe de um lugar ou item (com `path`). `id` inválido não dispara a requisição. */
+export function useNodeDetail(id: number) {
   return useGetNode(id, {
     query: {
       enabled: Number.isInteger(id) && id > 0,

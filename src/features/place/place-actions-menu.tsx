@@ -20,16 +20,28 @@ import {
 import type { PlaceActions } from './use-place-actions'
 
 type PlaceActionsMenuProps = {
-  actions: PlaceActions
+  actions: Pick<
+    PlaceActions,
+    'onEdit' | 'onMove' | 'onMarkOut' | 'onLend' | 'onHistory' | 'onDelete'
+  >
   /** A raiz não pode ser movida, ter status nem ser excluída. */
-  isRoot: boolean
+  isRoot?: boolean
+  /** Itens têm o botão grande "Tirei do lugar"; o menu o omite. */
+  withMarkOut?: boolean
+  label?: string
 }
 
-export function PlaceActionsMenu({ actions, isRoot }: PlaceActionsMenuProps) {
+/** Menu "⋮" de um lugar ou item (só UI; as ações chegam por callbacks). */
+export function PlaceActionsMenu({
+  actions,
+  isRoot = false,
+  withMarkOut = true,
+  label = 'Ações do lugar',
+}: PlaceActionsMenuProps) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Ações do lugar">
+        <Button variant="ghost" size="icon" aria-label={label}>
           <MoreVertical />
         </Button>
       </DropdownMenuTrigger>
@@ -42,12 +54,14 @@ export function PlaceActionsMenu({ actions, isRoot }: PlaceActionsMenuProps) {
             <DropdownMenuItem className="min-h-tap" onSelect={actions.onMove}>
               <MoveRight /> Mover
             </DropdownMenuItem>
-            <DropdownMenuItem
-              className="min-h-tap"
-              onSelect={actions.onMarkOut}
-            >
-              <MapPinOff /> Tirei do lugar
-            </DropdownMenuItem>
+            {withMarkOut && (
+              <DropdownMenuItem
+                className="min-h-tap"
+                onSelect={actions.onMarkOut}
+              >
+                <MapPinOff /> Tirei do lugar
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem className="min-h-tap" onSelect={actions.onLend}>
               <Share2 /> Emprestar
             </DropdownMenuItem>

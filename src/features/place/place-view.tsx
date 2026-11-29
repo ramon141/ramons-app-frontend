@@ -1,33 +1,19 @@
-import { CloudOff } from 'lucide-react'
 import { Navigate } from 'react-router'
 
-import type { NodeDetailDto, NodeDto } from '@/api/generated/model'
+import type { NodeDto } from '@/api/generated/model'
 import { Breadcrumb } from '@/components/breadcrumb'
-import { EmptyState } from '@/components/empty-state'
 import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
-import { Button } from '@/components/ui/button'
-import { Skeleton } from '@/components/ui/skeleton'
 import { cn } from '@/lib/utils'
 
+import { NodeChildren } from './node-children'
+import { parentHref, plural } from './node-links'
 import { PlaceActionsMenu } from './place-actions-menu'
-import { PlaceContents } from './place-contents'
 import { PlaceCover } from './place-cover'
 import { PlaceError } from './place-error'
 import { PlaceSkeleton } from './place-skeleton'
 import { usePlaceActions } from './use-place-actions'
-import { usePlaceChildren, usePlaceDetail } from './use-place-data'
-
-/** Rota "voltar": o pai imediato (a raiz é `/`). */
-function parentHref(place: NodeDetailDto) {
-  const parent = place.path.at(-1)
-  if (!parent) return undefined
-  return place.path.length === 1 ? '/' : `/lugar/${parent.id}`
-}
-
-function plural(count: number, one: string, many: string) {
-  return `${count} ${count === 1 ? one : many}`
-}
+import { useNodeDetail, usePlaceChildren } from './use-place-data'
 
 function subtitleOf(nodes: NodeDto[] | undefined, fallbackCount: number) {
   if (!nodes) return plural(fallbackCount, 'item', 'itens')
@@ -43,7 +29,7 @@ function subtitleOf(nodes: NodeDto[] | undefined, fallbackCount: number) {
 
 /** Conteúdo de um lugar; usado em `/` (raiz) e `/lugar/:id`. */
 export function PlaceView({ id }: { id: number }) {
-  const detail = usePlaceDetail(id)
+  const detail = useNodeDetail(id)
   const children = usePlaceChildren(id)
   const actions = usePlaceActions(id)
 
@@ -52,7 +38,11 @@ export function PlaceView({ id }: { id: number }) {
   }
   if (detail.isError || !detail.data) {
     return (
-      <PlaceError error={detail.error} onRetry={() => void detail.refetch()} />
+      <PlaceError
+        kind="lugar"
+        error={detail.error}
+        onRetry={() => void detail.refetch()}
+      />
     )
   }
 
@@ -79,31 +69,11 @@ export function PlaceView({ id }: { id: number }) {
 
       <div className="pt-2">
         <PlaceCover place={place} />
-
-        {children.isPending ? (
-          <div className="grid grid-cols-2 gap-3 px-page" aria-busy="true">
-            {Array.from({ length: 4 }, (_, index) => (
-              <Skeleton key={index} className="aspect-square rounded-xl" />
-            ))}
-          </div>
-        ) : children.isError ? (
-          <EmptyState
-            icon={CloudOff}
-            title="Não foi possível carregar o conteúdo"
-            description={children.error.message}
-            action={
-              <Button onClick={() => void children.refetch()}>
-                Tentar de novo
-              </Button>
-            }
-          />
-        ) : (
-          <PlaceContents
-            nodes={children.data ?? []}
-            onNewPlace={actions.onNewPlace}
-            onNewItem={actions.onNewItem}
-          />
-        )}
+        <NodeChildren
+          id={id}
+          onNewPlace={actions.onNewPlace}
+          onNewItem={actions.onNewItem}
+        />
       </div>
 
       <Fab
