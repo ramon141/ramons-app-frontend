@@ -1,33 +1,20 @@
 import { useState } from 'react'
 
-import { PhotoPicker } from '@/components/photo-picker'
-import type { PickedPhoto } from '@/hooks/use-photo-picker'
+import { PhotoField, type PhotoFieldValue } from '@/components/photo-field'
 
 import { Section } from './section'
 
-/** Vitrine do PhotoPicker: mostra a prévia do recorte. */
+/** Vitrine do PhotoField (cadastro em sequência: limpar e refazer). */
 export function PhotoDemo() {
-  const [preview, setPreview] = useState<PickedPhoto | null>(null)
-
-  function pick(photo: PickedPhoto) {
-    if (preview) URL.revokeObjectURL(preview.previewUrl)
-    setPreview(photo)
-  }
+  const [value, setValue] = useState<PhotoFieldValue | null>(null)
 
   return (
-    <Section title="PhotoPicker e recorte">
-      <PhotoPicker onPick={pick} />
-      {preview && (
-        <div className="mt-3 space-y-1">
-          <img
-            src={preview.previewUrl}
-            alt="Prévia do recorte"
-            className="size-40 rounded-xl border object-cover"
-          />
-          <p className="text-xs text-muted-foreground">
-            {preview.blob.type} · {Math.round(preview.blob.size / 1024)} KB
-          </p>
-        </div>
+    <Section title="PhotoField (recorte + compressão + upload)">
+      <PhotoField value={value} onChange={setValue} required />
+      {value && (
+        <p className="mt-3 text-xs break-all text-muted-foreground">
+          {value.photoKey} · {value.thumbKey}
+        </p>
       )}
     </Section>
   )

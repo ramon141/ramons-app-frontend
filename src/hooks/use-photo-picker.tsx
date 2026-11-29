@@ -2,6 +2,7 @@ import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
 import { PhotoCropper } from '@/components/photo-cropper'
+import { normalizePhoto, PhotoFileError } from '@/lib/normalize-photo'
 
 export type PickedPhoto = {
   blob: Blob
@@ -13,23 +14,34 @@ type Source = 'camera' | 'gallery'
 
 type UsePhotoPickerOptions = {
   onPick: (photo: PickedPhoto) => void
+  /** Arquivo ilegível (ex.: HEIC não suportado). Mensagem em português. */
+  onError?: (message: string) => void
 }
 
 /**
  * Escolha de foto: câmera direta (`capture`) ou galeria, seguida do recorte
  * quadrado. Renderize `portal` uma vez no componente que usa o hook.
  */
-export function usePhotoPicker({ onPick }: UsePhotoPickerOptions) {
+export function usePhotoPicker({ onPick, onError }: UsePhotoPickerOptions) {
   const cameraRef = useRef<HTMLInputElement>(null)
   const galleryRef = useRef<HTMLInputElement>(null)
   const lastSource = useRef<Source>('camera')
   const [src, setSrc] = useState<string | null>(null)
+  const [preparing, setPreparing] = useState(false)
+  const attempt = useRef(0)
 
   const release = useCallback((url: string | null) => {
     if (url) URL.revokeObjectURL(url)
   }, [])
 
+  // Libera o object URL da foto de trabalho ao trocar/fechar/desmontar.
   useEffect(() => () => release(src), [src, release])
+  useEffect(
+    () => () => {
+      attempt.current += 1
+    },
+    [],
+  )
 
   const openCamera = useCallback(() => {
     lastSource.current = 'camera'
@@ -41,8 +53,23 @@ export function usePhotoPicker({ onPick }: UsePhotoPickerOptions) {
     galleryRef.current?.click()
   }, [])
 
-  function handleFile(file: File | undefined) {
-    if (file) setSrc(URL.createObjectURL(file))
+  async function handleFile(file: File | undefined) {
+    if (!file) return
+    const current = ++attempt.current
+    setPreparing(true)
+    try {
+      const blob = await normalizePhoto(file)
+      if (current === attempt.current) setSrc(URL.createObjectURL(blob))
+    } catch (error) {
+      if (current !== attempt.current) return
+      onError?.(
+        error instanceof PhotoFileError
+          ? error.message
+          : 'Não foi possível abrir esta imagem. Tente outra foto.',
+      )
+    } finally {
+      if (current === attempt.current) setPreparing(false)
+    }
   }
 
   function changePhoto() {
@@ -68,8 +95,9 @@ export function usePhotoPicker({ onPick }: UsePhotoPickerOptions) {
         className="hidden"
         tabIndex={-1}
         onChange={(event) => {
-          handleFile(event.target.files?.[0])
+          const file = event.target.files?.[0]
           event.target.value = ''
+          void handleFile(file)
         }}
       />
     )
@@ -93,5 +121,5 @@ export function usePhotoPicker({ onPick }: UsePhotoPickerOptions) {
     </>
   )
 
-  return { openCamera, openGallery, portal }
+  return { openCamera, openGallery, preparing, portal }
 }
