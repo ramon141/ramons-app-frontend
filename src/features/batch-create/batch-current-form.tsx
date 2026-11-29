@@ -86,7 +86,7 @@ export function BatchCurrentForm({
           >
             Salvar e próximo
           </Button>
-          <div className="flex gap-1">
+          <div className="flex flex-wrap gap-x-1">
             <Button type="button" variant="ghost" onClick={onRedo}>
               <Camera aria-hidden /> Refazer
             </Button>

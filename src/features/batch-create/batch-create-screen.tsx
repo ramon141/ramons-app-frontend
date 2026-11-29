@@ -88,53 +88,53 @@ export function BatchCreateScreen({
         </Button>
       </header>
 
-      <div className="max-h-[60dvh] overflow-y-auto px-page py-3">
-        {current ? (
-          <BatchCurrentForm
-            key={current.previewUrl}
-            photo={current}
-            onSave={onSave}
-            onSaveAndFinish={onSaveAndFinish}
-            onRedo={onTakePhoto}
-            onGallery={onGallery}
-            onDraftChange={setDraft}
-          />
-        ) : (
-          <Button
-            size="lg"
-            className="h-16 w-full text-base"
-            disabled={preparing || finishing}
-            onClick={onTakePhoto}
-          >
-            {preparing ? (
-              <Loader2 className="animate-spin" aria-hidden />
-            ) : (
-              <Camera aria-hidden />
-            )}
-            {preparing
-              ? 'Preparando…'
-              : isEmpty
-                ? 'Tirar a primeira foto'
-                : 'Tirar a próxima foto'}
-          </Button>
-        )}
-      </div>
-
-      <ul
-        aria-label="Itens cadastrados"
-        className="min-h-0 flex-1 space-y-2 overflow-y-auto px-page pb-safe-4"
-      >
-        <AnimatePresence initial={false}>
-          {[...entries].reverse().map((entry) => (
-            <BatchEntryRow
-              key={entry.id}
-              entry={entry}
-              onRetry={onRetry}
-              onDiscard={onDiscard}
+      {/* Uma única área rolável (formulário + lista): ocupa o espaço acima do teclado. */}
+      <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain pb-safe-4">
+        <div className="px-page py-3">
+          {current ? (
+            <BatchCurrentForm
+              key={current.previewUrl}
+              photo={current}
+              onSave={onSave}
+              onSaveAndFinish={onSaveAndFinish}
+              onRedo={onTakePhoto}
+              onGallery={onGallery}
+              onDraftChange={setDraft}
             />
-          ))}
-        </AnimatePresence>
-      </ul>
+          ) : (
+            <Button
+              size="lg"
+              className="h-16 w-full text-base"
+              disabled={preparing || finishing}
+              onClick={onTakePhoto}
+            >
+              {preparing ? (
+                <Loader2 className="animate-spin" aria-hidden />
+              ) : (
+                <Camera aria-hidden />
+              )}
+              {preparing
+                ? 'Preparando…'
+                : isEmpty
+                  ? 'Tirar a primeira foto'
+                  : 'Tirar a próxima foto'}
+            </Button>
+          )}
+        </div>
+
+        <ul aria-label="Itens cadastrados" className="space-y-2 px-page">
+          <AnimatePresence initial={false}>
+            {[...entries].reverse().map((entry) => (
+              <BatchEntryRow
+                key={entry.id}
+                entry={entry}
+                onRetry={onRetry}
+                onDiscard={onDiscard}
+              />
+            ))}
+          </AnimatePresence>
+        </ul>
+      </div>
 
       <BatchExitSheet
         open={confirmOpen && !!current}
