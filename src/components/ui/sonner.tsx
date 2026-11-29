@@ -13,6 +13,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
   return (
     <Sonner
       className="toaster group"
+      position="bottom-center"
+      offset={{
+        bottom: 'calc(env(safe-area-inset-bottom) + var(--spacing-nav))',
+      }}
+      mobileOffset={{
+        bottom: 'calc(env(safe-area-inset-bottom) + var(--spacing-nav))',
+      }}
       icons={{
         success: <CircleCheckIcon className="size-4" />,
         info: <InfoIcon className="size-4" />,
@@ -31,6 +38,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast: 'cn-toast',
+          actionButton:
+            'bg-primary! text-primary-foreground! font-medium! h-tap! px-4!',
         },
       }}
       {...props}

@@ -1,0 +1,73 @@
+import { motion } from 'motion/react'
+import type { ReactNode } from 'react'
+
+import {
+  Drawer,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+} from '@/components/ui/drawer'
+import { transition, useMotion } from '@/lib/motion'
+import { cn } from '@/lib/utils'
+
+type BottomSheetProps = {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  title: string
+  description?: string
+  children?: ReactNode
+  /** Área fixa embaixo (botões de ação). */
+  footer?: ReactNode
+  className?: string
+}
+
+/**
+ * Painel que sobe de baixo (vaul): arrasta para fechar, fecha tocando fora.
+ * É o padrão do app no lugar de modais. O conteúdo assenta com mola ao abrir.
+ */
+export function BottomSheet({
+  open,
+  onOpenChange,
+  title,
+  description,
+  children,
+  footer,
+  className,
+}: BottomSheetProps) {
+  const { reduced, transition: resolve } = useMotion()
+
+  return (
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent className="rounded-t-2xl">
+        <motion.div
+          initial={reduced ? false : { y: 24, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={resolve(transition.sheet)}
+          className="flex min-h-0 flex-1 flex-col"
+        >
+          <DrawerHeader className="text-left">
+            <DrawerTitle className="text-lg font-semibold">{title}</DrawerTitle>
+            {description ? (
+              <DrawerDescription>{description}</DrawerDescription>
+            ) : (
+              <DrawerDescription className="sr-only">{title}</DrawerDescription>
+            )}
+          </DrawerHeader>
+
+          {children && (
+            <div className={cn('overflow-y-auto px-page pb-4', className)}>
+              {children}
+            </div>
+          )}
+
+          {footer && (
+            <DrawerFooter className="pb-safe-4">{footer}</DrawerFooter>
+          )}
+          {!footer && <div className="pb-safe-2" />}
+        </motion.div>
+      </DrawerContent>
+    </Drawer>
+  )
+}

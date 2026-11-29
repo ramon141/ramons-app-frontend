@@ -1,12 +1,12 @@
 import { Home, MapPin, Plus, Trash2 } from 'lucide-react'
 import { motion } from 'motion/react'
-import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Section } from './section'
 import { LABEL_COLOR_NAMES, LABEL_COLORS } from '@/lib/label-colors'
 import { item, stagger, useMotion } from '@/lib/motion'
 
@@ -45,27 +45,11 @@ const SHADOWS = [
   ['lg', 'shadow-lg'],
 ] as const
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      {children}
-    </section>
-  )
-}
-
-export default function DesignPage() {
+export function TokensDemo() {
   const motionPref = useMotion()
 
   return (
-    <main className="py-safe-6 mx-auto max-w-app space-y-section px-page pb-safe-12">
-      <header className="space-y-1 rounded-2xl bg-gradient-primary p-5 text-primary-foreground shadow-md">
-        <h1 className="text-xl font-semibold">Design system</h1>
-        <p className="text-sm opacity-90">
-          Página temporária · tokens do Ramon&apos;s App
-        </p>
-      </header>
-
+    <>
       <Section title="Cores">
         <div className="grid grid-cols-3 gap-3">
           {SWATCHES.map(([name, cls]) => (
@@ -202,6 +186,6 @@ export default function DesignPage() {
           ))}
         </motion.ul>
       </Section>
-    </main>
+    </>
   )
 }
