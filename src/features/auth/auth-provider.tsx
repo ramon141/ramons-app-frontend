@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { login as loginRequest } from '@/api/generated/auth/auth'
+import { useLogin } from '@/api/generated/auth/auth'
 import type { LoginRequest } from '@/api/generated/model'
 import {
   clearSession,
@@ -19,6 +19,7 @@ const MAX_TIMEOUT_MS = 2_000_000_000
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient()
+  const { mutateAsync } = useLogin()
   const [session, setSessionState] = useState<StoredSession | null>(getSession)
 
   const logout = useCallback(() => {
@@ -27,14 +28,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.clear()
   }, [queryClient])
 
-  const login = useCallback(async (credentials: LoginRequest) => {
-    const response = await loginRequest(credentials)
-    if (response.status !== 200) return
-    const { token, expiresAt } = response.data
-    const next = { token, expiresAt }
-    setSession(next)
-    setSessionState(next)
-  }, [])
+  const login = useCallback(
+    async (credentials: LoginRequest) => {
+      const response = await mutateAsync({ data: credentials })
+      if (response.status !== 200) return
+      const { token, expiresAt } = response.data
+      const next = { token, expiresAt }
+      setSession(next)
+      setSessionState(next)
+    },
+    [mutateAsync],
+  )
 
   // 401 da API (o mutator já limpou o storage)
   useEffect(() => onUnauthorized(logout), [logout])
