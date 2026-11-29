@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 
+import { AppShell } from '@/features/shell/app-shell'
+
 import { ProtectedRoute, PublicOnlyRoute } from './guards'
 
 const HomePage = lazy(() => import('@/pages/home'))
@@ -25,19 +27,21 @@ export function AppRoutes() {
           <Route path="/login" element={<LoginPage />} />
         </Route>
         <Route element={<ProtectedRoute />}>
-          <Route index element={<HomePage />} />
-          <Route path="/lugar/:id" element={<PlacePage />} />
-          <Route path="/item/:id" element={<ItemPage />} />
-          <Route path="/buscar" element={<SearchPage />} />
-          <Route path="/fora-do-lugar" element={<OutOfPlacePage />} />
-          <Route path="/recentes" element={<RecentPage />} />
-          <Route path="/mais" element={<MorePage />} />
-          <Route path="/mais/emprestados" element={<LoanedPage />} />
-          <Route path="/mais/pendencias" element={<PendingPage />} />
-          <Route path="/mais/etiquetas" element={<LabelsPage />} />
-          <Route path="/historico/:id" element={<HistoryPage />} />
-          <Route path="/design" element={<DesignPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route element={<AppShell />}>
+            <Route index element={<HomePage />} />
+            <Route path="/lugar/:id" element={<PlacePage />} />
+            <Route path="/item/:id" element={<ItemPage />} />
+            <Route path="/buscar" element={<SearchPage />} />
+            <Route path="/fora-do-lugar" element={<OutOfPlacePage />} />
+            <Route path="/recentes" element={<RecentPage />} />
+            <Route path="/mais" element={<MorePage />} />
+            <Route path="/mais/emprestados" element={<LoanedPage />} />
+            <Route path="/mais/pendencias" element={<PendingPage />} />
+            <Route path="/mais/etiquetas" element={<LabelsPage />} />
+            <Route path="/historico/:id" element={<HistoryPage />} />
+            <Route path="/design" element={<DesignPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
         </Route>
       </Routes>
     </Suspense>
