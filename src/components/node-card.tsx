@@ -175,7 +175,7 @@ export function NodeCard({
         {selection?.active && (
           <span
             className={cn(
-              'pointer-events-none absolute top-3 left-3 flex size-7 items-center justify-center rounded-full border-2 border-white bg-black/30 text-white shadow',
+              'pointer-events-none absolute top-3 left-3 flex size-7 items-center justify-center rounded-full border-2 border-primary-foreground bg-scrim/30 text-primary-foreground shadow-sm',
               selection.selected && 'border-primary bg-primary',
             )}
           >

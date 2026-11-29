@@ -2,6 +2,8 @@ import { animate, useMotionValue } from 'motion/react'
 import { useCallback, useRef } from 'react'
 import type { PointerEvent, RefObject } from 'react'
 
+import { transition } from '@/lib/motion'
+
 const MIN_SCALE = 1
 const MAX_SCALE = 4
 const DOUBLE_TAP_SCALE = 2.5
@@ -46,7 +48,7 @@ export function useZoomPan(
 
   const go = useCallback(
     (target: { scale: number; x: number; y: number }) => {
-      const options = { duration: reduced ? 0 : 0.25, ease: 'easeOut' as const }
+      const options = reduced ? { duration: 0 } : transition.base
       void animate(scale, target.scale, options)
       void animate(x, target.x, options)
       void animate(y, target.y, options)

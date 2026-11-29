@@ -55,14 +55,14 @@ export function PhotoCropper({
       animate="visible"
       exit="exit"
       data-keep-open
-      className="pointer-events-auto fixed inset-0 z-[70] flex flex-col bg-neutral-950 text-white"
+      className="pointer-events-auto fixed inset-0 z-70 flex flex-col bg-scrim text-scrim-foreground"
     >
       <header className="flex items-center justify-between px-page pt-safe-2">
         <Button
           type="button"
           variant="ghost"
           onClick={onCancel}
-          className="h-tap text-white hover:bg-white/10 hover:text-white"
+          className="h-tap text-scrim-foreground hover:bg-scrim-foreground/10 hover:text-scrim-foreground"
         >
           <X aria-hidden /> Cancelar
         </Button>
@@ -70,7 +70,7 @@ export function PhotoCropper({
           type="button"
           variant="ghost"
           onClick={onChangePhoto}
-          className="h-tap text-white hover:bg-white/10 hover:text-white"
+          className="h-tap text-scrim-foreground hover:bg-scrim-foreground/10 hover:text-scrim-foreground"
         >
           <ImagePlus aria-hidden /> Trocar foto
         </Button>
@@ -94,7 +94,7 @@ export function PhotoCropper({
 
       <footer className="space-y-4 px-page pt-4 pb-safe-4">
         <label className="flex h-tap items-center gap-3 text-sm">
-          <span className="w-12 shrink-0 text-white/70">Zoom</span>
+          <span className="w-12 shrink-0 text-scrim-foreground/70">Zoom</span>
           <input
             type="range"
             min={MIN_ZOOM}
@@ -107,7 +107,10 @@ export function PhotoCropper({
           />
         </label>
         {failed && (
-          <p role="alert" className="text-center text-sm text-red-300">
+          <p
+            role="alert"
+            className="text-center text-sm font-medium text-scrim-foreground"
+          >
             Não foi possível recortar a foto. Tente de novo.
           </p>
         )}

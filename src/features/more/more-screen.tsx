@@ -39,7 +39,7 @@ export function MoreScreen() {
         variants={variants(stagger)}
         initial="hidden"
         animate="visible"
-        className="space-y-2 px-page pb-section"
+        className="space-y-2 px-page pb-section md:grid md:grid-cols-2 md:gap-2 md:space-y-0"
       >
         <MoreRow
           icon={HandHelping}

@@ -2,6 +2,7 @@ import { PackagePlus } from 'lucide-react'
 
 import type { NodeDto } from '@/api/generated/model'
 import { EmptyState } from '@/components/empty-state'
+import type { NodeCardData } from '@/components/node-card'
 import type { NodeSelection } from '@/components/node-selection'
 import { NodeGrid } from '@/components/node-grid'
 import { Button } from '@/components/ui/button'
@@ -14,6 +15,9 @@ type PlaceContentsProps = {
   onNewItem: () => void
   selection?: NodeSelection
 }
+
+/** Estável (fora do componente) para a grade memoizada não re-renderizar. */
+const renderStatusMenu = (node: NodeCardData) => <NodeStatusMenu node={node} />
 
 function Section({
   title,
@@ -32,7 +36,7 @@ function Section({
       </h2>
       <NodeGrid
         nodes={nodes}
-        renderMenu={(node) => <NodeStatusMenu node={node} />}
+        renderMenu={renderStatusMenu}
         swipeAction={swipeActionFor}
         selection={selection}
       />

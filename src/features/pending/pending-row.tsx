@@ -6,7 +6,7 @@ import type { PendingPlaceDto } from '@/api/generated/model'
 import { Breadcrumb } from '@/components/breadcrumb'
 import { Thumb } from '@/components/photo'
 import { Button } from '@/components/ui/button'
-import { slideUp, useMotion } from '@/lib/motion'
+import { exitCollapse, slideUp, useMotion } from '@/lib/motion'
 import { prefetchNode } from '@/lib/prefetch-node'
 
 type PendingRowProps = {
@@ -23,14 +23,7 @@ export function PendingRow({ place, onAddPhoto, busy }: PendingRowProps) {
   return (
     <motion.li
       variants={variants(slideUp)}
-      exit={{
-        opacity: 0,
-        scale: 0.94,
-        height: 0,
-        paddingBottom: 0,
-        overflow: 'hidden',
-        transition: { duration: 0.28 },
-      }}
+      exit={exitCollapse}
       className="pb-3"
     >
       <div className="space-y-2 rounded-xl border bg-card p-3 shadow-sm">

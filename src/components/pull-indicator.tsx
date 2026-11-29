@@ -19,7 +19,10 @@ export function PullIndicator({ distance, refreshing }: PullIndicatorProps) {
       style={{
         transform: `translateY(${offset - 40}px)`,
         opacity: refreshing ? 1 : progress,
-        transition: distance === 0 ? 'transform 200ms, opacity 200ms' : 'none',
+        transition:
+          distance === 0
+            ? 'transform var(--duration-base), opacity var(--duration-base)'
+            : 'none',
       }}
     >
       <span className="flex size-10 items-center justify-center rounded-full bg-card shadow-md ring-1 ring-border">

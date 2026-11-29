@@ -83,7 +83,7 @@ export function RecentScreen() {
                 variants={variants(stagger)}
                 initial="hidden"
                 animate="visible"
-                className="space-y-2"
+                className="space-y-2 md:grid md:grid-cols-2 md:gap-2 md:space-y-0"
               >
                 {group.nodes.map((node) => (
                   <RecentRow key={node.id} node={node} />

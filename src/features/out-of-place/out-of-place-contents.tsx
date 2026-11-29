@@ -5,9 +5,12 @@ import { Link } from 'react-router'
 
 import type { ContentNodeDto } from '@/api/generated/model'
 import { Thumb } from '@/components/photo'
-import { transition, useMotion } from '@/lib/motion'
+import { CASCADE_STEP_S, transition, useMotion } from '@/lib/motion'
 import { nodeHref } from '@/lib/node-href'
 import { cn } from '@/lib/utils'
+
+/** Recuo por nível de profundidade (até 2). */
+const INDENT = ['', 'ml-1', 'ml-2']
 
 type Flat = ContentNodeDto & { depth: number }
 
@@ -75,27 +78,31 @@ export function OutOfPlaceContents({
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={motionTransition(transition.base)}
-            style={{ overflow: 'hidden' }}
-            className="grid grid-cols-4 gap-2 sm:grid-cols-5"
+            className="grid grid-cols-4 gap-2 overflow-hidden sm:grid-cols-5"
           >
             {flat.map((node, index) => (
               <motion.li
                 key={node.id}
                 initial={reduced ? false : { opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: Math.min(index, 8) * 0.03 }}
+                transition={{
+                  ...transition.base,
+                  delay: Math.min(index, 8) * CASCADE_STEP_S,
+                }}
               >
                 <Link
                   to={nodeHref(node)}
-                  className="flex flex-col gap-1 rounded-lg p-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
-                  style={{ marginLeft: Math.min(node.depth, 2) * 4 }}
+                  className={cn(
+                    'flex flex-col gap-1 rounded-lg p-0.5 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+                    INDENT[Math.min(node.depth, 2)],
+                  )}
                 >
                   <Thumb src={node.thumbUrl} alt="" kind={node.kind} />
                   <span className="line-clamp-2 text-xs leading-tight">
                     {node.name}
                   </span>
                   {STATUS_NOTE[node.status] && (
-                    <span className="text-[0.65rem] text-info-soft-foreground">
+                    <span className="text-xs text-info-soft-foreground">
                       {STATUS_NOTE[node.status]}
                     </span>
                   )}

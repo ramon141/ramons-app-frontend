@@ -19,6 +19,7 @@ import {
   useNodeDetail,
   usePlaceChildren,
 } from '@/features/place/use-place-data'
+import { useDocumentTitle } from '@/hooks/use-document-title'
 import { cn } from '@/lib/utils'
 
 import { ItemDetails } from './item-details'
@@ -39,6 +40,7 @@ import { useItemActions } from './use-item-actions'
  */
 export function ItemView({ id }: { id: number }) {
   const detail = useNodeDetail(id)
+  useDocumentTitle(detail.data?.name)
   const [editing, setEditing] = useState(false)
   const actions = useItemActions(id, () => setEditing(true))
   const newItem = useNewItem(id)

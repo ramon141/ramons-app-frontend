@@ -54,7 +54,7 @@ export function BatchCreateScreen({
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="fixed inset-0 z-[60] flex flex-col bg-background"
+      className="fixed inset-0 z-60 flex flex-col bg-background"
     >
       <header className="flex items-center justify-between gap-3 px-page pt-safe-2 pb-2">
         <div aria-live="polite">

@@ -1,11 +1,13 @@
 import { Home } from 'lucide-react'
 import { motion } from 'motion/react'
 
+import { useDocumentTitle } from '@/hooks/use-document-title'
 import { LoginForm } from '@/features/auth/login-form'
 import { item, stagger, useMotion } from '@/lib/motion'
 
 export default function LoginPage() {
   const { variants } = useMotion()
+  useDocumentTitle('Entrar')
 
   return (
     <main className="flex min-h-dvh flex-col bg-background">
@@ -24,7 +26,7 @@ export default function LoginPage() {
           </motion.div>
           <motion.h1
             variants={variants(item)}
-            className="text-2xl font-semibold tracking-tight"
+            className="text-xl font-semibold tracking-tight"
           >
             Ramon&apos;s App
           </motion.h1>
@@ -41,7 +43,6 @@ export default function LoginPage() {
         variants={variants(item)}
         initial="hidden"
         animate="visible"
-        transition={{ delay: 0.2 }}
         className="mx-auto -mt-6 w-full max-w-sm flex-1 rounded-t-2xl bg-background px-page pt-8 pb-[max(2rem,env(safe-area-inset-bottom))]"
       >
         <LoginForm />

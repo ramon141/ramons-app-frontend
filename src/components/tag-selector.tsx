@@ -211,7 +211,7 @@ function SelectedChip({
           type="button"
           onClick={onRemove}
           aria-label={`Remover etiqueta ${name}${isNew ? ' (nova)' : ''}`}
-          className="flex size-6 items-center justify-center rounded-full hover:bg-black/10"
+          className="relative flex size-6 items-center justify-center rounded-full after:absolute after:-inset-2.5 hover:bg-foreground/10"
         >
           <X className="size-3.5" aria-hidden />
         </button>

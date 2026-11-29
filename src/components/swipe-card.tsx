@@ -9,7 +9,7 @@ import {
 import { useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { useMotion } from '@/lib/motion'
+import { transition, useMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 /** Arrastar além disso (px) confirma a ação; antes disso o card volta. */
@@ -18,7 +18,6 @@ export const SWIPE_THRESHOLD_PX = 96
 const MAX_TRAVEL_PX = SWIPE_THRESHOLD_PX * 1.4
 /** Menos que isso é toque, não arrasto: o clique para abrir é mantido. */
 const TAP_SLOP_PX = 8
-const SETTLE = { type: 'spring', stiffness: 520, damping: 34 } as const
 
 export type SwipeAction = {
   /** Texto enquanto arrasta ("Tirei do lugar"). */
@@ -123,7 +122,7 @@ export function SwipeCard({
           // o clique que vem logo após soltar é do arrasto, não um toque
           setTimeout(() => (dragged.current = false), 60)
           const passed = Math.abs(x.get()) >= SWIPE_THRESHOLD_PX
-          void animate(x, 0, SETTLE)
+          void animate(x, 0, transition.swipe)
           if (passed) action?.onTrigger()
         }}
         onClickCapture={(event) => {

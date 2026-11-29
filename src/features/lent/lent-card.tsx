@@ -8,7 +8,7 @@ import { Thumb } from '@/components/photo'
 import { SwipeCard } from '@/components/swipe-card'
 import { Button } from '@/components/ui/button'
 import dayjs from '@/lib/dayjs'
-import { slideUp, useMotion } from '@/lib/motion'
+import { exitCollapse, slideUp, useMotion } from '@/lib/motion'
 import { nodeHref } from '@/lib/node-href'
 
 const TYPE = {
@@ -35,14 +35,7 @@ export function LentCard({ node, onReturn }: LentCardProps) {
   return (
     <motion.li
       variants={variants(slideUp)}
-      exit={{
-        opacity: 0,
-        scale: 0.94,
-        height: 0,
-        paddingBottom: 0,
-        overflow: 'hidden',
-        transition: { duration: 0.28 },
-      }}
+      exit={exitCollapse}
       className="pb-3"
     >
       <SwipeCard

@@ -29,7 +29,7 @@ export function TagColorPicker({ value, onChange }: TagColorPickerProps) {
         >
           <span
             className={cn(
-              'flex size-8 items-center justify-center rounded-full text-white transition-transform',
+              'flex size-8 items-center justify-center rounded-full text-primary-foreground transition-transform',
               labelColorClasses(color).dot,
               value === color &&
                 'scale-110 ring-2 ring-foreground ring-offset-2 ring-offset-background',

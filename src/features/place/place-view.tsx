@@ -12,6 +12,7 @@ import { useNewPlace } from '@/features/node-form/use-new-place'
 import { useDeleteFlow } from '@/features/delete/use-delete-flow'
 import { useMoveFlow } from '@/features/move/use-move-flow'
 import { useStatusFlow } from '@/features/status/use-status-flow'
+import { useDocumentTitle } from '@/hooks/use-document-title'
 import { cn } from '@/lib/utils'
 
 import { NodeChildren } from './node-children'
@@ -41,6 +42,7 @@ function subtitleOf(nodes: NodeDto[] | undefined, fallbackCount: number) {
 /** Conteúdo de um lugar; usado em `/` (raiz) e `/lugar/:id`. */
 export function PlaceView({ id }: { id: number }) {
   const detail = useNodeDetail(id)
+  useDocumentTitle(detail.data?.name)
   const children = usePlaceChildren(id)
   const [editing, setEditing] = useState(false)
   const actions = usePlaceActions(id, () => setEditing(true))

@@ -1,6 +1,6 @@
 import { motion } from 'motion/react'
 
-import { slideUp, stagger, transition, useMotion } from '@/lib/motion'
+import { duration, slideUp, stagger, transition, useMotion } from '@/lib/motion'
 
 /** Estado vazio comemorativo: o check verde "se desenha". */
 export function AllInPlace() {
@@ -33,7 +33,7 @@ export function AllInPlace() {
             d="M5 12.5l4.5 4.5L19 7.5"
             initial={reduced ? false : { pathLength: 0 }}
             animate={{ pathLength: 1 }}
-            transition={{ duration: 0.5, delay: 0.25, ease: 'easeOut' }}
+            transition={{ ...transition.slow, delay: duration.base }}
           />
         </svg>
       </motion.div>

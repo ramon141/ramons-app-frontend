@@ -45,7 +45,7 @@ export function PhotoViewer({ src, alt, onClose }: PhotoViewerProps) {
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="fixed inset-0 z-[80] flex flex-col bg-black/95 text-white"
+      className="fixed inset-0 z-80 flex flex-col bg-scrim/95 text-scrim-foreground"
     >
       <div className="flex justify-end px-page pt-safe-2">
         <Button
@@ -54,7 +54,7 @@ export function PhotoViewer({ src, alt, onClose }: PhotoViewerProps) {
           size="icon"
           aria-label="Fechar"
           onClick={onClose}
-          className="text-white hover:bg-white/10 hover:text-white"
+          className="text-scrim-foreground hover:bg-scrim-foreground/10 hover:text-scrim-foreground"
         >
           <X />
         </Button>
@@ -86,7 +86,7 @@ export function PhotoViewer({ src, alt, onClose }: PhotoViewerProps) {
           size="icon"
           aria-label="Diminuir zoom"
           onClick={zoom.zoomOut}
-          className="bg-white/10 text-white hover:bg-white/20 hover:text-white"
+          className="bg-scrim-foreground/10 text-scrim-foreground hover:bg-scrim-foreground/20 hover:text-scrim-foreground"
         >
           <Minus />
         </Button>
@@ -96,7 +96,7 @@ export function PhotoViewer({ src, alt, onClose }: PhotoViewerProps) {
           size="icon"
           aria-label="Aumentar zoom"
           onClick={zoom.zoomIn}
-          className="bg-white/10 text-white hover:bg-white/20 hover:text-white"
+          className="bg-scrim-foreground/10 text-scrim-foreground hover:bg-scrim-foreground/20 hover:text-scrim-foreground"
         >
           <Plus />
         </Button>

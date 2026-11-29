@@ -8,7 +8,7 @@ import { Thumb } from '@/components/photo'
 import { SwipeCard } from '@/components/swipe-card'
 import type { SwipeAction } from '@/components/swipe-card'
 import { Button } from '@/components/ui/button'
-import { slideUp, useMotion } from '@/lib/motion'
+import { exitCollapse, slideUp, useMotion } from '@/lib/motion'
 import { nodeHref } from '@/lib/node-href'
 import { cn } from '@/lib/utils'
 
@@ -39,14 +39,7 @@ export function OutOfPlaceCard({ node, onStore }: OutOfPlaceCardProps) {
   return (
     <motion.li
       variants={variants(slideUp)}
-      exit={{
-        opacity: 0,
-        scale: 0.94,
-        height: 0,
-        paddingBottom: 0,
-        overflow: 'hidden',
-        transition: { duration: 0.28 },
-      }}
+      exit={exitCollapse}
       className="pb-3"
     >
       <SwipeCard action={swipe}>

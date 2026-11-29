@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import type { TagDto } from '@/api/generated/model'
 import { TagChip } from '@/components/tag-chip'
 import { Button } from '@/components/ui/button'
-import { slideUp, useMotion } from '@/lib/motion'
+import { exitCollapse, slideUp, useMotion } from '@/lib/motion'
 
 type TagRowProps = {
   tag: TagDto
@@ -25,14 +25,7 @@ export function TagRow({ tag, onEdit, onDelete }: TagRowProps) {
   return (
     <motion.li
       variants={variants(slideUp)}
-      exit={{
-        opacity: 0,
-        scale: 0.94,
-        height: 0,
-        paddingBottom: 0,
-        overflow: 'hidden',
-        transition: { duration: 0.25 },
-      }}
+      exit={exitCollapse}
       className="pb-2"
     >
       <div className="flex items-center rounded-xl border bg-card pl-3 shadow-sm">

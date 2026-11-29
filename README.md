@@ -12,7 +12,7 @@ npm run lint
 npx tsc --noEmit
 ```
 
-A página `/design` mostra os tokens do design system (temporária).
+A página `/design` mostra os tokens do design system e só existe em desenvolvimento (`npm run dev`); não vai para o build de produção.
 
 ## Variáveis de ambiente
 

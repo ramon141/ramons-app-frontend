@@ -15,7 +15,10 @@ const PendingPage = lazy(() => import('@/pages/mais/pendencias'))
 const LabelsPage = lazy(() => import('@/pages/mais/etiquetas'))
 const HistoryPage = lazy(() => import('@/pages/historico'))
 const LoginPage = lazy(() => import('@/pages/login'))
-const DesignPage = lazy(() => import('@/pages/design'))
+/** Página de tokens: só existe em desenvolvimento (fora do bundle de produção). */
+const DesignPage = import.meta.env.DEV
+  ? lazy(() => import('@/pages/design'))
+  : null
 
 export function AppRoutes() {
   return (
@@ -37,7 +40,7 @@ export function AppRoutes() {
             <Route path="/mais/pendencias" element={<PendingPage />} />
             <Route path="/mais/etiquetas" element={<LabelsPage />} />
             <Route path="/historico/:id" element={<HistoryPage />} />
-            <Route path="/design" element={<DesignPage />} />
+            {DesignPage && <Route path="/design" element={<DesignPage />} />}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Route>

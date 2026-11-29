@@ -1,4 +1,9 @@
-import { useReducedMotion, type Transition, type Variants } from 'motion/react'
+import {
+  useReducedMotion,
+  type TargetAndTransition,
+  type Transition,
+  type Variants,
+} from 'motion/react'
 
 /**
  * Movimento do app. Durações em segundos, em sincronia com
@@ -23,7 +28,12 @@ export const transition = {
   snappy: { type: 'spring', stiffness: 500, damping: 30 },
   /** Reordenação / layout. */
   soft: { type: 'spring', stiffness: 260, damping: 28 },
+  /** Cards arrastados que voltam ao lugar. */
+  swipe: { type: 'spring', stiffness: 520, damping: 34 },
 } satisfies Record<string, Transition>
+
+/** Atraso entre um item e o próximo numa cascata (s). */
+export const CASCADE_STEP_S = 0.04
 
 /** Distância padrão dos deslizes (px). */
 const SLIDE = 16
@@ -80,6 +90,16 @@ export const stagger: Variants = {
 }
 
 export const item: Variants = slideUp
+
+/** Saída de linha de lista: some e fecha o vão (as vizinhas sobem). */
+export const exitCollapse = {
+  opacity: 0,
+  scale: 0.94,
+  height: 0,
+  paddingBottom: 0,
+  overflow: 'hidden',
+  transition: transition.base,
+} satisfies TargetAndTransition
 
 /** `whileTap` que encolhe o elemento. */
 export const tapShrink = { scale: 0.96, transition: transition.fast }

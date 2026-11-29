@@ -23,7 +23,7 @@ export function OutOfPlaceBadge() {
       }
       animate={{ scale: 1 }}
       transition={motionConfig.transition(transition.snappy)}
-      className="absolute -top-1 left-1/2 flex h-4 min-w-4 items-center justify-center rounded-full bg-warning px-1 text-[0.625rem] leading-none font-semibold text-warning-foreground"
+      className="absolute -top-2 left-1/2 flex h-5 min-w-5 items-center justify-center rounded-full bg-warning px-1 text-xs leading-none font-semibold text-warning-foreground"
       aria-label={`${count} fora do lugar`}
     >
       {count > MAX_DISPLAY ? `${MAX_DISPLAY}+` : count}

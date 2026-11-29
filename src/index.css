@@ -50,6 +50,10 @@
   --color-accent-foreground: oklch(0.36 0.09 150);
   --color-ring: oklch(0.65 0.15 150);
 
+  /* Fundo escuro só das telas de foto (visualizador e recorte) */
+  --color-scrim: oklch(0.15 0.005 150);
+  --color-scrim-foreground: oklch(1 0 0);
+
   /* ---------- Status ---------- */
   /* âmbar = fora do lugar */
   --color-warning: oklch(0.77 0.16 75);
@@ -96,7 +100,7 @@
   --spacing-section: 1.5rem; /* respiro entre blocos */
   --spacing-tap: 2.75rem; /* alvo de toque mínimo (44px) */
   --spacing-nav: 4.5rem; /* altura da barra inferior + respiro */
-  --container-app: 32rem; /* largura máxima do app em telas grandes */
+  --container-app: 64rem; /* largura máxima do app em telas grandes */
 
   /* ---------- Raios (cards bem arredondados) ---------- */
   --radius-sm: 0.5rem;
@@ -177,6 +181,14 @@
   bottom: calc(env(safe-area-inset-bottom) + var(--spacing-nav));
 }
 
+/* Encosta à direita da coluna central (FAB), mesmo em telas largas */
+@utility right-app {
+  right: max(
+    var(--spacing-page),
+    calc((100vw - var(--container-app)) / 2 + var(--spacing-page))
+  );
+}
+
 /* Rolagem sem barra visível (breadcrumb, listas de chips) */
 @utility no-scrollbar {
   scrollbar-width: none;
@@ -231,13 +243,13 @@
     @apply border-border outline-ring/50;
   }
   html {
-    @apply font-sans antialiased;
+    @apply scroll-pb-32 font-sans antialiased;
     color-scheme: light;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply min-h-dvh bg-background text-base text-foreground;
+    @apply min-h-dvh overflow-x-clip bg-background text-base text-foreground;
     touch-action: manipulation;
   }
   #root {

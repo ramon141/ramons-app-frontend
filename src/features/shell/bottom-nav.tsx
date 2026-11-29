@@ -30,7 +30,7 @@ export function BottomNav() {
                 state={FADE_STATE}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'relative flex min-h-tap flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-[0.6875rem] font-medium transition-colors',
+                  'relative flex min-h-tap flex-col items-center justify-center gap-0.5 px-1 py-1.5 text-xs font-medium transition-colors',
                   active ? 'text-primary' : 'text-muted-foreground',
                 )}
               >

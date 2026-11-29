@@ -3,7 +3,7 @@ import type { LucideIcon } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
 
-import { fade, transition, useMotion } from '@/lib/motion'
+import { CASCADE_STEP_S, fade, transition, useMotion } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 type FabProps = {
@@ -58,7 +58,7 @@ export function Fab({
 
       <div
         className={cn(
-          'fixed right-page bottom-above-nav z-50 flex flex-col items-end gap-3',
+          'fixed right-app bottom-above-nav z-50 flex flex-col items-end gap-3',
           className,
         )}
       >
@@ -79,10 +79,10 @@ export function Fab({
                   y: 0,
                   transition: motionConfig.transition({
                     ...transition.snappy,
-                    delay: index * 0.04,
+                    delay: index * CASCADE_STEP_S,
                   }),
                 }}
-                exit={{ opacity: 0, scale: 0.6, transition: { duration: 0.1 } }}
+                exit={{ opacity: 0, scale: 0.6, transition: transition.fast }}
                 whileTap={motionConfig.tap}
                 style={{ originX: 1, originY: 1 }}
                 onClick={() => {

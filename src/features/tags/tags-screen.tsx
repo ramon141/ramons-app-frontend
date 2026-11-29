@@ -101,7 +101,7 @@ export function TagsScreen() {
           variants={variants(stagger)}
           initial="hidden"
           animate="visible"
-          className="px-page pb-section"
+          className="px-page pb-section md:grid md:grid-cols-2 md:items-start md:gap-x-3"
         >
           <AnimatePresence initial={false}>
             {tags.map((tag) => (

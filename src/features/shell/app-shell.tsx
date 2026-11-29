@@ -27,7 +27,7 @@ export function AppShell() {
 
   return (
     <OutOfPlaceBadgeProvider>
-      <div className="relative mx-auto min-h-dvh w-full max-w-2xl overflow-x-clip pt-safe-0 pb-safe-20">
+      <div className="relative mx-auto min-h-dvh w-full max-w-app overflow-x-clip pt-safe-0 pb-safe-20">
         <PageTransition>{outlet}</PageTransition>
       </div>
       <BottomNav />
