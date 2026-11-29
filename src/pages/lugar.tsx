@@ -1,5 +1,8 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { useParams } from 'react-router'
+
+import { PlaceView } from '@/features/place/place-view'
 
 export default function PlacePage() {
-  return <PagePlaceholder title="Lugar" />
+  const { id } = useParams()
+  return <PlaceView id={Number(id)} />
 }
