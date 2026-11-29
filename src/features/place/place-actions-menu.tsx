@@ -25,8 +25,8 @@ import type { StatusHandlers } from '@/features/status/status-handlers'
 import type { PlaceActions } from './use-place-actions'
 
 type PlaceActionsMenuProps = {
-  actions: Pick<PlaceActions, 'onEdit' | 'onHistory' | 'onDelete'> &
-    StatusHandlers & { onMove: () => void }
+  actions: Pick<PlaceActions, 'onEdit' | 'onHistory'> &
+    StatusHandlers & { onMove: () => void; onDelete: () => void }
   /** Status próprio do nó: decide entre tirei do lugar / guardei / voltou. */
   status?: NodeDtoStatus
   /** A raiz não pode ser movida, ter status nem ser excluída. */

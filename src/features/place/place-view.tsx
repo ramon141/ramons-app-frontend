@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 
 import type { NodeDto } from '@/api/generated/model'
 import { Breadcrumb } from '@/components/breadcrumb'
@@ -9,6 +9,7 @@ import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
 import { useBatchCreate } from '@/features/batch-create/use-batch-create'
 import { useNewItem } from '@/features/node-form/use-new-item'
 import { useNewPlace } from '@/features/node-form/use-new-place'
+import { useDeleteFlow } from '@/features/delete/use-delete-flow'
 import { useMoveFlow } from '@/features/move/use-move-flow'
 import { useStatusFlow } from '@/features/status/use-status-flow'
 import { cn } from '@/lib/utils'
@@ -48,6 +49,13 @@ export function PlaceView({ id }: { id: number }) {
   const batch = useBatchCreate(id)
   const statusFlow = useStatusFlow()
   const moveFlow = useMoveFlow()
+  const navigate = useNavigate()
+  // excluir o nó aberto: volta para o pai
+  const deleteFlow = useDeleteFlow((ids) => {
+    if (!ids.includes(id)) return
+    const parent = detail.data ? parentHref(detail.data) : undefined
+    navigate(parent ?? '/', { replace: true })
+  })
   const selection = useNodeSelection(id)
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
@@ -89,6 +97,8 @@ export function PlaceView({ id }: { id: number }) {
               actions={{
                 ...actions,
                 ...statusFlow.handlersFor(place),
+                onDelete: () =>
+                  deleteFlow.open([{ id: place.id, name: place.name }]),
                 onMove: () =>
                   moveFlow.open([
                     {
@@ -127,6 +137,7 @@ export function PlaceView({ id }: { id: number }) {
       )}
       <SelectionBar parentId={id} selection={selection} />
       {moveFlow.sheet}
+      {deleteFlow.sheet}
 
       {newItem.node}
       {newPlace.node}

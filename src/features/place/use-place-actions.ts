@@ -1,16 +1,14 @@
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
-import { toast } from 'sonner'
 
 export type PlaceActions = {
   onEdit: () => void
   onHistory: () => void
-  onDelete: () => void
 }
 
 /**
- * Callbacks das ações do lugar `placeId`. Por enquanto só UI: o histórico
- * navega; o restante avisa que ainda não está disponível.
+ * Callbacks das ações do lugar `placeId`. O histórico navega; editar vem
+ * da tela; status, mover e excluir têm seus próprios fluxos.
  */
 export function usePlaceActions(
   placeId: number,
@@ -19,11 +17,9 @@ export function usePlaceActions(
   const navigate = useNavigate()
 
   return useMemo(() => {
-    const soon = (label: string) => () => toast(`${label}: em breve`)
     return {
       onEdit,
       onHistory: () => navigate(`/historico/${placeId}`),
-      onDelete: soon('Excluir'),
     }
   }, [navigate, placeId, onEdit])
 }

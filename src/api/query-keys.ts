@@ -4,6 +4,7 @@ import {
   getCountOutOfPlaceQueryKey,
   getListOutOfPlaceQueryKey,
 } from '@/api/generated/status/status'
+import type { getNodeChildrenResponse } from '@/api/generated/nodes/nodes'
 import { queryClient } from '@/lib/query-client'
 
 /**
@@ -18,10 +19,21 @@ function startsWithPath(key: QueryKey, path: string) {
   return typeof first === 'string' && first.startsWith(path)
 }
 
-function invalidateByPath(path: string) {
+function invalidateByPath(path: string, skipNodeIds: number[] = []) {
   return queryClient.invalidateQueries({
-    predicate: (query) => startsWithPath(query.queryKey, path),
+    predicate: (query) =>
+      startsWithPath(query.queryKey, path) &&
+      !isNodeQuery(query.queryKey, skipNodeIds),
   })
+}
+
+/** `/nodes/{id}` e tudo que começa com `/nodes/{id}/` para algum dos ids. */
+function isNodeQuery(key: QueryKey, ids: number[]) {
+  const [first] = key
+  if (typeof first !== 'string') return false
+  return ids.some(
+    (id) => first === `/nodes/${id}` || first.startsWith(`/nodes/${id}/`),
+  )
 }
 
 /** Detalhe (e histórico) de um nó: `/nodes/{id}` e `/nodes/{id}/history`. */
@@ -82,10 +94,11 @@ export function invalidateMoveTargets() {
  * desfazer): relê todos os nós e filhos já em cache, o contador, fora do
  * lugar, emprestados, recentes, busca, pendências e destinos de mover.
  * As etiquetas entram porque `usageCount` muda ao criar/excluir nós.
+ * `skipNodeIds`: nós que não existem mais (não devem ser relidos: dariam 404).
  */
-export function invalidateAfterTreeChange() {
+export function invalidateAfterTreeChange(skipNodeIds: number[] = []) {
   return Promise.all([
-    invalidateByPath('/nodes'),
+    invalidateByPath('/nodes', skipNodeIds),
     invalidateByPath('/places'),
     invalidateOutOfPlace(),
     invalidateLent(),
@@ -106,4 +119,22 @@ export function invalidateAfterTagChange() {
     invalidateByPath('/nodes'),
     invalidateSearch(),
   ])
+}
+
+/** Tira os nós excluídos das listas de filhos em cache: o card sai na hora. */
+export function removeFromChildrenCache(ids: number[]) {
+  queryClient.setQueriesData<getNodeChildrenResponse>(
+    {
+      predicate: (query) => {
+        const [first] = query.queryKey
+        return (
+          typeof first === 'string' && /^\/nodes\/\d+\/children$/.test(first)
+        )
+      },
+    },
+    (cached) =>
+      cached?.status === 200
+        ? { ...cached, data: cached.data.filter((n) => !ids.includes(n.id)) }
+        : cached,
+  )
 }

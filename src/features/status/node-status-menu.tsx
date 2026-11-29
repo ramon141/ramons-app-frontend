@@ -2,6 +2,7 @@ import {
   MapPinOff,
   MoreVertical,
   MoveRight,
+  Trash2,
   PackageCheck,
   PackageOpen,
   Undo2,
@@ -15,9 +16,11 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
+import { useDeleteFlow } from '@/features/delete/use-delete-flow'
 import { useMoveFlow } from '@/features/move/use-move-flow'
 
 import { LendSheet } from './lend-sheet'
@@ -26,10 +29,12 @@ import { useStatusActions } from './use-status-actions'
 function StatusItems({
   node,
   onMove,
+  onDelete,
   onLend,
 }: {
   node: NodeCardData
   onMove: () => void
+  onDelete: () => void
   onLend: () => void
 }) {
   const status = useStatusActions()
@@ -68,6 +73,14 @@ function StatusItems({
       <DropdownMenuItem className="min-h-tap" onSelect={onMove}>
         <MoveRight /> Mover
       </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem
+        variant="destructive"
+        className="min-h-tap"
+        onSelect={onDelete}
+      >
+        <Trash2 /> Excluir
+      </DropdownMenuItem>
     </>
   )
 }
@@ -76,6 +89,7 @@ function StatusItems({
 export function NodeStatusMenu({ node }: { node: NodeCardData }) {
   const [lendOpen, setLendOpen] = useState(false)
   const move = useMoveFlow()
+  const remove = useDeleteFlow()
 
   return (
     <>
@@ -96,6 +110,7 @@ export function NodeStatusMenu({ node }: { node: NodeCardData }) {
             onMove={() =>
               move.open([{ ...node, parentId: node.parentId ?? null }])
             }
+            onDelete={() => remove.open([node])}
             onLend={() => {
               toast.dismiss() // o aviso de desfazer não cobre o sheet
               setLendOpen(true)
@@ -104,6 +119,7 @@ export function NodeStatusMenu({ node }: { node: NodeCardData }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {move.sheet}
+      {remove.sheet}
       {lendOpen && (
         <LendSheet node={node} open={lendOpen} onOpenChange={setLendOpen} />
       )}

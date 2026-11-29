@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import { AnimatePresence, motion } from 'motion/react'
 import type { Variants } from 'motion/react'
 import type { ReactNode } from 'react'
 
@@ -15,6 +15,8 @@ const CASCADE_STEP_S = 0.04
 
 const cell: Variants = {
   hidden: { opacity: 0, y: 12 },
+  /** Excluído: encolhe e some (os vizinhos se reorganizam por `layout`). */
+  exit: { opacity: 0, scale: 0.6, transition: transition.base },
   visible: (index: number) => ({
     opacity: 1,
     y: 0,
@@ -51,44 +53,38 @@ export function NodeGrid({
         className,
       )}
     >
-      {nodes.map((node, index) => (
-        <motion.li
-          key={node.id}
-          custom={index}
-          variants={variants(cell)}
-          className="min-w-0"
-        >
-          {node.kind === 'lugar' ? (
-            <PlaceCard
-              node={node}
-              menu={selection?.active ? undefined : renderMenu?.(node)}
-              selection={
-                selection && {
-                  active: selection.active,
-                  selected: selection.isSelected(node.id),
-                  onToggle: () => selection.toggle(node.id),
-                  onLongPress: () => selection.start(node.id),
-                }
-              }
-              className="h-full"
-            />
-          ) : (
-            <ItemCard
-              node={node}
-              menu={selection?.active ? undefined : renderMenu?.(node)}
-              selection={
-                selection && {
-                  active: selection.active,
-                  selected: selection.isSelected(node.id),
-                  onToggle: () => selection.toggle(node.id),
-                  onLongPress: () => selection.start(node.id),
-                }
-              }
-              className="h-full"
-            />
-          )}
-        </motion.li>
-      ))}
+      <AnimatePresence mode="popLayout">
+        {nodes.map((node, index) => {
+          const cardProps = {
+            node,
+            menu: selection?.active ? undefined : renderMenu?.(node),
+            selection: selection && {
+              active: selection.active,
+              selected: selection.isSelected(node.id),
+              onToggle: () => selection.toggle(node.id),
+              onLongPress: () => selection.start(node.id),
+            },
+            className: 'h-full',
+          }
+          return (
+            <motion.li
+              key={node.id}
+              layout
+              custom={index}
+              variants={variants(cell)}
+              exit="exit"
+              transition={{ layout: transition.soft }}
+              className="min-w-0"
+            >
+              {node.kind === 'lugar' ? (
+                <PlaceCard {...cardProps} />
+              ) : (
+                <ItemCard {...cardProps} />
+              )}
+            </motion.li>
+          )
+        })}
+      </AnimatePresence>
     </motion.ul>
   )
 }

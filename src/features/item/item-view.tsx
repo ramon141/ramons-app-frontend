@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router'
+import { Navigate, useNavigate } from 'react-router'
 
 import { Breadcrumb } from '@/components/breadcrumb'
 import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
 import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
 import { useBatchCreate } from '@/features/batch-create/use-batch-create'
+import { useDeleteFlow } from '@/features/delete/use-delete-flow'
 import { useMoveFlow } from '@/features/move/use-move-flow'
 import { useStatusFlow } from '@/features/status/use-status-flow'
 import { useNewItem } from '@/features/node-form/use-new-item'
@@ -45,6 +46,13 @@ export function ItemView({ id }: { id: number }) {
   const batch = useBatchCreate(id)
   const statusFlow = useStatusFlow()
   const moveFlow = useMoveFlow()
+  const navigate = useNavigate()
+  // excluir o nó aberto: volta para o pai
+  const deleteFlow = useDeleteFlow((ids) => {
+    if (!ids.includes(id)) return
+    const parent = detail.data ? parentHref(detail.data) : undefined
+    navigate(parent ?? '/', { replace: true })
+  })
   const selection = useNodeSelection(id)
   const children = usePlaceChildren(id)
 
@@ -91,6 +99,8 @@ export function ItemView({ id }: { id: number }) {
               actions={{
                 ...actions,
                 ...handlers,
+                onDelete: () =>
+                  deleteFlow.open([{ id: item.id, name: item.name }]),
                 onMove: () =>
                   moveFlow.open([
                     {
@@ -137,6 +147,7 @@ export function ItemView({ id }: { id: number }) {
 
       {item.isContainer && <SelectionBar parentId={id} selection={selection} />}
       {moveFlow.sheet}
+      {deleteFlow.sheet}
       {newItem.node}
       {newPlace.node}
       {batch.node}

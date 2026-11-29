@@ -1,10 +1,9 @@
 import { MapPinOff, MoveRight, Trash2, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
-import { toast } from 'sonner'
 
 import { useMarkOutOfPlace } from '@/api/generated/status/status'
-import type { NodeDto } from '@/api/generated/model'
 import { Button } from '@/components/ui/button'
+import { useDeleteFlow } from '@/features/delete/use-delete-flow'
 import { useMoveFlow } from '@/features/move/use-move-flow'
 import { runWithUndo } from '@/lib/run-with-undo'
 import { slideUp, useMotion } from '@/lib/motion'
@@ -16,20 +15,15 @@ type SelectionBarProps = {
   /** Pasta cujos filhos estão sendo selecionados. */
   parentId: number
   selection: NodeSelectionState
-  /** Excluir os selecionados (ligado no próximo passo). */
-  onDelete?: (nodes: NodeDto[]) => void
 }
 
 /** Barra fixa do modo de seleção: contador e ações em lote. */
-export function SelectionBar({
-  parentId,
-  selection,
-  onDelete,
-}: SelectionBarProps) {
+export function SelectionBar({ parentId, selection }: SelectionBarProps) {
   const { variants } = useMotion()
   const children = usePlaceChildren(parentId)
   const markOut = useMarkOutOfPlace()
   const move = useMoveFlow(() => selection.clear())
+  const remove = useDeleteFlow(() => selection.clear())
 
   const all = children.data ?? []
   const selected = all.filter((node) => selection.isSelected(node.id))
@@ -113,7 +107,7 @@ export function SelectionBar({
                 className="h-14 flex-col gap-0.5 text-xs"
                 disabled={disabled}
                 onClick={() =>
-                  onDelete ? onDelete(selected) : toast('Excluir: em breve')
+                  remove.open(selected.map(({ id, name }) => ({ id, name })))
                 }
               >
                 <Trash2 className="size-5" aria-hidden /> Excluir
@@ -123,6 +117,7 @@ export function SelectionBar({
         )}
       </AnimatePresence>
       {move.sheet}
+      {remove.sheet}
     </>
   )
 }
