@@ -1,0 +1,5 @@
+- Sempre execute "npx tsc --noEmit" depois de alguma alteração no código e corrija qualquer problema que apareça
+- Jamais crie um arquivo com mais de 300 linhas, refatore
+- A função "toastPromise" não é async. Não é uma promise e caso queira executar o código após a promisse deve usar osuccess ou/e error. Sempre utilize a função getErrorMessageFromRequest no error do toastPromise
+- Sempre opte por utilizar os componentes da pasta "./components""
+- Jamais use any ou unknown ou never ou object. Jamais!!!!

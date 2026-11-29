@@ -1,39 +1,121 @@
+import { z } from 'zod'
+
+import { clearToken, emitUnauthorized, getToken } from '@/lib/auth-storage'
+
 /**
- * Cliente HTTP base da API (outro domínio, configurado por VITE_API_URL).
- * Será usado como mutator pelo código gerado pelo Orval.
+ * Mutator do Orval (httpClient fetch). A API fica em outro domínio:
+ * a base vem de VITE_API_URL.
  */
 export const API_URL = import.meta.env.VITE_API_URL
 
+const LOGIN_PATH = '/auth/login'
+
+const errorEnvelopeSchema = z.object({
+  error: z.object({
+    statusCode: z.number(),
+    message: z.string(),
+    code: z.string().optional(),
+    details: z
+      .array(
+        z.object({
+          campo: z.string(),
+          mensagem: z.string(),
+          codigo: z.string().optional(),
+        }),
+      )
+      .optional(),
+    data: z.record(z.string(), z.number()).optional(),
+  }),
+})
+
+export type ApiErrorDetail = {
+  campo: string
+  mensagem: string
+  codigo?: string
+}
+
+/** Erro padrão do app: `message` já vem em português do backend. */
 export class ApiError extends Error {
   status: number
-  data: unknown
+  code?: string
+  details?: ApiErrorDetail[]
+  data?: Record<string, number>
 
-  constructor(status: number, data: unknown) {
-    super(`Erro ${status} ao chamar a API`)
+  constructor(params: {
+    status: number
+    message: string
+    code?: string
+    details?: ApiErrorDetail[]
+    data?: Record<string, number>
+  }) {
+    super(params.message)
     this.name = 'ApiError'
-    this.status = status
-    this.data = data
+    this.status = params.status
+    this.code = params.code
+    this.details = params.details
+    this.data = params.data
   }
 }
 
-export async function apiClient<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
-  const isFormData = init?.body instanceof FormData
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers: {
-      ...(init?.body && !isFormData
-        ? { 'Content-Type': 'application/json' }
-        : {}),
-      ...init?.headers,
-    },
+/** Tipo de erro usado pelos hooks gerados pelo Orval. */
+export type ErrorType<TError> = TError extends Error ? ApiError : ApiError
+
+/** Tipo do corpo enviado pelos hooks gerados pelo Orval. */
+export type BodyType<TBody> = TBody
+
+function parseJson(text: string) {
+  if (!text) return undefined
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
+  }
+}
+
+function buildError(status: number, body: ReturnType<typeof parseJson>) {
+  const parsed = errorEnvelopeSchema.safeParse(body)
+  if (parsed.success) {
+    const { message, code, details, data } = parsed.data.error
+    return new ApiError({ status, message, code, details, data })
+  }
+  return new ApiError({
+    status,
+    message: 'Não foi possível concluir a operação. Tente novamente.',
   })
+}
 
-  const text = await response.text()
-  const data: unknown = text ? JSON.parse(text) : null
+export async function apiClient<T>(
+  url: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const headers = new Headers(options.headers)
+  const token = getToken()
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  // multipart: o navegador define o Content-Type (com o boundary)
+  if (options.body instanceof FormData) headers.delete('Content-Type')
 
-  if (!response.ok) throw new ApiError(response.status, data)
-  return data as T
+  let response: Response
+  try {
+    response = await fetch(`${API_URL}${url}`, { ...options, headers })
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') {
+      throw error
+    }
+    throw new ApiError({
+      status: 0,
+      message: 'Sem conexão com o servidor. Verifique sua internet.',
+    })
+  }
+
+  const body = parseJson(await response.text())
+
+  if (!response.ok) {
+    if (response.status === 401 && !url.startsWith(LOGIN_PATH)) {
+      clearToken()
+      emitUnauthorized()
+    }
+    throw buildError(response.status, body)
+  }
+
+  return { data: body, status: response.status, headers: response.headers } as T
 }
