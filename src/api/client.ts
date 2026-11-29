@@ -1,6 +1,6 @@
 import { z } from 'zod'
 
-import { clearToken, emitUnauthorized, getToken } from '@/lib/auth-storage'
+import { clearSession, emitUnauthorized, getToken } from '@/lib/auth-storage'
 
 /**
  * Mutator do Orval (httpClient fetch). A API fica em outro domínio:
@@ -111,7 +111,7 @@ export async function apiClient<T>(
 
   if (!response.ok) {
     if (response.status === 401 && !url.startsWith(LOGIN_PATH)) {
-      clearToken()
+      clearSession()
       emitUnauthorized()
     }
     throw buildError(response.status, body)
