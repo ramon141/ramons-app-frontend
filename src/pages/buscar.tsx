@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { SearchScreen } from '@/features/search/search-screen'
 
 export default function SearchPage() {
-  return <PagePlaceholder title="Buscar" />
+  return <SearchScreen />
 }
