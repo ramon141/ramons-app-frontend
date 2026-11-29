@@ -45,7 +45,14 @@ export function BottomSheet({
   const { reduced, transition: resolve } = useMotion()
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
+    <Drawer
+      open={open}
+      onOpenChange={onOpenChange}
+      // O vaul recalcula a altura com o teclado e não a devolve ao fechá-lo
+      // (o painel ficava pequeno). A página já encolhe com o teclado
+      // (`interactive-widget=resizes-content`), então `dvh` basta.
+      repositionInputs={false}
+    >
       <DrawerContent
         className={cn(
           size === 'auto' && 'rounded-t-2xl',
