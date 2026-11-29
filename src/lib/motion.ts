@@ -46,6 +46,13 @@ export const slideRight: Variants = {
   exit: { opacity: 0, x: -SLIDE, transition: transition.fast },
 }
 
+/** Entra vindo da direita (ex.: novo nível do breadcrumb). */
+export const slideLeft: Variants = {
+  hidden: { opacity: 0, x: SLIDE },
+  visible: { opacity: 1, x: 0, transition: transition.base },
+  exit: { opacity: 0, x: SLIDE, transition: transition.fast },
+}
+
 export const scaleIn: Variants = {
   hidden: { opacity: 0, scale: 0.96 },
   visible: { opacity: 1, scale: 1, transition: transition.base },

@@ -1,0 +1,82 @@
+import { ChevronRight } from 'lucide-react'
+import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useRef } from 'react'
+import { Link } from 'react-router'
+
+import type { NodeRefDto } from '@/api/generated/model'
+import { slideLeft, useMotion } from '@/lib/motion'
+import { cn } from '@/lib/utils'
+
+type BreadcrumbProps = {
+  /** Da raiz até o nó atual; o último não é clicável. */
+  items: NodeRefDto[]
+  className?: string
+}
+
+function hrefOf(node: NodeRefDto, index: number) {
+  if (index === 0) return '/' // a raiz "Casa" é o início
+  return node.kind === 'lugar' ? `/lugar/${node.id}` : `/item/${node.id}`
+}
+
+export function Breadcrumb({ items, className }: BreadcrumbProps) {
+  const { variants, reduced } = useMotion()
+  const scroller = useRef<HTMLElement>(null)
+
+  // Mantém o último nível visível
+  useEffect(() => {
+    const element = scroller.current
+    if (!element) return
+    element.scrollTo({
+      left: element.scrollWidth,
+      behavior: reduced ? 'auto' : 'smooth',
+    })
+  }, [items.length, reduced])
+
+  return (
+    <nav
+      ref={scroller}
+      aria-label="Caminho"
+      className={cn('no-scrollbar overflow-x-auto', className)}
+    >
+      <ol className="flex w-max items-center gap-1 text-sm">
+        <AnimatePresence initial={false}>
+          {items.map((node, index) => {
+            const last = index === items.length - 1
+            return (
+              <motion.li
+                key={node.id}
+                variants={variants(slideLeft)}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+                className="flex items-center gap-1"
+              >
+                {index > 0 && (
+                  <ChevronRight
+                    className="size-4 text-muted-foreground"
+                    aria-hidden
+                  />
+                )}
+                {last ? (
+                  <span
+                    aria-current="page"
+                    className="flex min-h-tap items-center px-1 font-medium"
+                  >
+                    {node.name}
+                  </span>
+                ) : (
+                  <Link
+                    to={hrefOf(node, index)}
+                    className="flex min-h-tap items-center rounded-md px-1 text-muted-foreground transition-colors hover:text-foreground"
+                  >
+                    {node.name}
+                  </Link>
+                )}
+              </motion.li>
+            )
+          })}
+        </AnimatePresence>
+      </ol>
+    </nav>
+  )
+}
