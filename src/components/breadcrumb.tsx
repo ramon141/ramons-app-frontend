@@ -11,6 +11,8 @@ import { cn } from '@/lib/utils'
 type BreadcrumbProps = {
   /** Da raiz até o nó atual; o último não é clicável. */
   items: NodeRefDto[]
+  /** Todos os níveis clicáveis (ex.: caminho de volta de algo fora do lugar). */
+  linkLast?: boolean
   className?: string
 }
 
@@ -24,7 +26,7 @@ function warm(node: NodeRefDto, index: number) {
   if (index > 0) prefetchNode({ id: node.id, kind: node.kind })
 }
 
-export function Breadcrumb({ items, className }: BreadcrumbProps) {
+export function Breadcrumb({ items, linkLast, className }: BreadcrumbProps) {
   const { variants, reduced } = useMotion()
   const scroller = useRef<HTMLElement>(null)
 
@@ -47,7 +49,7 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
       <ol className="flex w-max items-center gap-1 text-sm">
         <AnimatePresence initial={false}>
           {items.map((node, index) => {
-            const last = index === items.length - 1
+            const last = !linkLast && index === items.length - 1
             return (
               <motion.li
                 key={node.id}

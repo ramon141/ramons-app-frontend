@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { OutOfPlaceScreen } from '@/features/out-of-place/out-of-place-screen'
 
 export default function OutOfPlacePage() {
-  return <PagePlaceholder title="Fora do lugar" />
+  return <OutOfPlaceScreen />
 }
