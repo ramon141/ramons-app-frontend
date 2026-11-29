@@ -17,7 +17,14 @@ type PhotoFieldProps = {
   /** Erro de validação (ex.: `fieldState.error?.message`). */
   error?: string
   className?: string
+  /**
+   * Captura criada por quem usa o campo (ex.: a câmera abre antes de o
+   * formulário existir). Quem passa renderiza o `portal` dela.
+   */
+  capture?: PhotoCapture
 }
+
+export type PhotoCapture = ReturnType<typeof usePhotoCapture>
 
 const STATUS_LABEL = {
   preparing: 'Preparando…',
@@ -31,10 +38,20 @@ const STATUS_LABEL = {
  */
 export const PhotoField = forwardRef<HTMLDivElement, PhotoFieldProps>(
   function PhotoField(
-    { value, onChange, onBlur, name, required, error, className },
+    {
+      value,
+      onChange,
+      onBlur,
+      name,
+      required,
+      error,
+      className,
+      capture: external,
+    },
     ref,
   ) {
-    const capture = usePhotoCapture({ onChange })
+    const own = usePhotoCapture({ onChange })
+    const capture = external ?? own
     const lastValue = useRef(value)
     const { status, previewUrl, reset } = capture
     const busy = status === 'preparing' || status === 'uploading'
@@ -134,7 +151,7 @@ export const PhotoField = forwardRef<HTMLDivElement, PhotoFieldProps>(
             <Images aria-hidden /> Galeria
           </Button>
         </div>
-        {capture.portal}
+        {!external && capture.portal}
       </div>
     )
   },

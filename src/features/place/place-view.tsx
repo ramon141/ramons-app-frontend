@@ -4,6 +4,7 @@ import type { NodeDto } from '@/api/generated/model'
 import { Breadcrumb } from '@/components/breadcrumb'
 import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
+import { useNewItem } from '@/features/new-item/use-new-item'
 import { cn } from '@/lib/utils'
 
 import { NodeChildren } from './node-children'
@@ -32,6 +33,7 @@ export function PlaceView({ id }: { id: number }) {
   const detail = useNodeDetail(id)
   const children = usePlaceChildren(id)
   const actions = usePlaceActions(id)
+  const newItem = useNewItem(id)
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
     return <PlaceSkeleton />
@@ -72,15 +74,17 @@ export function PlaceView({ id }: { id: number }) {
         <NodeChildren
           id={id}
           onNewPlace={actions.onNewPlace}
-          onNewItem={actions.onNewItem}
+          onNewItem={newItem.open}
         />
       </div>
 
       <Fab
         onNewPlace={actions.onNewPlace}
-        onNewItem={actions.onNewItem}
+        onNewItem={newItem.open}
         onBatchCreate={actions.onBatchCreate}
       />
+
+      {newItem.node}
     </div>
   )
 }

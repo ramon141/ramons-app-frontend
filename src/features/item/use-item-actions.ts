@@ -15,7 +15,6 @@ export type ItemActions = {
   onDelete: () => void
   /** Cadastro dentro do item (quando ele guarda coisas). */
   onNewPlace: () => void
-  onNewItem: () => void
   onBatchCreate: () => void
 }
 
@@ -38,7 +37,6 @@ export function useItemActions(itemId: number): ItemActions {
       onHistory: () => navigate(`/historico/${itemId}`),
       onDelete: soon('Excluir'),
       onNewPlace: soon('Novo lugar aqui'),
-      onNewItem: soon('Novo item aqui'),
       onBatchCreate: soon('Cadastro em sequência'),
     }
   }, [navigate, itemId])

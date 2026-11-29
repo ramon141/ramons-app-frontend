@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 
 export type PlaceActions = {
   onNewPlace: () => void
-  onNewItem: () => void
   onBatchCreate: () => void
   onEdit: () => void
   onMove: () => void
@@ -25,7 +24,6 @@ export function usePlaceActions(placeId: number): PlaceActions {
     const soon = (label: string) => () => toast(`${label}: em breve`)
     return {
       onNewPlace: soon('Novo lugar aqui'),
-      onNewItem: soon('Novo item aqui'),
       onBatchCreate: soon('Cadastro em sequência'),
       onEdit: soon('Editar'),
       onMove: soon('Mover'),

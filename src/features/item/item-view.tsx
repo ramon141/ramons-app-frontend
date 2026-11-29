@@ -3,6 +3,7 @@ import { Navigate } from 'react-router'
 import { Breadcrumb } from '@/components/breadcrumb'
 import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
+import { useNewItem } from '@/features/new-item/use-new-item'
 import { NodeChildren } from '@/features/place/node-children'
 import { parentHref } from '@/features/place/node-links'
 import { PlaceActionsMenu } from '@/features/place/place-actions-menu'
@@ -25,6 +26,7 @@ import { useItemActions } from './use-item-actions'
 export function ItemView({ id }: { id: number }) {
   const detail = useNodeDetail(id)
   const actions = useItemActions(id)
+  const newItem = useNewItem(id)
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
     return <ItemSkeleton />
@@ -74,7 +76,7 @@ export function ItemView({ id }: { id: number }) {
             <NodeChildren
               id={id}
               onNewPlace={actions.onNewPlace}
-              onNewItem={actions.onNewItem}
+              onNewItem={newItem.open}
             />
           </section>
         )}
@@ -83,10 +85,12 @@ export function ItemView({ id }: { id: number }) {
       {item.isContainer && (
         <Fab
           onNewPlace={actions.onNewPlace}
-          onNewItem={actions.onNewItem}
+          onNewItem={newItem.open}
           onBatchCreate={actions.onBatchCreate}
         />
       )}
+
+      {newItem.node}
     </div>
   )
 }

@@ -9,6 +9,8 @@ export type PhotoCaptureStatus = 'idle' | 'preparing' | 'uploading' | 'error'
 export type PhotoCaptureOptions = {
   /** Chamado ao concluir o envio (`StoredPhoto`) ou ao limpar (`null`). */
   onChange?: (result: StoredPhotoDto | null) => void
+  /** Chamado assim que uma foto é recortada e confirmada (antes do envio). */
+  onPick?: () => void
 }
 
 /**
@@ -16,19 +18,24 @@ export type PhotoCaptureOptions = {
  * vezes (cadastro em sequência): cada nova foto cancela o envio anterior e
  * libera os object URLs. Renderize `portal` uma vez.
  */
-export function usePhotoCapture({ onChange }: PhotoCaptureOptions = {}) {
+export function usePhotoCapture({
+  onChange,
+  onPick,
+}: PhotoCaptureOptions = {}) {
   const [result, setResult] = useState<StoredPhotoDto | null>(null)
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
   const onChangeRef = useRef(onChange)
+  const onPickRef = useRef(onPick)
   const [failedBlob, setFailedBlob] = useState<Blob | null>(null)
   const controller = useRef<AbortController | null>(null)
   const previewRef = useRef<string | null>(null)
 
   useEffect(() => {
     onChangeRef.current = onChange
+    onPickRef.current = onPick
   })
 
   const setPreview = useCallback((url: string | null) => {
@@ -77,6 +84,7 @@ export function usePhotoCapture({ onChange }: PhotoCaptureOptions = {}) {
     setPreview(photo.previewUrl)
     setResult(null)
     onChangeRef.current?.(null) // a foto anterior deixa de valer
+    onPickRef.current?.()
     void upload(photo.blob)
   }
 

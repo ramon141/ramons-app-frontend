@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+
 import { labelColorClasses } from '@/lib/label-colors'
 import { cn } from '@/lib/utils'
 
@@ -6,9 +8,11 @@ type TagChipProps = {
   /** Nome da cor da paleta (verde, azul, ...). */
   color: string
   className?: string
+  /** Conteúdo extra à direita (ex.: botão de remover). */
+  children?: ReactNode
 }
 
-export function TagChip({ name, color, className }: TagChipProps) {
+export function TagChip({ name, color, className, children }: TagChipProps) {
   const colors = labelColorClasses(color)
   return (
     <span
@@ -23,6 +27,7 @@ export function TagChip({ name, color, className }: TagChipProps) {
         aria-hidden
       />
       <span className="truncate">{name}</span>
+      {children}
     </span>
   )
 }
