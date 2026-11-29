@@ -5,7 +5,9 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import { useQuery } from '@tanstack/react-query'
+import {
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -15,37 +17,37 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query'
+  UseQueryResult
+} from '@tanstack/react-query';
 
 import type {
   ErrorResponse,
   SearchNodesParams,
-  SearchResultDto,
-} from '../model'
+  SearchResultDto
+} from '../model';
 
-import { apiClient } from '../../client'
-import type { ErrorType } from '../../client'
+import { apiClient } from '../../client';
+import type { ErrorType } from '../../client';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
-const withQueryKey = <T extends object, K>(
-  query: T,
-  queryKey: K,
-): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K }
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
     // The explicit queryKey always wins, matching the previous
     // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue
+    if (key === 'queryKey') continue;
     Object.defineProperty(result, key, {
       enumerable: true,
       configurable: true,
       get: () => (query as Record<string, unknown>)[key],
-    })
+    });
   }
-  return result
-}
+  return result;
+};
 
 export type searchNodesResponse200 = {
   data: SearchResultDto
@@ -67,182 +69,132 @@ export type searchNodesResponse422 = {
   status: 422
 }
 
-export type searchNodesResponseSuccess = searchNodesResponse200 & {
-  headers: Headers
-}
-export type searchNodesResponseError = (
-  searchNodesResponse400 | searchNodesResponse401 | searchNodesResponse422
-) & {
-  headers: Headers
-}
+export type searchNodesResponseSuccess = (searchNodesResponse200) & {
+  headers: Headers;
+};
+export type searchNodesResponseError = (searchNodesResponse400 | searchNodesResponse401 | searchNodesResponse422) & {
+  headers: Headers;
+};
 
-export type searchNodesResponse =
-  searchNodesResponseSuccess | searchNodesResponseError
+export type searchNodesResponse = (searchNodesResponseSuccess | searchNodesResponseError)
 
-export const getSearchNodesUrl = (params?: SearchNodesParams) => {
-  const normalizedParams = new URLSearchParams()
+export const getSearchNodesUrl = (params?: SearchNodesParams,) => {
+  const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
     }
-  })
+  });
 
-  const stringifiedParams = normalizedParams.toString()
+  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/search?${stringifiedParams}`
-    : `/search`
+  return stringifiedParams.length > 0 ? `/search?${stringifiedParams}` : `/search`
 }
 
 /**
  * Sem acento nem diferença de maiúsculas, com palavras parciais ("comoda" acha "Cômoda"). Toda palavra de `q` precisa bater no nome, na descrição ou numa etiqueta. `tagIds` (separados por vírgula) exige **todas** as etiquetas e pode ser usado sozinho. Informe `q` e/ou `tagIds` (senão 422). Relevância: nome exato > começa com > contém > todas as palavras no nome > descrição/etiqueta; depois similaridade e nome A–Z. Cada resultado traz `path` (da raiz até o pai).
  * @summary Busca itens e lugares por nome, descrição e etiqueta
  */
-export const searchNodes = async (
-  params?: SearchNodesParams,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<searchNodesResponse> => {
-  return apiClient<searchNodesResponse>(getSearchNodesUrl(params), {
+export const searchNodes = async (params?: SearchNodesParams, options?: Parameters<typeof apiClient>[1]): Promise<searchNodesResponse> => {
+
+  return apiClient<searchNodesResponse>(getSearchNodesUrl(params),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
 
-export const getSearchNodesQueryKey = (params?: SearchNodesParams) => {
-  return [`/search`, ...(params ? [params] : [])] as const
-}
 
-export const getSearchNodesQueryOptions = <
-  TData = Awaited<ReturnType<typeof searchNodes>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params?: SearchNodesParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
+  }
+);}
+
+
+
+
+
+export const getSearchNodesQueryKey = (params?: SearchNodesParams,) => {
+    return [
+    `/search`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSearchNodesQueryOptions = <TData = Awaited<ReturnType<typeof searchNodes>>, TError = ErrorType<ErrorResponse>>(params?: SearchNodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getSearchNodesQueryKey(params)
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof searchNodes>>> = ({
-    signal,
-  }) => searchNodes(params, { signal, ...requestOptions })
+  const queryKey =  queryOptions?.queryKey ?? getSearchNodesQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof searchNodes>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof searchNodes>>> = ({ signal }) => searchNodes(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type SearchNodesQueryResult = NonNullable<
-  Awaited<ReturnType<typeof searchNodes>>
->
+export type SearchNodesQueryResult = NonNullable<Awaited<ReturnType<typeof searchNodes>>>
 export type SearchNodesQueryError = ErrorType<ErrorResponse>
 
+
 /**
  * Sem acento nem diferença de maiúsculas, com palavras parciais ("comoda" acha "Cômoda"). Toda palavra de `q` precisa bater no nome, na descrição ou numa etiqueta. `tagIds` (separados por vírgula) exige **todas** as etiquetas e pode ser usado sozinho. Informe `q` e/ou `tagIds` (senão 422). Relevância: nome exato > começa com > contém > todas as palavras no nome > descrição/etiqueta; depois similaridade e nome A–Z. Cada resultado traz `path` (da raiz até o pai).
  * @summary Busca itens e lugares por nome, descrição e etiqueta
  */
-export function useSearchNodes<
-  TData = Awaited<ReturnType<typeof searchNodes>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params: undefined | SearchNodesParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>
-    > &
-      Pick<
+export function useSearchNodes<TData = Awaited<ReturnType<typeof searchNodes>>, TError = ErrorType<ErrorResponse>>(
+ params: undefined |  SearchNodesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchNodes>>,
           TError,
           Awaited<ReturnType<typeof searchNodes>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Sem acento nem diferença de maiúsculas, com palavras parciais ("comoda" acha "Cômoda"). Toda palavra de `q` precisa bater no nome, na descrição ou numa etiqueta. `tagIds` (separados por vírgula) exige **todas** as etiquetas e pode ser usado sozinho. Informe `q` e/ou `tagIds` (senão 422). Relevância: nome exato > começa com > contém > todas as palavras no nome > descrição/etiqueta; depois similaridade e nome A–Z. Cada resultado traz `path` (da raiz até o pai).
  * @summary Busca itens e lugares por nome, descrição e etiqueta
  */
-export function useSearchNodes<
-  TData = Awaited<ReturnType<typeof searchNodes>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params?: SearchNodesParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>
-    > &
-      Pick<
+export function useSearchNodes<TData = Awaited<ReturnType<typeof searchNodes>>, TError = ErrorType<ErrorResponse>>(
+ params?: SearchNodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof searchNodes>>,
           TError,
           Awaited<ReturnType<typeof searchNodes>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Sem acento nem diferença de maiúsculas, com palavras parciais ("comoda" acha "Cômoda"). Toda palavra de `q` precisa bater no nome, na descrição ou numa etiqueta. `tagIds` (separados por vírgula) exige **todas** as etiquetas e pode ser usado sozinho. Informe `q` e/ou `tagIds` (senão 422). Relevância: nome exato > começa com > contém > todas as palavras no nome > descrição/etiqueta; depois similaridade e nome A–Z. Cada resultado traz `path` (da raiz até o pai).
  * @summary Busca itens e lugares por nome, descrição e etiqueta
  */
-export function useSearchNodes<
-  TData = Awaited<ReturnType<typeof searchNodes>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params?: SearchNodesParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function useSearchNodes<TData = Awaited<ReturnType<typeof searchNodes>>, TError = ErrorType<ErrorResponse>>(
+ params?: SearchNodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Sem acento nem diferença de maiúsculas, com palavras parciais ("comoda" acha "Cômoda"). Toda palavra de `q` precisa bater no nome, na descrição ou numa etiqueta. `tagIds` (separados por vírgula) exige **todas** as etiquetas e pode ser usado sozinho. Informe `q` e/ou `tagIds` (senão 422). Relevância: nome exato > começa com > contém > todas as palavras no nome > descrição/etiqueta; depois similaridade e nome A–Z. Cada resultado traz `path` (da raiz até o pai).
  * @summary Busca itens e lugares por nome, descrição e etiqueta
  */
-export function useSearchNodes<
-  TData = Awaited<ReturnType<typeof searchNodes>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params?: SearchNodesParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
-  const queryOptions = getSearchNodesQueryOptions(params, options)
+export function useSearchNodes<TData = Awaited<ReturnType<typeof searchNodes>>, TError = ErrorType<ErrorResponse>>(
+ params?: SearchNodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof searchNodes>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const queryOptions = getSearchNodesQueryOptions(params,options)
 
-  return withQueryKey(query, queryOptions.queryKey)
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

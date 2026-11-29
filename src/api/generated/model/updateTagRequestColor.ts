@@ -9,8 +9,8 @@
 /**
  * Paleta fixa: verde, azul, ambar, vermelho, roxo, rosa, ciano ou cinza.
  */
-export type UpdateTagRequestColor =
-  (typeof UpdateTagRequestColor)[keyof typeof UpdateTagRequestColor]
+export type UpdateTagRequestColor = typeof UpdateTagRequestColor[keyof typeof UpdateTagRequestColor];
+
 
 export const UpdateTagRequestColor = {
   verde: 'verde',
@@ -21,4 +21,4 @@ export const UpdateTagRequestColor = {
   rosa: 'rosa',
   ciano: 'ciano',
   cinza: 'cinza',
-} as const
+} as const;

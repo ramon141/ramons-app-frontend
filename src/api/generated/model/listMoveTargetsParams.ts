@@ -8,15 +8,15 @@
 
 export type ListMoveTargetsParams = {
   /** Texto do nome a buscar */
-  q?: string
+  q?: string;
   /**
    * Ids separados por vírgula (ex.: 3,8,12): nós que serão movidos
    * @pattern ^[0-9]+(,[0-9]+)*$
    */
-  excludeIds?: string
+  excludeIds?: string;
   /**
    * @minimum 1
    * @maximum 100
    */
-  limit?: number
-}
+  limit?: number;
+};

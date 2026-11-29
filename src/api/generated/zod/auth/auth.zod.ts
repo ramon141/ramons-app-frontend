@@ -5,37 +5,33 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import * as zod from 'zod'
+import * as zod from 'zod';
+
 
 /**
  * @summary Entrar (usuário e senha)
  */
-export const loginBodyUsernameMin = 1
+export const loginBodyUsernameMin = 1;
 
-export const loginBodyPasswordMin = 1
+export const loginBodyPasswordMin = 1;
 
-export const LoginBody = zod
-  .object({
-    username: zod.string().min(loginBodyUsernameMin),
-    password: zod.string().min(loginBodyPasswordMin),
-  })
-  .describe('Corpo de POST /auth/login')
 
-export const LoginResponse = zod
-  .object({
-    token: zod.string().describe('Enviar em `Authorization: Bearer`.'),
-    expiresAt: zod.iso
-      .datetime({ offset: true })
-      .describe('Quando o token expira (ISO 8601).'),
-  })
-  .describe('Token JWT emitido no login')
+
+export const LoginBody = zod.object({
+  "username": zod.string().min(loginBodyUsernameMin),
+  "password": zod.string().min(loginBodyPasswordMin)
+}).describe('Corpo de POST /auth/login')
+
+export const LoginResponse = zod.object({
+  "token": zod.string().describe('Enviar em `Authorization: Bearer`.'),
+  "expiresAt": zod.iso.datetime({"offset":true}).describe('Quando o token expira (ISO 8601).')
+}).describe('Token JWT emitido no login')
 
 /**
  * @summary Usuário autenticado
  */
-export const GetMeResponse = zod
-  .object({
-    id: zod.int(),
-    username: zod.string(),
-  })
-  .describe('Usuário autenticado')
+export const GetMeResponse = zod.object({
+  "id": zod.int(),
+  "username": zod.string()
+}).describe('Usuário autenticado')
+

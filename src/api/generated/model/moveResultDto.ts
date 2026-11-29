@@ -11,12 +11,12 @@
  */
 export interface MoveResultDto {
   /**
-   * Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada foi movido.
-   * @nullable
-   */
-  undoToken: string | null
+     * Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada foi movido.
+     * @nullable
+     */
+  undoToken: string | null;
   /** Nós que mudaram de lugar. */
-  movedIds: number[]
+  movedIds: number[];
   /** Nós ignorados por já estarem no destino. */
-  skippedIds: number[]
+  skippedIds: number[];
 }

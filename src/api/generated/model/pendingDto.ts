@@ -5,12 +5,12 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { PendingPlaceDto } from './pendingPlaceDto'
+import type { PendingPlaceDto } from './pendingPlaceDto';
 
 /**
  * Resultado de GET /pending
  */
 export interface PendingDto {
-  placesWithoutPhoto: PendingPlaceDto[]
-  emptyPlaces: PendingPlaceDto[]
+  placesWithoutPhoto: PendingPlaceDto[];
+  emptyPlaces: PendingPlaceDto[];
 }

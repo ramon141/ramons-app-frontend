@@ -5,45 +5,45 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { EffectiveStatusDto } from './effectiveStatusDto'
-import type { NodeDtoKind } from './nodeDtoKind'
-import type { NodeDtoStatus } from './nodeDtoStatus'
-import type { TagRefDto } from './tagRefDto'
+import type { EffectiveStatusDto } from './effectiveStatusDto';
+import type { NodeDtoKind } from './nodeDtoKind';
+import type { NodeDtoStatus } from './nodeDtoStatus';
+import type { TagRefDto } from './tagRefDto';
 
 export interface NodeDto {
-  id: number
-  kind: NodeDtoKind
-  name: string
+  id: number;
+  kind: NodeDtoKind;
+  name: string;
   /** @nullable */
-  description: string | null
+  description: string | null;
   /** @nullable */
-  notes: string | null
-  hasQuantity: boolean
+  notes: string | null;
+  hasQuantity: boolean;
   /** @nullable */
-  quantity: number | null
-  isContainer: boolean
-  isRoot: boolean
+  quantity: number | null;
+  isContainer: boolean;
+  isRoot: boolean;
   /** @nullable */
-  parentId: number | null
-  status: NodeDtoStatus
+  parentId: number | null;
+  status: NodeDtoStatus;
   /** @nullable */
-  statusSince: string | null
+  statusSince: string | null;
   /** @nullable */
-  statusNote: string | null
+  statusNote: string | null;
   /**
-   * URL assinada (temporária) da foto; nulo se não há foto.
-   * @nullable
-   */
-  photoUrl: string | null
+     * URL assinada (temporária) da foto; nulo se não há foto.
+     * @nullable
+     */
+  photoUrl: string | null;
   /**
-   * URL assinada (temporária) da miniatura; nulo se não há foto.
-   * @nullable
-   */
-  thumbUrl: string | null
-  tags: TagRefDto[]
+     * URL assinada (temporária) da miniatura; nulo se não há foto.
+     * @nullable
+     */
+  thumbUrl: string | null;
+  tags: TagRefDto[];
   /** Quantidade de filhos diretos. */
-  childrenCount: number
-  effectiveStatus: EffectiveStatusDto
-  createdAt: string
-  updatedAt: string
+  childrenCount: number;
+  effectiveStatus: EffectiveStatusDto;
+  createdAt: string;
+  updatedAt: string;
 }

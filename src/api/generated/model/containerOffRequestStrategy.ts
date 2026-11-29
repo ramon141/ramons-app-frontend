@@ -9,10 +9,10 @@
 /**
  * `move_up`: o conteúdo vai para o pai do item. `delete_all`: o conteúdo é excluído (com as fotos).
  */
-export type ContainerOffRequestStrategy =
-  (typeof ContainerOffRequestStrategy)[keyof typeof ContainerOffRequestStrategy]
+export type ContainerOffRequestStrategy = typeof ContainerOffRequestStrategy[keyof typeof ContainerOffRequestStrategy];
+
 
 export const ContainerOffRequestStrategy = {
   move_up: 'move_up',
   delete_all: 'delete_all',
-} as const
+} as const;

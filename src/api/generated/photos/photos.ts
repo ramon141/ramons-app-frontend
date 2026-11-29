@@ -5,20 +5,29 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import { useMutation } from '@tanstack/react-query'
+import {
+  useMutation
+} from '@tanstack/react-query';
 import type {
   MutationFunction,
   QueryClient,
   UseMutationOptions,
-  UseMutationResult,
-} from '@tanstack/react-query'
+  UseMutationResult
+} from '@tanstack/react-query';
 
-import type { ErrorResponse, StoredPhotoDto, UploadPhotoBody } from '../model'
+import type {
+  ErrorResponse,
+  StoredPhotoDto,
+  UploadPhotoBody
+} from '../model';
 
-import { apiClient } from '../../client'
-import type { ErrorType, BodyType } from '../../client'
+import { apiClient } from '../../client';
+import type { ErrorType , BodyType } from '../../client';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
+
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
 
 export type uploadPhotoResponse200 = {
   data: StoredPhotoDto
@@ -45,22 +54,20 @@ export type uploadPhotoResponse415 = {
   status: 415
 }
 
-export type uploadPhotoResponseSuccess = uploadPhotoResponse200 & {
-  headers: Headers
-}
-export type uploadPhotoResponseError = (
-  | uploadPhotoResponse400
-  | uploadPhotoResponse401
-  | uploadPhotoResponse413
-  | uploadPhotoResponse415
-) & {
-  headers: Headers
-}
+export type uploadPhotoResponseSuccess = (uploadPhotoResponse200) & {
+  headers: Headers;
+};
+export type uploadPhotoResponseError = (uploadPhotoResponse400 | uploadPhotoResponse401 | uploadPhotoResponse413 | uploadPhotoResponse415) & {
+  headers: Headers;
+};
 
-export type uploadPhotoResponse =
-  uploadPhotoResponseSuccess | uploadPhotoResponseError
+export type uploadPhotoResponse = (uploadPhotoResponseSuccess | uploadPhotoResponseError)
 
 export const getUploadPhotoUrl = () => {
+
+
+
+
   return `/photos`
 }
 
@@ -68,92 +75,70 @@ export const getUploadPhotoUrl = () => {
  * Aceita JPEG, PNG, WebP e HEIC/HEIF. A imagem é orientada, recortada ao centro em quadrado, convertida para WebP (1200x1200) e ganha miniatura (300x300). Use `photoKey`/`thumbKey` ao criar ou editar um item/lugar; as URLs são temporárias.
  * @summary Envia uma foto (multipart, campo "file")
  */
-export const uploadPhoto = async (
-  uploadPhotoBody: UploadPhotoBody,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<uploadPhotoResponse> => {
-  const formData = new FormData()
-  if (uploadPhotoBody.file !== undefined) {
-    formData.append(`file`, uploadPhotoBody.file)
-  }
+export const uploadPhoto = async (uploadPhotoBody: UploadPhotoBody, options?: Parameters<typeof apiClient>[1]): Promise<uploadPhotoResponse> => {
+    const formData = new FormData();
+if(uploadPhotoBody.file !== undefined) {
+ formData.append(`file`, uploadPhotoBody.file);
+ }
 
-  return apiClient<uploadPhotoResponse>(getUploadPhotoUrl(), {
+  return apiClient<uploadPhotoResponse>(getUploadPhotoUrl(),
+  {
     ...options,
-    method: 'POST',
-    body: formData,
-  })
-}
-
-export const getUploadPhotoMutationKey = () => ['uploadPhoto'] as const
-
-export const getUploadPhotoMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof uploadPhoto>>,
-    TError,
-    UploadPhotoMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof uploadPhoto>>,
-  TError,
-  UploadPhotoMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUploadPhotoMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof uploadPhoto>>,
-    UploadPhotoMutationVariables
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return uploadPhoto(data, requestOptions)
+    method: 'POST'
+    ,
+    body: formData
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type UploadPhotoMutationResult = NonNullable<
-  Awaited<ReturnType<typeof uploadPhoto>>
->
-export type UploadPhotoMutationBody = BodyType<UploadPhotoBody>
-export type UploadPhotoMutationError = ErrorType<ErrorResponse>
-export type UploadPhotoMutationVariables = { data: BodyType<UploadPhotoBody> }
 
-/**
+
+
+export const getUploadPhotoMutationKey = () => ['uploadPhoto'] as const;
+
+export const getUploadPhotoMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadPhoto>>, TError,UploadPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof uploadPhoto>>, TError,UploadPhotoMutationVariables, TContext> => {
+
+const mutationKey = getUploadPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof uploadPhoto>>, UploadPhotoMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  uploadPhoto(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UploadPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof uploadPhoto>>>
+    export type UploadPhotoMutationBody = BodyType<UploadPhotoBody>
+    export type UploadPhotoMutationError = ErrorType<ErrorResponse>
+    export type UploadPhotoMutationVariables = {data: BodyType<UploadPhotoBody>}
+
+    /**
  * Aceita JPEG, PNG, WebP e HEIC/HEIF. A imagem é orientada, recortada ao centro em quadrado, convertida para WebP (1200x1200) e ganha miniatura (300x300). Use `photoKey`/`thumbKey` ao criar ou editar um item/lugar; as URLs são temporárias.
  * @summary Envia uma foto (multipart, campo "file")
  */
-export const useUploadPhoto = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof uploadPhoto>>,
-      TError,
-      UploadPhotoMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof uploadPhoto>>,
-  TError,
-  UploadPhotoMutationVariables,
-  TContext
-> => {
-  return useMutation(getUploadPhotoMutationOptions(options), queryClient)
-}
+export const useUploadPhoto = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof uploadPhoto>>, TError,UploadPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof uploadPhoto>>,
+        TError,
+        UploadPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUploadPhotoMutationOptions(options), queryClient);
+    }

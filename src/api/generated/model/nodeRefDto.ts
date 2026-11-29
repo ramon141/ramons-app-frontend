@@ -5,10 +5,10 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { NodeRefDtoKind } from './nodeRefDtoKind'
+import type { NodeRefDtoKind } from './nodeRefDtoKind';
 
 export interface NodeRefDto {
-  id: number
-  name: string
-  kind: NodeRefDtoKind
+  id: number;
+  name: string;
+  kind: NodeRefDtoKind;
 }

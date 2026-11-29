@@ -5,298 +5,171 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import * as zod from 'zod'
+import * as zod from 'zod';
+
 
 /**
  * Não entram no contador de fora do lugar.
  * @summary Emprestados e fora de casa, mais antigos primeiro
  */
-export const listLentResponseDaysOutMin = 0
+export const listLentResponseDaysOutMin = 0;
 
-export const ListLentResponseItem = zod
-  .object({
-    id: zod.int(),
-    kind: zod.enum(['lugar', 'item']),
-    name: zod.string(),
-    photoUrl: zod.string().nullable(),
-    thumbUrl: zod.string().nullable(),
-    statusSince: zod.iso.datetime({ offset: true }).nullable(),
-    daysOut: zod
-      .int()
-      .min(listLentResponseDaysOutMin)
-      .describe('Dias completos desde `statusSince`.'),
-    type: zod
-      .enum(['emprestado', 'fora_de_casa'])
-      .describe('`emprestado` ou `fora_de_casa`.'),
-    statusNote: zod.string().nullable().describe('Com quem / onde está.'),
-    originPath: zod.string().describe('Caminho de origem, em texto.'),
-    originPathNodes: zod.array(
-      zod.object({
-        id: zod.int(),
-        name: zod.string(),
-      }),
-    ),
-  })
-  .describe('Nó emprestado ou fora de casa')
+
+
+export const ListLentResponseItem = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['lugar', 'item']),
+  "name": zod.string(),
+  "photoUrl": zod.string().nullable(),
+  "thumbUrl": zod.string().nullable(),
+  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
+  "daysOut": zod.int().min(listLentResponseDaysOutMin).describe('Dias completos desde `statusSince`.'),
+  "type": zod.enum(['emprestado', 'fora_de_casa']).describe('`emprestado` ou `fora_de_casa`.'),
+  "statusNote": zod.string().nullable().describe('Com quem / onde está.'),
+  "originPath": zod.string().describe('Caminho de origem, em texto.'),
+  "originPathNodes": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string()
+}))
+}).describe('Nó emprestado ou fora de casa')
 export const ListLentResponse = zod.array(ListLentResponseItem)
 
 /**
  * Volta `fora_do_lugar` para `no_lugar` e limpa `statusSince`. Nós que não estão fora do lugar são ignorados (`skippedIds`).
  * @summary Guardei
  */
-export const markBackBodyNodeIdsItemMin = 1
-export const markBackBodyNodeIdsItemMax = 2147483647
+export const markBackBodyNodeIdsItemMin = 1;
+export const markBackBodyNodeIdsItemMax = 2147483647;
 
-export const markBackBodyNodeIdsMin = 1
-export const markBackBodyNodeIdsMax = 500
+export const markBackBodyNodeIdsMin = 1;
+export const markBackBodyNodeIdsMax = 500;
 
-export const MarkBackBody = zod
-  .object({
-    nodeIds: zod
-      .array(
-        zod
-          .int()
-          .min(markBackBodyNodeIdsItemMin)
-          .max(markBackBodyNodeIdsItemMax),
-      )
-      .min(markBackBodyNodeIdsMin)
-      .max(markBackBodyNodeIdsMax)
-      .describe(
-        'Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.',
-      ),
-  })
-  .describe('Corpo de POST /nodes/status/out, /back e /return')
 
-export const MarkBackResponse = zod
-  .object({
-    undoToken: zod
-      .uuid()
-      .nullable()
-      .describe(
-        'Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.',
-      ),
-    changedIds: zod.array(zod.int()).describe('Nós cujo status mudou.'),
-    skippedIds: zod
-      .array(zod.int())
-      .describe(
-        'Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer).',
-      ),
-  })
-  .describe('Resultado de POST /nodes/status/*')
+
+export const MarkBackBody = zod.object({
+  "nodeIds": zod.array(zod.int().min(markBackBodyNodeIdsItemMin).max(markBackBodyNodeIdsItemMax)).min(markBackBodyNodeIdsMin).max(markBackBodyNodeIdsMax).describe('Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.')
+}).describe('Corpo de POST /nodes/status/out, /back e /return')
+
+export const MarkBackResponse = zod.object({
+  "undoToken": zod.uuid().nullable().describe('Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.'),
+  "changedIds": zod.array(zod.int()).describe('Nós cujo status mudou.'),
+  "skippedIds": zod.array(zod.int()).describe('Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer).')
+}).describe('Resultado de POST /nodes/status/*')
 
 /**
  * Um status por vez: marcar um tira o outro (as duas mudanças vão para o histórico). Os descendentes não recebem status próprio: aparecem como fora do lugar por herança (`effectiveStatus`); se já tinham status próprio, ele é mantido. `note` (com quem/onde) é obrigatório; `since` padrão = agora.
  * @summary Emprestado / fora de casa
  */
-export const lendNodesBodyNodeIdsItemMin = 1
-export const lendNodesBodyNodeIdsItemMax = 2147483647
+export const lendNodesBodyNodeIdsItemMin = 1;
+export const lendNodesBodyNodeIdsItemMax = 2147483647;
 
-export const lendNodesBodyNodeIdsMin = 1
-export const lendNodesBodyNodeIdsMax = 500
+export const lendNodesBodyNodeIdsMin = 1;
+export const lendNodesBodyNodeIdsMax = 500;
 
-export const lendNodesBodyNoteMin = 1
-export const lendNodesBodyNoteMax = 500
+export const lendNodesBodyNoteMin = 1;
+export const lendNodesBodyNoteMax = 500;
 
-export const LendNodesBody = zod
-  .object({
-    nodeIds: zod
-      .array(
-        zod
-          .int()
-          .min(lendNodesBodyNodeIdsItemMin)
-          .max(lendNodesBodyNodeIdsItemMax),
-      )
-      .min(lendNodesBodyNodeIdsMin)
-      .max(lendNodesBodyNodeIdsMax)
-      .describe(
-        'Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.',
-      ),
-    type: zod
-      .enum(['emprestado', 'fora_de_casa'])
-      .describe('`emprestado` ou `fora_de_casa`.'),
-    note: zod
-      .string()
-      .min(lendNodesBodyNoteMin)
-      .max(lendNodesBodyNoteMax)
-      .describe(
-        'Com quem está emprestado / onde está (obrigatório, não pode ser vazio).',
-      ),
-    since: zod.iso
-      .datetime({ offset: true })
-      .optional()
-      .describe('Desde quando (data-hora ISO 8601). Padrão: agora.'),
-  })
-  .describe('Corpo de POST /nodes/status/lend')
 
-export const LendNodesResponse = zod
-  .object({
-    undoToken: zod
-      .uuid()
-      .nullable()
-      .describe(
-        'Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.',
-      ),
-    changedIds: zod.array(zod.int()).describe('Nós cujo status mudou.'),
-    skippedIds: zod
-      .array(zod.int())
-      .describe(
-        'Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer).',
-      ),
-  })
-  .describe('Resultado de POST /nodes/status/*')
+
+export const LendNodesBody = zod.object({
+  "nodeIds": zod.array(zod.int().min(lendNodesBodyNodeIdsItemMin).max(lendNodesBodyNodeIdsItemMax)).min(lendNodesBodyNodeIdsMin).max(lendNodesBodyNodeIdsMax).describe('Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.'),
+  "type": zod.enum(['emprestado', 'fora_de_casa']).describe('`emprestado` ou `fora_de_casa`.'),
+  "note": zod.string().min(lendNodesBodyNoteMin).max(lendNodesBodyNoteMax).describe('Com quem está emprestado / onde está (obrigatório, não pode ser vazio).'),
+  "since": zod.iso.datetime({"offset":true}).optional().describe('Desde quando (data-hora ISO 8601). Padrão: agora.')
+}).describe('Corpo de POST /nodes/status/lend')
+
+export const LendNodesResponse = zod.object({
+  "undoToken": zod.uuid().nullable().describe('Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.'),
+  "changedIds": zod.array(zod.int()).describe('Nós cujo status mudou.'),
+  "skippedIds": zod.array(zod.int()).describe('Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer).')
+}).describe('Resultado de POST /nodes/status/*')
 
 /**
  * Um status por vez: marcar um tira o outro (as duas mudanças vão para o histórico). Os descendentes não recebem status próprio: aparecem como fora do lugar por herança (`effectiveStatus`); se já tinham status próprio, ele é mantido. `parentId` não muda; `statusSince` = agora. Quem já está fora do lugar é ignorado (`skippedIds`). A raiz dá 422 `ROOT_STATUS_IMMUTABLE`.
  * @summary Tirei do lugar
  */
-export const markOutOfPlaceBodyNodeIdsItemMin = 1
-export const markOutOfPlaceBodyNodeIdsItemMax = 2147483647
+export const markOutOfPlaceBodyNodeIdsItemMin = 1;
+export const markOutOfPlaceBodyNodeIdsItemMax = 2147483647;
 
-export const markOutOfPlaceBodyNodeIdsMin = 1
-export const markOutOfPlaceBodyNodeIdsMax = 500
+export const markOutOfPlaceBodyNodeIdsMin = 1;
+export const markOutOfPlaceBodyNodeIdsMax = 500;
 
-export const MarkOutOfPlaceBody = zod
-  .object({
-    nodeIds: zod
-      .array(
-        zod
-          .int()
-          .min(markOutOfPlaceBodyNodeIdsItemMin)
-          .max(markOutOfPlaceBodyNodeIdsItemMax),
-      )
-      .min(markOutOfPlaceBodyNodeIdsMin)
-      .max(markOutOfPlaceBodyNodeIdsMax)
-      .describe(
-        'Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.',
-      ),
-  })
-  .describe('Corpo de POST /nodes/status/out, /back e /return')
 
-export const MarkOutOfPlaceResponse = zod
-  .object({
-    undoToken: zod
-      .uuid()
-      .nullable()
-      .describe(
-        'Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.',
-      ),
-    changedIds: zod.array(zod.int()).describe('Nós cujo status mudou.'),
-    skippedIds: zod
-      .array(zod.int())
-      .describe(
-        'Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer).',
-      ),
-  })
-  .describe('Resultado de POST /nodes/status/*')
+
+export const MarkOutOfPlaceBody = zod.object({
+  "nodeIds": zod.array(zod.int().min(markOutOfPlaceBodyNodeIdsItemMin).max(markOutOfPlaceBodyNodeIdsItemMax)).min(markOutOfPlaceBodyNodeIdsMin).max(markOutOfPlaceBodyNodeIdsMax).describe('Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.')
+}).describe('Corpo de POST /nodes/status/out, /back e /return')
+
+export const MarkOutOfPlaceResponse = zod.object({
+  "undoToken": zod.uuid().nullable().describe('Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.'),
+  "changedIds": zod.array(zod.int()).describe('Nós cujo status mudou.'),
+  "skippedIds": zod.array(zod.int()).describe('Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer).')
+}).describe('Resultado de POST /nodes/status/*')
 
 /**
  * Volta emprestado/fora de casa para `no_lugar` e limpa `statusSince` e `statusNote`. Nós em outro status são ignorados (`skippedIds`).
  * @summary Voltou (emprestado / fora de casa)
  */
-export const returnNodesBodyNodeIdsItemMin = 1
-export const returnNodesBodyNodeIdsItemMax = 2147483647
+export const returnNodesBodyNodeIdsItemMin = 1;
+export const returnNodesBodyNodeIdsItemMax = 2147483647;
 
-export const returnNodesBodyNodeIdsMin = 1
-export const returnNodesBodyNodeIdsMax = 500
+export const returnNodesBodyNodeIdsMin = 1;
+export const returnNodesBodyNodeIdsMax = 500;
 
-export const ReturnNodesBody = zod
-  .object({
-    nodeIds: zod
-      .array(
-        zod
-          .int()
-          .min(returnNodesBodyNodeIdsItemMin)
-          .max(returnNodesBodyNodeIdsItemMax),
-      )
-      .min(returnNodesBodyNodeIdsMin)
-      .max(returnNodesBodyNodeIdsMax)
-      .describe(
-        'Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.',
-      ),
-  })
-  .describe('Corpo de POST /nodes/status/out, /back e /return')
 
-export const ReturnNodesResponse = zod
-  .object({
-    undoToken: zod
-      .uuid()
-      .nullable()
-      .describe(
-        'Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.',
-      ),
-    changedIds: zod.array(zod.int()).describe('Nós cujo status mudou.'),
-    skippedIds: zod
-      .array(zod.int())
-      .describe(
-        'Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer).',
-      ),
-  })
-  .describe('Resultado de POST /nodes/status/*')
+
+export const ReturnNodesBody = zod.object({
+  "nodeIds": zod.array(zod.int().min(returnNodesBodyNodeIdsItemMin).max(returnNodesBodyNodeIdsItemMax)).min(returnNodesBodyNodeIdsMin).max(returnNodesBodyNodeIdsMax).describe('Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.')
+}).describe('Corpo de POST /nodes/status/out, /back e /return')
+
+export const ReturnNodesResponse = zod.object({
+  "undoToken": zod.uuid().nullable().describe('Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.'),
+  "changedIds": zod.array(zod.int()).describe('Nós cujo status mudou.'),
+  "skippedIds": zod.array(zod.int()).describe('Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer).')
+}).describe('Resultado de POST /nodes/status/*')
 
 /**
  * Itens com status próprio `fora_do_lugar` + itens dentro deles (qualquer nível), sem contar duas vezes. Lugares não contam. Um conteúdo com status próprio (emprestado/fora de casa) mantém o seu e não entra na conta.
  * @summary Quantos itens estão fora do lugar
  */
-export const countOutOfPlaceResponseCountMin = 0
+export const countOutOfPlaceResponseCountMin = 0;
 
-export const CountOutOfPlaceResponse = zod
-  .object({
-    count: zod
-      .int()
-      .min(countOutOfPlaceResponseCountMin)
-      .describe(
-        'Itens fora do lugar, inclusive os que estão dentro de algo tirado do lugar. Lugares não contam.',
-      ),
-  })
-  .describe('Resultado de GET /out-of-place/count')
+
+
+export const CountOutOfPlaceResponse = zod.object({
+  "count": zod.int().min(countOutOfPlaceResponseCountMin).describe('Itens fora do lugar, inclusive os que estão dentro de algo tirado do lugar. Lugares não contam.')
+}).describe('Resultado de GET /out-of-place/count')
 
 /**
  * `returnPath`/`returnPathNodes`: de onde vieram (ancestrais, da raiz até o pai). `isOverdue`: fora do lugar há mais de 7 dias. `contents`: tudo o que está dentro, em árvore.
  * @summary Nós fora do lugar (status próprio), mais antigos primeiro
  */
-export const listOutOfPlaceResponseDaysOutMin = 0
+export const listOutOfPlaceResponseDaysOutMin = 0;
 
-export const ListOutOfPlaceResponseItem = zod
-  .object({
-    id: zod.int(),
-    kind: zod.enum(['lugar', 'item']),
-    name: zod.string(),
-    photoUrl: zod.string().nullable(),
-    thumbUrl: zod.string().nullable(),
-    statusSince: zod.iso.datetime({ offset: true }).nullable(),
-    daysOut: zod
-      .int()
-      .min(listOutOfPlaceResponseDaysOutMin)
-      .describe('Dias completos desde `statusSince`.'),
-    isOverdue: zod.boolean().describe('Fora do lugar há mais de 7 dias.'),
-    returnPath: zod
-      .string()
-      .describe('Para onde deve voltar, em texto (ex.: "Casa > Garagem").'),
-    returnPathNodes: zod.array(
-      zod.object({
-        id: zod.int(),
-        name: zod.string(),
-      }),
-    ),
-    contents: zod.array(
-      zod.object({
-        id: zod.int(),
-        kind: zod.enum(['lugar', 'item']),
-        name: zod.string(),
-        status: zod
-          .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
-          .describe(
-            'Status próprio (um conteúdo emprestado, por exemplo, mantém o seu).',
-          ),
-        thumbUrl: zod
-          .string()
-          .nullable()
-          .describe('URL assinada da miniatura; nulo se não há foto.'),
-        children: zod
-          .array(zod.unknown())
-          .describe('Conteúdo direto: lugares antes de itens, A–Z.'),
-      }),
-    ),
-  })
-  .describe('Nó com status próprio `fora_do_lugar`')
+
+
+export const ListOutOfPlaceResponseItem = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['lugar', 'item']),
+  "name": zod.string(),
+  "photoUrl": zod.string().nullable(),
+  "thumbUrl": zod.string().nullable(),
+  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
+  "daysOut": zod.int().min(listOutOfPlaceResponseDaysOutMin).describe('Dias completos desde `statusSince`.'),
+  "isOverdue": zod.boolean().describe('Fora do lugar há mais de 7 dias.'),
+  "returnPath": zod.string().describe('Para onde deve voltar, em texto (ex.: "Casa > Garagem").'),
+  "returnPathNodes": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string()
+})),
+  "contents": zod.array(zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['lugar', 'item']),
+  "name": zod.string(),
+  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('Status próprio (um conteúdo emprestado, por exemplo, mantém o seu).'),
+  "thumbUrl": zod.string().nullable().describe('URL assinada da miniatura; nulo se não há foto.'),
+  "children": zod.array(zod.unknown()).describe('Conteúdo direto: lugares antes de itens, A–Z.')
+}))
+}).describe('Nó com status próprio `fora_do_lugar`')
 export const ListOutOfPlaceResponse = zod.array(ListOutOfPlaceResponseItem)
+

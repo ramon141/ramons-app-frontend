@@ -5,20 +5,20 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { MoveTargetDtoKind } from './moveTargetDtoKind'
+import type { MoveTargetDtoKind } from './moveTargetDtoKind';
 
 /**
  * Local que pode receber nós, com o caminho completo.
  */
 export interface MoveTargetDto {
-  id: number
-  kind: MoveTargetDtoKind
-  name: string
+  id: number;
+  kind: MoveTargetDtoKind;
+  name: string;
   /** Caminho completo, incluindo o próprio local (ex.: "Casa > Garagem"). */
-  path: string
+  path: string;
   /**
-   * URL assinada da miniatura; nulo se não há foto.
-   * @nullable
-   */
-  thumbUrl: string | null
+     * URL assinada da miniatura; nulo se não há foto.
+     * @nullable
+     */
+  thumbUrl: string | null;
 }

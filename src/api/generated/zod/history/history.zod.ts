@@ -5,172 +5,114 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import * as zod from 'zod'
+import * as zod from 'zod';
+
 
 /**
  * @summary Linha do tempo do nó, do mais recente ao mais antigo
  */
-export const getNodeHistoryPathIdMin = 1
-export const getNodeHistoryPathIdMax = 2147483647
+export const getNodeHistoryPathIdMin = 1;
+export const getNodeHistoryPathIdMax = 2147483647;
+
+
 
 export const GetNodeHistoryParams = zod.object({
-  id: zod.int().min(getNodeHistoryPathIdMin).max(getNodeHistoryPathIdMax),
+  "id": zod.int().min(getNodeHistoryPathIdMin).max(getNodeHistoryPathIdMax)
 })
 
-export const getNodeHistoryQueryLimitDefault = 50
-export const getNodeHistoryQueryLimitMin = 1
-export const getNodeHistoryQueryLimitMax = 200
+export const getNodeHistoryQueryLimitDefault = 50;
+export const getNodeHistoryQueryLimitMin = 1;
+export const getNodeHistoryQueryLimitMax = 200;
 
-export const getNodeHistoryQueryOffsetDefault = 0
-export const getNodeHistoryQueryOffsetMin = 0
-export const getNodeHistoryQueryOffsetMax = 2147483647
+export const getNodeHistoryQueryOffsetDefault = 0;
+export const getNodeHistoryQueryOffsetMin = 0;
+export const getNodeHistoryQueryOffsetMax = 2147483647;
+
+
 
 export const GetNodeHistoryQueryParams = zod.object({
-  limit: zod
-    .int()
-    .min(getNodeHistoryQueryLimitMin)
-    .max(getNodeHistoryQueryLimitMax)
-    .default(getNodeHistoryQueryLimitDefault),
-  offset: zod
-    .int()
-    .min(getNodeHistoryQueryOffsetMin)
-    .max(getNodeHistoryQueryOffsetMax)
-    .default(getNodeHistoryQueryOffsetDefault),
+  "limit": zod.int().min(getNodeHistoryQueryLimitMin).max(getNodeHistoryQueryLimitMax).default(getNodeHistoryQueryLimitDefault),
+  "offset": zod.int().min(getNodeHistoryQueryOffsetMin).max(getNodeHistoryQueryOffsetMax).default(getNodeHistoryQueryOffsetDefault)
 })
 
-export const GetNodeHistoryResponse = zod
-  .object({
-    items: zod.array(
-      zod
-        .object({
-          id: zod.int(),
-          action: zod
-            .enum([
-              'criado',
-              'editado',
-              'movido',
-              'status_alterado',
-              'guarda_coisas_alterado',
-              'desfeito',
-              'quantidade_alterada',
-              'foto_alterada',
-              'etiquetas_alteradas',
-              'excluido',
-              'tirado_do_lugar',
-              'guardado',
-              'emprestado',
-              'fora_de_casa',
-              'devolvido',
-            ])
-            .describe('Ação registrada (ex.: movido).'),
-          at: zod.iso.datetime({ offset: true }),
-          description: zod.string().describe('Frase legível, em pt-BR.'),
-          changes: zod.array(
-            zod
-              .object({
-                field: zod.string(),
-                label: zod.string().describe('Nome do campo em pt-BR.'),
-                before: zod.string().nullable(),
-                after: zod.string().nullable(),
-              })
-              .describe('Um campo que mudou numa entrada do histórico'),
-          ),
-          oldPath: zod.string().nullable(),
-          newPath: zod.string().nullable(),
-        })
-        .describe('Entrada da linha do tempo de um nó'),
-    ),
-    total: zod.int(),
-    limit: zod.int(),
-    offset: zod.int(),
-    hasMore: zod.boolean(),
-  })
-  .describe('Página da linha do tempo, do mais recente ao mais antigo')
+export const GetNodeHistoryResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.int(),
+  "action": zod.enum(['criado', 'editado', 'movido', 'status_alterado', 'guarda_coisas_alterado', 'desfeito', 'quantidade_alterada', 'foto_alterada', 'etiquetas_alteradas', 'excluido', 'tirado_do_lugar', 'guardado', 'emprestado', 'fora_de_casa', 'devolvido']).describe('Ação registrada (ex.: movido).'),
+  "at": zod.iso.datetime({"offset":true}),
+  "description": zod.string().describe('Frase legível, em pt-BR.'),
+  "changes": zod.array(zod.object({
+  "field": zod.string(),
+  "label": zod.string().describe('Nome do campo em pt-BR.'),
+  "before": zod.string().nullable(),
+  "after": zod.string().nullable()
+}).describe('Um campo que mudou numa entrada do histórico')),
+  "oldPath": zod.string().nullable(),
+  "newPath": zod.string().nullable()
+}).describe('Entrada da linha do tempo de um nó')),
+  "total": zod.int(),
+  "limit": zod.int(),
+  "offset": zod.int(),
+  "hasMore": zod.boolean()
+}).describe('Página da linha do tempo, do mais recente ao mais antigo')
 
 /**
  * A raiz não entra em nenhuma das listas. Cada lugar vem com o caminho até o pai.
  * @summary Pendências: lugares sem foto e lugares vazios
  */
-export const GetPendingResponse = zod
-  .object({
-    placesWithoutPhoto: zod.array(
-      zod
-        .object({
-          id: zod.int(),
-          name: zod.string(),
-          thumbUrl: zod.string().nullable(),
-          path: zod.array(
-            zod.object({
-              id: zod.int(),
-              name: zod.string(),
-              kind: zod.enum(['lugar', 'item']),
-            }),
-          ),
-          pathText: zod
-            .string()
-            .describe('O caminho em texto, sem o próprio lugar.'),
-        })
-        .describe('Lugar com pendência, com o caminho'),
-    ),
-    emptyPlaces: zod.array(
-      zod
-        .object({
-          id: zod.int(),
-          name: zod.string(),
-          thumbUrl: zod.string().nullable(),
-          path: zod.array(
-            zod.object({
-              id: zod.int(),
-              name: zod.string(),
-              kind: zod.enum(['lugar', 'item']),
-            }),
-          ),
-          pathText: zod
-            .string()
-            .describe('O caminho em texto, sem o próprio lugar.'),
-        })
-        .describe('Lugar com pendência, com o caminho'),
-    ),
-  })
-  .describe('Resultado de GET /pending')
+export const GetPendingResponse = zod.object({
+  "placesWithoutPhoto": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "thumbUrl": zod.string().nullable(),
+  "path": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "kind": zod.enum(['lugar', 'item'])
+})),
+  "pathText": zod.string().describe('O caminho em texto, sem o próprio lugar.')
+}).describe('Lugar com pendência, com o caminho')),
+  "emptyPlaces": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "thumbUrl": zod.string().nullable(),
+  "path": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "kind": zod.enum(['lugar', 'item'])
+})),
+  "pathText": zod.string().describe('O caminho em texto, sem o próprio lugar.')
+}).describe('Lugar com pendência, com o caminho'))
+}).describe('Resultado de GET /pending')
 
 /**
  * Do histórico, sem repetir o nó (vale a ação mais recente). Nós excluídos ficam de fora.
  * @summary Nós mais recentes (cadastrados, editados, movidos, tirados ou guardados)
  */
-export const listRecentQueryLimitDefault = 20
-export const listRecentQueryLimitMin = 1
-export const listRecentQueryLimitMax = 100
+export const listRecentQueryLimitDefault = 20;
+export const listRecentQueryLimitMin = 1;
+export const listRecentQueryLimitMax = 100;
+
+
 
 export const ListRecentQueryParams = zod.object({
-  limit: zod
-    .int()
-    .min(listRecentQueryLimitMin)
-    .max(listRecentQueryLimitMax)
-    .default(listRecentQueryLimitDefault),
+  "limit": zod.int().min(listRecentQueryLimitMin).max(listRecentQueryLimitMax).default(listRecentQueryLimitDefault)
 })
 
-export const ListRecentResponseItem = zod
-  .object({
-    id: zod.int(),
-    kind: zod.enum(['lugar', 'item']),
-    name: zod.string(),
-    action: zod
-      .enum(['criado', 'editado', 'movido', 'tirado_do_lugar', 'guardado'])
-      .describe(
-        'Última ação: cadastrado, editado, movido, tirado do lugar ou guardado.',
-      ),
-    actionLabel: zod.string().describe('Texto da ação (pt-BR).'),
-    at: zod.iso.datetime({ offset: true }),
-    thumbUrl: zod.string().nullable(),
-    path: zod.array(
-      zod.object({
-        id: zod.int(),
-        name: zod.string(),
-        kind: zod.enum(['lugar', 'item']),
-      }),
-    ),
-    pathText: zod.string().describe('O caminho em texto.'),
-  })
-  .describe('Nó recente, com a última ação relevante sobre ele')
+export const ListRecentResponseItem = zod.object({
+  "id": zod.int(),
+  "kind": zod.enum(['lugar', 'item']),
+  "name": zod.string(),
+  "action": zod.enum(['criado', 'editado', 'movido', 'tirado_do_lugar', 'guardado']).describe('Última ação: cadastrado, editado, movido, tirado do lugar ou guardado.'),
+  "actionLabel": zod.string().describe('Texto da ação (pt-BR).'),
+  "at": zod.iso.datetime({"offset":true}),
+  "thumbUrl": zod.string().nullable(),
+  "path": zod.array(zod.object({
+  "id": zod.int(),
+  "name": zod.string(),
+  "kind": zod.enum(['lugar', 'item'])
+})),
+  "pathText": zod.string().describe('O caminho em texto.')
+}).describe('Nó recente, com a última ação relevante sobre ele')
 export const ListRecentResponse = zod.array(ListRecentResponseItem)
+

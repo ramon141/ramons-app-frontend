@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type OutOfPlaceNodeDtoKind =
-  (typeof OutOfPlaceNodeDtoKind)[keyof typeof OutOfPlaceNodeDtoKind]
+export type OutOfPlaceNodeDtoKind = typeof OutOfPlaceNodeDtoKind[keyof typeof OutOfPlaceNodeDtoKind];
+
 
 export const OutOfPlaceNodeDtoKind = {
   lugar: 'lugar',
   item: 'item',
-} as const
+} as const;

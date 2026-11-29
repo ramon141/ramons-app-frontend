@@ -11,10 +11,10 @@ export type GetNodeHistoryParams = {
    * @minimum 1
    * @maximum 200
    */
-  limit?: number
+  limit?: number;
   /**
    * @minimum 0
    * @maximum 2147483647
    */
-  offset?: number
-}
+  offset?: number;
+};

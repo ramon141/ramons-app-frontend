@@ -9,7 +9,8 @@
 /**
  * Paleta fixa: verde, azul, ambar, vermelho, roxo, rosa, ciano ou cinza.
  */
-export type TagDtoColor = (typeof TagDtoColor)[keyof typeof TagDtoColor]
+export type TagDtoColor = typeof TagDtoColor[keyof typeof TagDtoColor];
+
 
 export const TagDtoColor = {
   verde: 'verde',
@@ -20,4 +21,4 @@ export const TagDtoColor = {
   rosa: 'rosa',
   ciano: 'ciano',
   cinza: 'cinza',
-} as const
+} as const;

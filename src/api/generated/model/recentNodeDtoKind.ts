@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type RecentNodeDtoKind =
-  (typeof RecentNodeDtoKind)[keyof typeof RecentNodeDtoKind]
+export type RecentNodeDtoKind = typeof RecentNodeDtoKind[keyof typeof RecentNodeDtoKind];
+
 
 export const RecentNodeDtoKind = {
   lugar: 'lugar',
   item: 'item',
-} as const
+} as const;

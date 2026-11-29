@@ -44,11 +44,10 @@ Depois, no frontend, `npm run dev`. O CORS do backend libera só `http://localho
 O código de `src/api/generated` é **gerado: não edite à mão**.
 
 ```bash
-npm run api:sync      # copia ../ramons-app-backend/openapi.json (ou baixa de ${VITE_API_URL}/openapi.json) e roda o Orval
-npm run api:generate  # só roda o Orval, a partir de openapi/openapi.json
+npm run api:generate  # roda o Orval lendo http://localhost:3000/openapi.json (ou $OPENAPI_URL); o backend precisa estar no ar
 ```
 
-Rode `api:sync` sempre que o backend mudar. Para regerar o spec no backend: `npm run openapi:spec`. Commite `openapi/openapi.json` e o código gerado.
+Rode `api:generate` sempre que o backend mudar (com o backend rodando). Commite o código gerado.
 
 - Hooks e tipos: `src/api/generated/<tag>/` e `src/api/generated/model`.
 - Schemas zod: `src/api/generated/zod`.

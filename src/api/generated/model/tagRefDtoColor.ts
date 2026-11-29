@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type TagRefDtoColor =
-  (typeof TagRefDtoColor)[keyof typeof TagRefDtoColor]
+export type TagRefDtoColor = typeof TagRefDtoColor[keyof typeof TagRefDtoColor];
+
 
 export const TagRefDtoColor = {
   verde: 'verde',
@@ -18,4 +18,4 @@ export const TagRefDtoColor = {
   rosa: 'rosa',
   ciano: 'ciano',
   cinza: 'cinza',
-} as const
+} as const;

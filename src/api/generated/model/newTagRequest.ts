@@ -5,14 +5,14 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { NewTagRequestColor } from './newTagRequestColor'
+import type { NewTagRequestColor } from './newTagRequestColor';
 
 export interface NewTagRequest {
   /**
-   * Nome; se já existir (sem acento/maiúscula), a etiqueta existente é usada.
-   * @minLength 1
-   * @maxLength 50
-   */
-  name: string
-  color: NewTagRequestColor
+     * Nome; se já existir (sem acento/maiúscula), a etiqueta existente é usada.
+     * @minLength 1
+     * @maxLength 50
+     */
+  name: string;
+  color: NewTagRequestColor;
 }

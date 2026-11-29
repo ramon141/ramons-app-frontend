@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type DeleteNodeStrategy =
-  (typeof DeleteNodeStrategy)[keyof typeof DeleteNodeStrategy]
+export type DeleteNodeStrategy = typeof DeleteNodeStrategy[keyof typeof DeleteNodeStrategy];
+
 
 export const DeleteNodeStrategy = {
   move_up: 'move_up',
   delete_all: 'delete_all',
-} as const
+} as const;

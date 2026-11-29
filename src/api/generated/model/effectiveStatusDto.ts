@@ -5,17 +5,17 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { EffectiveStatusDtoStatus } from './effectiveStatusDtoStatus'
-import type { NodeRefDto } from './nodeRefDto'
+import type { EffectiveStatusDtoStatus } from './effectiveStatusDtoStatus';
+import type { NodeRefDto } from './nodeRefDto';
 
 export interface EffectiveStatusDto {
   /** "no_lugar" quando nem o nó nem seus ancestrais estão fora do normal. */
-  status: EffectiveStatusDtoStatus
+  status: EffectiveStatusDtoStatus;
   /** Verdadeiro quando o status vem de um ancestral, não do próprio nó. */
-  inherited: boolean
+  inherited: boolean;
   /**
-   * Ancestral que causa o status (somente se `inherited`).
-   * @nullable
-   */
-  ancestor: NodeRefDto | null
+     * Ancestral que causa o status (somente se `inherited`).
+     * @nullable
+     */
+  ancestor: NodeRefDto | null;
 }

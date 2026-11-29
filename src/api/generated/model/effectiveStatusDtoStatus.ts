@@ -9,12 +9,12 @@
 /**
  * "no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.
  */
-export type EffectiveStatusDtoStatus =
-  (typeof EffectiveStatusDtoStatus)[keyof typeof EffectiveStatusDtoStatus]
+export type EffectiveStatusDtoStatus = typeof EffectiveStatusDtoStatus[keyof typeof EffectiveStatusDtoStatus];
+
 
 export const EffectiveStatusDtoStatus = {
   no_lugar: 'no_lugar',
   fora_do_lugar: 'fora_do_lugar',
   emprestado: 'emprestado',
   fora_de_casa: 'fora_de_casa',
-} as const
+} as const;

@@ -5,20 +5,20 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { NodeDetailDto } from './nodeDetailDto'
+import type { NodeDetailDto } from './nodeDetailDto';
 
 /**
  * Resultado de GET /search
  */
 export interface SearchResultDto {
-  items: NodeDetailDto[]
+  items: NodeDetailDto[];
   /**
-   * Total de resultados (sem a paginação).
-   * @minimum 0
-   */
-  total: number
-  limit: number
-  offset: number
+     * Total de resultados (sem a paginação).
+     * @minimum 0
+     */
+  total: number;
+  limit: number;
+  offset: number;
   /** Há mais resultados depois desta página. */
-  hasMore: boolean
+  hasMore: boolean;
 }

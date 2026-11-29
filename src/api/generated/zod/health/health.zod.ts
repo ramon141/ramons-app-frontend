@@ -5,17 +5,14 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import * as zod from 'zod'
+import * as zod from 'zod';
+
 
 /**
  * @summary Saúde do serviço
  */
-export const GetHealthResponse = zod
-  .object({
-    status: zod.enum(['ok']),
-    uptime: zod
-      .number()
-      .optional()
-      .describe('Segundos desde que o servidor subiu.'),
-  })
-  .describe('Resultado de GET /health')
+export const GetHealthResponse = zod.object({
+  "status": zod.enum(['ok']),
+  "uptime": zod.number().optional().describe('Segundos desde que o servidor subiu.')
+}).describe('Resultado de GET /health')
+

@@ -5,11 +5,11 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { ErrorBody } from './errorBody'
+import type { ErrorBody } from './errorBody';
 
 /**
  * Corpo de qualquer resposta de erro.
  */
 export interface ErrorResponse {
-  error: ErrorBody
+  error: ErrorBody;
 }

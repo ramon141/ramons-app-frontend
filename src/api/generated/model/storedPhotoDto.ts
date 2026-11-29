@@ -11,11 +11,11 @@
  */
 export interface StoredPhotoDto {
   /** Chave `photos/<uuid>.webp`. */
-  photoKey: string
+  photoKey: string;
   /** Chave `thumbs/<uuid>.webp`. */
-  thumbKey: string
+  thumbKey: string;
   /** URL assinada (GET) da imagem 1200x1200. */
-  photoUrl: string
+  photoUrl: string;
   /** URL assinada (GET) da miniatura 300x300. */
-  thumbUrl: string
+  thumbUrl: string;
 }

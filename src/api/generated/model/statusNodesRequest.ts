@@ -11,11 +11,11 @@
  */
 export interface StatusNodesRequest {
   /**
-   * Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.
-   * @minItems 1
-   * @maxItems 500
-   * @items.minimum 1
-   * @items.maximum 2147483647
-   */
-  nodeIds: number[]
+     * Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.
+     * @minItems 1
+     * @maxItems 500
+     * @items.minimum 1
+     * @items.maximum 2147483647
+     */
+  nodeIds: number[];
 }

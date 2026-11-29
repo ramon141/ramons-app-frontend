@@ -5,32 +5,32 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { ContentNodeDto } from './contentNodeDto'
-import type { OutOfPlaceNodeDtoKind } from './outOfPlaceNodeDtoKind'
-import type { PathStepDto } from './pathStepDto'
+import type { ContentNodeDto } from './contentNodeDto';
+import type { OutOfPlaceNodeDtoKind } from './outOfPlaceNodeDtoKind';
+import type { PathStepDto } from './pathStepDto';
 
 /**
  * Nó com status próprio `fora_do_lugar`
  */
 export interface OutOfPlaceNodeDto {
-  id: number
-  kind: OutOfPlaceNodeDtoKind
-  name: string
+  id: number;
+  kind: OutOfPlaceNodeDtoKind;
+  name: string;
   /** @nullable */
-  photoUrl: string | null
+  photoUrl: string | null;
   /** @nullable */
-  thumbUrl: string | null
+  thumbUrl: string | null;
   /** @nullable */
-  statusSince: string | null
+  statusSince: string | null;
   /**
-   * Dias completos desde `statusSince`.
-   * @minimum 0
-   */
-  daysOut: number
+     * Dias completos desde `statusSince`.
+     * @minimum 0
+     */
+  daysOut: number;
   /** Fora do lugar há mais de 7 dias. */
-  isOverdue: boolean
+  isOverdue: boolean;
   /** Para onde deve voltar, em texto (ex.: "Casa > Garagem"). */
-  returnPath: string
-  returnPathNodes: PathStepDto[]
-  contents: ContentNodeDto[]
+  returnPath: string;
+  returnPathNodes: PathStepDto[];
+  contents: ContentNodeDto[];
 }

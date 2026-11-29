@@ -8,5 +8,5 @@
 
 export type GetNodeChildrenParams = {
   /** Só lugares e itens que guardam coisas */
-  onlyContainers?: boolean
-}
+  onlyContainers?: boolean;
+};

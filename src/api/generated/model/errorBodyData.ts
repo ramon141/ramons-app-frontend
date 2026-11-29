@@ -9,4 +9,4 @@
 /**
  * Dados extras do erro (ex.: `placesCount` e `itemsCount` em `NODE_NOT_EMPTY`).
  */
-export type ErrorBodyData = { [key: string]: unknown }
+export type ErrorBodyData = { [key: string]: unknown };

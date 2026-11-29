@@ -5,33 +5,33 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { NewTagRequest } from './newTagRequest'
+import type { NewTagRequest } from './newTagRequest';
 
 /**
  * Corpo de POST /places
  */
 export interface CreatePlaceRequest {
   /**
-   * Ids de etiquetas já existentes.
-   * @maxItems 50
-   * @items.minimum 1
-   */
-  tagIds?: number[]
-  newTags?: NewTagRequest[]
+     * Ids de etiquetas já existentes.
+     * @maxItems 50
+     * @items.minimum 1
+     */
+  tagIds?: number[];
+  newTags?: NewTagRequest[];
   /** @minimum 1 */
-  parentId: number
+  parentId: number;
   /**
-   * @minLength 1
-   * @maxLength 200
-   */
-  name: string
+     * @minLength 1
+     * @maxLength 200
+     */
+  name: string;
   /**
-   * @maxLength 5000
-   * @nullable
-   */
-  description?: string | null
+     * @maxLength 5000
+     * @nullable
+     */
+  description?: string | null;
   /** @pattern ^photos/[0-9a-f-]{36}\.webp$ */
-  photoKey?: string
+  photoKey?: string;
   /** @pattern ^thumbs/[0-9a-f-]{36}\.webp$ */
-  thumbKey?: string
+  thumbKey?: string;
 }

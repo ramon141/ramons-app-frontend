@@ -5,7 +5,10 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import { useMutation, useQuery } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -18,8 +21,8 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query'
+  UseQueryResult
+} from '@tanstack/react-query';
 
 import type {
   ErrorResponse,
@@ -28,69 +31,51 @@ import type {
   OutOfPlaceCountDto,
   OutOfPlaceNodeDto,
   StatusNodesRequest,
-  StatusResultDto,
-} from '../model'
+  StatusResultDto
+} from '../model';
 
-import { apiClient } from '../../client'
-import type { ErrorType, BodyType } from '../../client'
+import { apiClient } from '../../client';
+import type { ErrorType , BodyType } from '../../client';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
-const getHeaders = (
-  ...sources: (
-    | RequestInit['headers']
-    | Record<
-        string,
-        string | number | boolean | bigint | readonly string[] | undefined
-      >
-  )[]
-) => {
-  const seen = new Set<string>()
-  const layers: [string, string | readonly string[]][][] = []
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
   for (const source of sources.reverse()) {
-    if (!source) continue
-    const entries =
-      source instanceof Headers
-        ? source.entries()
-        : Symbol.iterator in source
-          ? Array.from(
-              source as Iterable<Iterable<string>>,
-              (entry) => Array.from(entry) as [string, string],
-            )
-          : Object.entries<
-              string | number | boolean | bigint | readonly string[] | undefined
-            >(source)
-    const layer: [string, string | readonly string[]][] = []
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
     for (const [name, value] of entries) {
-      if (value !== undefined && !seen.has(name.toLowerCase()))
-        layer.push([name, typeof value === 'object' ? value : String(value)])
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
     }
-    for (const [name] of layer) seen.add(name.toLowerCase())
-    layers.push(layer)
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
   }
-  return Object.fromEntries(layers.reverse().flat()) as Extract<
-    RequestInit['headers'],
-    Record<string, unknown>
-  >
-}
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
-const withQueryKey = <T extends object, K>(
-  query: T,
-  queryKey: K,
-): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K }
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
     // The explicit queryKey always wins, matching the previous
     // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue
+    if (key === 'queryKey') continue;
     Object.defineProperty(result, key, {
       enumerable: true,
       configurable: true,
       get: () => (query as Record<string, unknown>)[key],
-    })
+    });
   }
-  return result
-}
+  return result;
+};
 
 export type listLentResponse200 = {
   data: LentNodeDto[]
@@ -102,16 +87,20 @@ export type listLentResponse401 = {
   status: 401
 }
 
-export type listLentResponseSuccess = listLentResponse200 & {
-  headers: Headers
-}
-export type listLentResponseError = listLentResponse401 & {
-  headers: Headers
-}
+export type listLentResponseSuccess = (listLentResponse200) & {
+  headers: Headers;
+};
+export type listLentResponseError = (listLentResponse401) & {
+  headers: Headers;
+};
 
-export type listLentResponse = listLentResponseSuccess | listLentResponseError
+export type listLentResponse = (listLentResponseSuccess | listLentResponseError)
 
 export const getListLentUrl = () => {
+
+
+
+
   return `/lent`
 }
 
@@ -119,145 +108,106 @@ export const getListLentUrl = () => {
  * Não entram no contador de fora do lugar.
  * @summary Emprestados e fora de casa, mais antigos primeiro
  */
-export const listLent = async (
-  options?: Parameters<typeof apiClient>[1],
-): Promise<listLentResponse> => {
-  return apiClient<listLentResponse>(getListLentUrl(), {
+export const listLent = async ( options?: Parameters<typeof apiClient>[1]): Promise<listLentResponse> => {
+
+  return apiClient<listLentResponse>(getListLentUrl(),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListLentQueryKey = () => {
-  return [`/lent`] as const
+    return [
+    `/lent`
+    ] as const;
+    }
+
+
+export const getListLentQueryOptions = <TData = Awaited<ReturnType<typeof listLent>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListLentQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listLent>>> = ({ signal }) => listLent({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export const getListLentQueryOptions = <
-  TData = Awaited<ReturnType<typeof listLent>>,
-  TError = ErrorType<ErrorResponse>,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>
-  >
-  request?: SecondParameter<typeof apiClient>
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey = queryOptions?.queryKey ?? getListLentQueryKey()
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listLent>>> = ({
-    signal,
-  }) => listLent({ signal, ...requestOptions })
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listLent>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ListLentQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listLent>>
->
+export type ListLentQueryResult = NonNullable<Awaited<ReturnType<typeof listLent>>>
 export type ListLentQueryError = ErrorType<ErrorResponse>
+
 
 /**
  * Não entram no contador de fora do lugar.
  * @summary Emprestados e fora de casa, mais antigos primeiro
  */
-export function useListLent<
-  TData = Awaited<ReturnType<typeof listLent>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>
-    > &
-      Pick<
+export function useListLent<TData = Awaited<ReturnType<typeof listLent>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listLent>>,
           TError,
           Awaited<ReturnType<typeof listLent>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Não entram no contador de fora do lugar.
  * @summary Emprestados e fora de casa, mais antigos primeiro
  */
-export function useListLent<
-  TData = Awaited<ReturnType<typeof listLent>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>
-    > &
-      Pick<
+export function useListLent<TData = Awaited<ReturnType<typeof listLent>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listLent>>,
           TError,
           Awaited<ReturnType<typeof listLent>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Não entram no contador de fora do lugar.
  * @summary Emprestados e fora de casa, mais antigos primeiro
  */
-export function useListLent<
-  TData = Awaited<ReturnType<typeof listLent>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function useListLent<TData = Awaited<ReturnType<typeof listLent>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Não entram no contador de fora do lugar.
  * @summary Emprestados e fora de casa, mais antigos primeiro
  */
-export function useListLent<
-  TData = Awaited<ReturnType<typeof listLent>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
+export function useListLent<TData = Awaited<ReturnType<typeof listLent>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listLent>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
   const queryOptions = getListLentQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return withQueryKey(query, queryOptions.queryKey)
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export type markBackResponse200 = {
   data: StatusResultDto
@@ -274,18 +224,20 @@ export type markBackResponse422 = {
   status: 422
 }
 
-export type markBackResponseSuccess = markBackResponse200 & {
-  headers: Headers
-}
-export type markBackResponseError = (
-  markBackResponse401 | markBackResponse422
-) & {
-  headers: Headers
-}
+export type markBackResponseSuccess = (markBackResponse200) & {
+  headers: Headers;
+};
+export type markBackResponseError = (markBackResponse401 | markBackResponse422) & {
+  headers: Headers;
+};
 
-export type markBackResponse = markBackResponseSuccess | markBackResponseError
+export type markBackResponse = (markBackResponseSuccess | markBackResponseError)
 
 export const getMarkBackUrl = () => {
+
+
+
+
   return `/nodes/status/back`
 }
 
@@ -293,95 +245,70 @@ export const getMarkBackUrl = () => {
  * Volta `fora_do_lugar` para `no_lugar` e limpa `statusSince`. Nós que não estão fora do lugar são ignorados (`skippedIds`).
  * @summary Guardei
  */
-export const markBack = async (
-  statusNodesRequest: StatusNodesRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<markBackResponse> => {
-  return apiClient<markBackResponse>(getMarkBackUrl(), {
+export const markBack = async (statusNodesRequest: StatusNodesRequest, options?: Parameters<typeof apiClient>[1]): Promise<markBackResponse> => {
+
+  return apiClient<markBackResponse>(getMarkBackUrl(),
+  {
     ...options,
     method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(statusNodesRequest),
-  })
-}
-
-export const getMarkBackMutationKey = () => ['markBack'] as const
-
-export const getMarkBackMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof markBack>>,
-    TError,
-    MarkBackMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof markBack>>,
-  TError,
-  MarkBackMutationVariables,
-  TContext
-> => {
-  const mutationKey = getMarkBackMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof markBack>>,
-    MarkBackMutationVariables
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return markBack(data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(statusNodesRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type MarkBackMutationResult = NonNullable<
-  Awaited<ReturnType<typeof markBack>>
->
-export type MarkBackMutationBody = BodyType<StatusNodesRequest>
-export type MarkBackMutationError = ErrorType<ErrorResponse>
-export type MarkBackMutationVariables = { data: BodyType<StatusNodesRequest> }
 
-/**
+
+
+export const getMarkBackMutationKey = () => ['markBack'] as const;
+
+export const getMarkBackMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markBack>>, TError,MarkBackMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof markBack>>, TError,MarkBackMutationVariables, TContext> => {
+
+const mutationKey = getMarkBackMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markBack>>, MarkBackMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  markBack(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkBackMutationResult = NonNullable<Awaited<ReturnType<typeof markBack>>>
+    export type MarkBackMutationBody = BodyType<StatusNodesRequest>
+    export type MarkBackMutationError = ErrorType<ErrorResponse>
+    export type MarkBackMutationVariables = {data: BodyType<StatusNodesRequest>}
+
+    /**
  * Volta `fora_do_lugar` para `no_lugar` e limpa `statusSince`. Nós que não estão fora do lugar são ignorados (`skippedIds`).
  * @summary Guardei
  */
-export const useMarkBack = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof markBack>>,
-      TError,
-      MarkBackMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof markBack>>,
-  TError,
-  MarkBackMutationVariables,
-  TContext
-> => {
-  return useMutation(getMarkBackMutationOptions(options), queryClient)
-}
-export type lendNodesResponse200 = {
+export const useMarkBack = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markBack>>, TError,MarkBackMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markBack>>,
+        TError,
+        MarkBackMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkBackMutationOptions(options), queryClient);
+    }
+    export type lendNodesResponse200 = {
   data: StatusResultDto
   status: 200
 }
@@ -396,19 +323,20 @@ export type lendNodesResponse422 = {
   status: 422
 }
 
-export type lendNodesResponseSuccess = lendNodesResponse200 & {
-  headers: Headers
-}
-export type lendNodesResponseError = (
-  lendNodesResponse401 | lendNodesResponse422
-) & {
-  headers: Headers
-}
+export type lendNodesResponseSuccess = (lendNodesResponse200) & {
+  headers: Headers;
+};
+export type lendNodesResponseError = (lendNodesResponse401 | lendNodesResponse422) & {
+  headers: Headers;
+};
 
-export type lendNodesResponse =
-  lendNodesResponseSuccess | lendNodesResponseError
+export type lendNodesResponse = (lendNodesResponseSuccess | lendNodesResponseError)
 
 export const getLendNodesUrl = () => {
+
+
+
+
   return `/nodes/status/lend`
 }
 
@@ -416,95 +344,70 @@ export const getLendNodesUrl = () => {
  * Um status por vez: marcar um tira o outro (as duas mudanças vão para o histórico). Os descendentes não recebem status próprio: aparecem como fora do lugar por herança (`effectiveStatus`); se já tinham status próprio, ele é mantido. `note` (com quem/onde) é obrigatório; `since` padrão = agora.
  * @summary Emprestado / fora de casa
  */
-export const lendNodes = async (
-  lendNodesRequest: LendNodesRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<lendNodesResponse> => {
-  return apiClient<lendNodesResponse>(getLendNodesUrl(), {
+export const lendNodes = async (lendNodesRequest: LendNodesRequest, options?: Parameters<typeof apiClient>[1]): Promise<lendNodesResponse> => {
+
+  return apiClient<lendNodesResponse>(getLendNodesUrl(),
+  {
     ...options,
     method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(lendNodesRequest),
-  })
-}
-
-export const getLendNodesMutationKey = () => ['lendNodes'] as const
-
-export const getLendNodesMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof lendNodes>>,
-    TError,
-    LendNodesMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof lendNodes>>,
-  TError,
-  LendNodesMutationVariables,
-  TContext
-> => {
-  const mutationKey = getLendNodesMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof lendNodes>>,
-    LendNodesMutationVariables
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return lendNodes(data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(lendNodesRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type LendNodesMutationResult = NonNullable<
-  Awaited<ReturnType<typeof lendNodes>>
->
-export type LendNodesMutationBody = BodyType<LendNodesRequest>
-export type LendNodesMutationError = ErrorType<ErrorResponse>
-export type LendNodesMutationVariables = { data: BodyType<LendNodesRequest> }
 
-/**
+
+
+export const getLendNodesMutationKey = () => ['lendNodes'] as const;
+
+export const getLendNodesMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lendNodes>>, TError,LendNodesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof lendNodes>>, TError,LendNodesMutationVariables, TContext> => {
+
+const mutationKey = getLendNodesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof lendNodes>>, LendNodesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  lendNodes(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type LendNodesMutationResult = NonNullable<Awaited<ReturnType<typeof lendNodes>>>
+    export type LendNodesMutationBody = BodyType<LendNodesRequest>
+    export type LendNodesMutationError = ErrorType<ErrorResponse>
+    export type LendNodesMutationVariables = {data: BodyType<LendNodesRequest>}
+
+    /**
  * Um status por vez: marcar um tira o outro (as duas mudanças vão para o histórico). Os descendentes não recebem status próprio: aparecem como fora do lugar por herança (`effectiveStatus`); se já tinham status próprio, ele é mantido. `note` (com quem/onde) é obrigatório; `since` padrão = agora.
  * @summary Emprestado / fora de casa
  */
-export const useLendNodes = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof lendNodes>>,
-      TError,
-      LendNodesMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof lendNodes>>,
-  TError,
-  LendNodesMutationVariables,
-  TContext
-> => {
-  return useMutation(getLendNodesMutationOptions(options), queryClient)
-}
-export type markOutOfPlaceResponse200 = {
+export const useLendNodes = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof lendNodes>>, TError,LendNodesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof lendNodes>>,
+        TError,
+        LendNodesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getLendNodesMutationOptions(options), queryClient);
+    }
+    export type markOutOfPlaceResponse200 = {
   data: StatusResultDto
   status: 200
 }
@@ -519,19 +422,20 @@ export type markOutOfPlaceResponse422 = {
   status: 422
 }
 
-export type markOutOfPlaceResponseSuccess = markOutOfPlaceResponse200 & {
-  headers: Headers
-}
-export type markOutOfPlaceResponseError = (
-  markOutOfPlaceResponse401 | markOutOfPlaceResponse422
-) & {
-  headers: Headers
-}
+export type markOutOfPlaceResponseSuccess = (markOutOfPlaceResponse200) & {
+  headers: Headers;
+};
+export type markOutOfPlaceResponseError = (markOutOfPlaceResponse401 | markOutOfPlaceResponse422) & {
+  headers: Headers;
+};
 
-export type markOutOfPlaceResponse =
-  markOutOfPlaceResponseSuccess | markOutOfPlaceResponseError
+export type markOutOfPlaceResponse = (markOutOfPlaceResponseSuccess | markOutOfPlaceResponseError)
 
 export const getMarkOutOfPlaceUrl = () => {
+
+
+
+
   return `/nodes/status/out`
 }
 
@@ -539,97 +443,70 @@ export const getMarkOutOfPlaceUrl = () => {
  * Um status por vez: marcar um tira o outro (as duas mudanças vão para o histórico). Os descendentes não recebem status próprio: aparecem como fora do lugar por herança (`effectiveStatus`); se já tinham status próprio, ele é mantido. `parentId` não muda; `statusSince` = agora. Quem já está fora do lugar é ignorado (`skippedIds`). A raiz dá 422 `ROOT_STATUS_IMMUTABLE`.
  * @summary Tirei do lugar
  */
-export const markOutOfPlace = async (
-  statusNodesRequest: StatusNodesRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<markOutOfPlaceResponse> => {
-  return apiClient<markOutOfPlaceResponse>(getMarkOutOfPlaceUrl(), {
+export const markOutOfPlace = async (statusNodesRequest: StatusNodesRequest, options?: Parameters<typeof apiClient>[1]): Promise<markOutOfPlaceResponse> => {
+
+  return apiClient<markOutOfPlaceResponse>(getMarkOutOfPlaceUrl(),
+  {
     ...options,
     method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(statusNodesRequest),
-  })
-}
-
-export const getMarkOutOfPlaceMutationKey = () => ['markOutOfPlace'] as const
-
-export const getMarkOutOfPlaceMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof markOutOfPlace>>,
-    TError,
-    MarkOutOfPlaceMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof markOutOfPlace>>,
-  TError,
-  MarkOutOfPlaceMutationVariables,
-  TContext
-> => {
-  const mutationKey = getMarkOutOfPlaceMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof markOutOfPlace>>,
-    MarkOutOfPlaceMutationVariables
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return markOutOfPlace(data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(statusNodesRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type MarkOutOfPlaceMutationResult = NonNullable<
-  Awaited<ReturnType<typeof markOutOfPlace>>
->
-export type MarkOutOfPlaceMutationBody = BodyType<StatusNodesRequest>
-export type MarkOutOfPlaceMutationError = ErrorType<ErrorResponse>
-export type MarkOutOfPlaceMutationVariables = {
-  data: BodyType<StatusNodesRequest>
-}
 
-/**
+
+
+export const getMarkOutOfPlaceMutationKey = () => ['markOutOfPlace'] as const;
+
+export const getMarkOutOfPlaceMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markOutOfPlace>>, TError,MarkOutOfPlaceMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof markOutOfPlace>>, TError,MarkOutOfPlaceMutationVariables, TContext> => {
+
+const mutationKey = getMarkOutOfPlaceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof markOutOfPlace>>, MarkOutOfPlaceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  markOutOfPlace(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MarkOutOfPlaceMutationResult = NonNullable<Awaited<ReturnType<typeof markOutOfPlace>>>
+    export type MarkOutOfPlaceMutationBody = BodyType<StatusNodesRequest>
+    export type MarkOutOfPlaceMutationError = ErrorType<ErrorResponse>
+    export type MarkOutOfPlaceMutationVariables = {data: BodyType<StatusNodesRequest>}
+
+    /**
  * Um status por vez: marcar um tira o outro (as duas mudanças vão para o histórico). Os descendentes não recebem status próprio: aparecem como fora do lugar por herança (`effectiveStatus`); se já tinham status próprio, ele é mantido. `parentId` não muda; `statusSince` = agora. Quem já está fora do lugar é ignorado (`skippedIds`). A raiz dá 422 `ROOT_STATUS_IMMUTABLE`.
  * @summary Tirei do lugar
  */
-export const useMarkOutOfPlace = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof markOutOfPlace>>,
-      TError,
-      MarkOutOfPlaceMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof markOutOfPlace>>,
-  TError,
-  MarkOutOfPlaceMutationVariables,
-  TContext
-> => {
-  return useMutation(getMarkOutOfPlaceMutationOptions(options), queryClient)
-}
-export type returnNodesResponse200 = {
+export const useMarkOutOfPlace = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markOutOfPlace>>, TError,MarkOutOfPlaceMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof markOutOfPlace>>,
+        TError,
+        MarkOutOfPlaceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMarkOutOfPlaceMutationOptions(options), queryClient);
+    }
+    export type returnNodesResponse200 = {
   data: StatusResultDto
   status: 200
 }
@@ -644,19 +521,20 @@ export type returnNodesResponse422 = {
   status: 422
 }
 
-export type returnNodesResponseSuccess = returnNodesResponse200 & {
-  headers: Headers
-}
-export type returnNodesResponseError = (
-  returnNodesResponse401 | returnNodesResponse422
-) & {
-  headers: Headers
-}
+export type returnNodesResponseSuccess = (returnNodesResponse200) & {
+  headers: Headers;
+};
+export type returnNodesResponseError = (returnNodesResponse401 | returnNodesResponse422) & {
+  headers: Headers;
+};
 
-export type returnNodesResponse =
-  returnNodesResponseSuccess | returnNodesResponseError
+export type returnNodesResponse = (returnNodesResponseSuccess | returnNodesResponseError)
 
 export const getReturnNodesUrl = () => {
+
+
+
+
   return `/nodes/status/return`
 }
 
@@ -664,97 +542,70 @@ export const getReturnNodesUrl = () => {
  * Volta emprestado/fora de casa para `no_lugar` e limpa `statusSince` e `statusNote`. Nós em outro status são ignorados (`skippedIds`).
  * @summary Voltou (emprestado / fora de casa)
  */
-export const returnNodes = async (
-  statusNodesRequest: StatusNodesRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<returnNodesResponse> => {
-  return apiClient<returnNodesResponse>(getReturnNodesUrl(), {
+export const returnNodes = async (statusNodesRequest: StatusNodesRequest, options?: Parameters<typeof apiClient>[1]): Promise<returnNodesResponse> => {
+
+  return apiClient<returnNodesResponse>(getReturnNodesUrl(),
+  {
     ...options,
     method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(statusNodesRequest),
-  })
-}
-
-export const getReturnNodesMutationKey = () => ['returnNodes'] as const
-
-export const getReturnNodesMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof returnNodes>>,
-    TError,
-    ReturnNodesMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof returnNodes>>,
-  TError,
-  ReturnNodesMutationVariables,
-  TContext
-> => {
-  const mutationKey = getReturnNodesMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof returnNodes>>,
-    ReturnNodesMutationVariables
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return returnNodes(data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(statusNodesRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type ReturnNodesMutationResult = NonNullable<
-  Awaited<ReturnType<typeof returnNodes>>
->
-export type ReturnNodesMutationBody = BodyType<StatusNodesRequest>
-export type ReturnNodesMutationError = ErrorType<ErrorResponse>
-export type ReturnNodesMutationVariables = {
-  data: BodyType<StatusNodesRequest>
-}
 
-/**
+
+
+export const getReturnNodesMutationKey = () => ['returnNodes'] as const;
+
+export const getReturnNodesMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof returnNodes>>, TError,ReturnNodesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof returnNodes>>, TError,ReturnNodesMutationVariables, TContext> => {
+
+const mutationKey = getReturnNodesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof returnNodes>>, ReturnNodesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  returnNodes(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReturnNodesMutationResult = NonNullable<Awaited<ReturnType<typeof returnNodes>>>
+    export type ReturnNodesMutationBody = BodyType<StatusNodesRequest>
+    export type ReturnNodesMutationError = ErrorType<ErrorResponse>
+    export type ReturnNodesMutationVariables = {data: BodyType<StatusNodesRequest>}
+
+    /**
  * Volta emprestado/fora de casa para `no_lugar` e limpa `statusSince` e `statusNote`. Nós em outro status são ignorados (`skippedIds`).
  * @summary Voltou (emprestado / fora de casa)
  */
-export const useReturnNodes = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof returnNodes>>,
-      TError,
-      ReturnNodesMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof returnNodes>>,
-  TError,
-  ReturnNodesMutationVariables,
-  TContext
-> => {
-  return useMutation(getReturnNodesMutationOptions(options), queryClient)
-}
-export type countOutOfPlaceResponse200 = {
+export const useReturnNodes = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof returnNodes>>, TError,ReturnNodesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof returnNodes>>,
+        TError,
+        ReturnNodesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReturnNodesMutationOptions(options), queryClient);
+    }
+    export type countOutOfPlaceResponse200 = {
   data: OutOfPlaceCountDto
   status: 200
 }
@@ -764,17 +615,20 @@ export type countOutOfPlaceResponse401 = {
   status: 401
 }
 
-export type countOutOfPlaceResponseSuccess = countOutOfPlaceResponse200 & {
-  headers: Headers
-}
-export type countOutOfPlaceResponseError = countOutOfPlaceResponse401 & {
-  headers: Headers
-}
+export type countOutOfPlaceResponseSuccess = (countOutOfPlaceResponse200) & {
+  headers: Headers;
+};
+export type countOutOfPlaceResponseError = (countOutOfPlaceResponse401) & {
+  headers: Headers;
+};
 
-export type countOutOfPlaceResponse =
-  countOutOfPlaceResponseSuccess | countOutOfPlaceResponseError
+export type countOutOfPlaceResponse = (countOutOfPlaceResponseSuccess | countOutOfPlaceResponseError)
 
 export const getCountOutOfPlaceUrl = () => {
+
+
+
+
   return `/out-of-place/count`
 }
 
@@ -782,161 +636,106 @@ export const getCountOutOfPlaceUrl = () => {
  * Itens com status próprio `fora_do_lugar` + itens dentro deles (qualquer nível), sem contar duas vezes. Lugares não contam. Um conteúdo com status próprio (emprestado/fora de casa) mantém o seu e não entra na conta.
  * @summary Quantos itens estão fora do lugar
  */
-export const countOutOfPlace = async (
-  options?: Parameters<typeof apiClient>[1],
-): Promise<countOutOfPlaceResponse> => {
-  return apiClient<countOutOfPlaceResponse>(getCountOutOfPlaceUrl(), {
+export const countOutOfPlace = async ( options?: Parameters<typeof apiClient>[1]): Promise<countOutOfPlaceResponse> => {
+
+  return apiClient<countOutOfPlaceResponse>(getCountOutOfPlaceUrl(),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getCountOutOfPlaceQueryKey = () => {
-  return [`/out-of-place/count`] as const
+    return [
+    `/out-of-place/count`
+    ] as const;
+    }
+
+
+export const getCountOutOfPlaceQueryOptions = <TData = Awaited<ReturnType<typeof countOutOfPlace>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countOutOfPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCountOutOfPlaceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof countOutOfPlace>>> = ({ signal }) => countOutOfPlace({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof countOutOfPlace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export const getCountOutOfPlaceQueryOptions = <
-  TData = Awaited<ReturnType<typeof countOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof countOutOfPlace>>, TError, TData>
-  >
-  request?: SecondParameter<typeof apiClient>
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey = queryOptions?.queryKey ?? getCountOutOfPlaceQueryKey()
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof countOutOfPlace>>> = ({
-    signal,
-  }) => countOutOfPlace({ signal, ...requestOptions })
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof countOutOfPlace>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type CountOutOfPlaceQueryResult = NonNullable<
-  Awaited<ReturnType<typeof countOutOfPlace>>
->
+export type CountOutOfPlaceQueryResult = NonNullable<Awaited<ReturnType<typeof countOutOfPlace>>>
 export type CountOutOfPlaceQueryError = ErrorType<ErrorResponse>
+
 
 /**
  * Itens com status próprio `fora_do_lugar` + itens dentro deles (qualquer nível), sem contar duas vezes. Lugares não contam. Um conteúdo com status próprio (emprestado/fora de casa) mantém o seu e não entra na conta.
  * @summary Quantos itens estão fora do lugar
  */
-export function useCountOutOfPlace<
-  TData = Awaited<ReturnType<typeof countOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof countOutOfPlace>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useCountOutOfPlace<TData = Awaited<ReturnType<typeof countOutOfPlace>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof countOutOfPlace>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof countOutOfPlace>>,
           TError,
           Awaited<ReturnType<typeof countOutOfPlace>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Itens com status próprio `fora_do_lugar` + itens dentro deles (qualquer nível), sem contar duas vezes. Lugares não contam. Um conteúdo com status próprio (emprestado/fora de casa) mantém o seu e não entra na conta.
  * @summary Quantos itens estão fora do lugar
  */
-export function useCountOutOfPlace<
-  TData = Awaited<ReturnType<typeof countOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof countOutOfPlace>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useCountOutOfPlace<TData = Awaited<ReturnType<typeof countOutOfPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countOutOfPlace>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof countOutOfPlace>>,
           TError,
           Awaited<ReturnType<typeof countOutOfPlace>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Itens com status próprio `fora_do_lugar` + itens dentro deles (qualquer nível), sem contar duas vezes. Lugares não contam. Um conteúdo com status próprio (emprestado/fora de casa) mantém o seu e não entra na conta.
  * @summary Quantos itens estão fora do lugar
  */
-export function useCountOutOfPlace<
-  TData = Awaited<ReturnType<typeof countOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof countOutOfPlace>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function useCountOutOfPlace<TData = Awaited<ReturnType<typeof countOutOfPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countOutOfPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Itens com status próprio `fora_do_lugar` + itens dentro deles (qualquer nível), sem contar duas vezes. Lugares não contam. Um conteúdo com status próprio (emprestado/fora de casa) mantém o seu e não entra na conta.
  * @summary Quantos itens estão fora do lugar
  */
-export function useCountOutOfPlace<
-  TData = Awaited<ReturnType<typeof countOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof countOutOfPlace>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
+export function useCountOutOfPlace<TData = Awaited<ReturnType<typeof countOutOfPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof countOutOfPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
   const queryOptions = getCountOutOfPlaceQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return withQueryKey(query, queryOptions.queryKey)
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export type listOutOfPlaceResponse200 = {
   data: OutOfPlaceNodeDto[]
@@ -948,17 +747,20 @@ export type listOutOfPlaceResponse401 = {
   status: 401
 }
 
-export type listOutOfPlaceResponseSuccess = listOutOfPlaceResponse200 & {
-  headers: Headers
-}
-export type listOutOfPlaceResponseError = listOutOfPlaceResponse401 & {
-  headers: Headers
-}
+export type listOutOfPlaceResponseSuccess = (listOutOfPlaceResponse200) & {
+  headers: Headers;
+};
+export type listOutOfPlaceResponseError = (listOutOfPlaceResponse401) & {
+  headers: Headers;
+};
 
-export type listOutOfPlaceResponse =
-  listOutOfPlaceResponseSuccess | listOutOfPlaceResponseError
+export type listOutOfPlaceResponse = (listOutOfPlaceResponseSuccess | listOutOfPlaceResponseError)
 
 export const getListOutOfPlaceUrl = () => {
+
+
+
+
   return `/out-of-place`
 }
 
@@ -966,142 +768,104 @@ export const getListOutOfPlaceUrl = () => {
  * `returnPath`/`returnPathNodes`: de onde vieram (ancestrais, da raiz até o pai). `isOverdue`: fora do lugar há mais de 7 dias. `contents`: tudo o que está dentro, em árvore.
  * @summary Nós fora do lugar (status próprio), mais antigos primeiro
  */
-export const listOutOfPlace = async (
-  options?: Parameters<typeof apiClient>[1],
-): Promise<listOutOfPlaceResponse> => {
-  return apiClient<listOutOfPlaceResponse>(getListOutOfPlaceUrl(), {
+export const listOutOfPlace = async ( options?: Parameters<typeof apiClient>[1]): Promise<listOutOfPlaceResponse> => {
+
+  return apiClient<listOutOfPlaceResponse>(getListOutOfPlaceUrl(),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getListOutOfPlaceQueryKey = () => {
-  return [`/out-of-place`] as const
+    return [
+    `/out-of-place`
+    ] as const;
+    }
+
+
+export const getListOutOfPlaceQueryOptions = <TData = Awaited<ReturnType<typeof listOutOfPlace>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListOutOfPlaceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listOutOfPlace>>> = ({ signal }) => listOutOfPlace({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export const getListOutOfPlaceQueryOptions = <
-  TData = Awaited<ReturnType<typeof listOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>
-  >
-  request?: SecondParameter<typeof apiClient>
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey = queryOptions?.queryKey ?? getListOutOfPlaceQueryKey()
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listOutOfPlace>>> = ({
-    signal,
-  }) => listOutOfPlace({ signal, ...requestOptions })
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listOutOfPlace>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ListOutOfPlaceQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listOutOfPlace>>
->
+export type ListOutOfPlaceQueryResult = NonNullable<Awaited<ReturnType<typeof listOutOfPlace>>>
 export type ListOutOfPlaceQueryError = ErrorType<ErrorResponse>
+
 
 /**
  * `returnPath`/`returnPathNodes`: de onde vieram (ancestrais, da raiz até o pai). `isOverdue`: fora do lugar há mais de 7 dias. `contents`: tudo o que está dentro, em árvore.
  * @summary Nós fora do lugar (status próprio), mais antigos primeiro
  */
-export function useListOutOfPlace<
-  TData = Awaited<ReturnType<typeof listOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>
-    > &
-      Pick<
+export function useListOutOfPlace<TData = Awaited<ReturnType<typeof listOutOfPlace>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listOutOfPlace>>,
           TError,
           Awaited<ReturnType<typeof listOutOfPlace>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * `returnPath`/`returnPathNodes`: de onde vieram (ancestrais, da raiz até o pai). `isOverdue`: fora do lugar há mais de 7 dias. `contents`: tudo o que está dentro, em árvore.
  * @summary Nós fora do lugar (status próprio), mais antigos primeiro
  */
-export function useListOutOfPlace<
-  TData = Awaited<ReturnType<typeof listOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>
-    > &
-      Pick<
+export function useListOutOfPlace<TData = Awaited<ReturnType<typeof listOutOfPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listOutOfPlace>>,
           TError,
           Awaited<ReturnType<typeof listOutOfPlace>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * `returnPath`/`returnPathNodes`: de onde vieram (ancestrais, da raiz até o pai). `isOverdue`: fora do lugar há mais de 7 dias. `contents`: tudo o que está dentro, em árvore.
  * @summary Nós fora do lugar (status próprio), mais antigos primeiro
  */
-export function useListOutOfPlace<
-  TData = Awaited<ReturnType<typeof listOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function useListOutOfPlace<TData = Awaited<ReturnType<typeof listOutOfPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * `returnPath`/`returnPathNodes`: de onde vieram (ancestrais, da raiz até o pai). `isOverdue`: fora do lugar há mais de 7 dias. `contents`: tudo o que está dentro, em árvore.
  * @summary Nós fora do lugar (status próprio), mais antigos primeiro
  */
-export function useListOutOfPlace<
-  TData = Awaited<ReturnType<typeof listOutOfPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
+export function useListOutOfPlace<TData = Awaited<ReturnType<typeof listOutOfPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listOutOfPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
   const queryOptions = getListOutOfPlaceQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return withQueryKey(query, queryOptions.queryKey)
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
+

@@ -1,6 +1,7 @@
 import { defineConfig } from 'orval'
 
-const input = './openapi/openapi.json'
+const input =
+  process.env.OPENAPI_URL ?? 'http://localhost:3000/openapi.json'
 
 export default defineConfig({
   api: {

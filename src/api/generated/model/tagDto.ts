@@ -5,19 +5,19 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { TagDtoColor } from './tagDtoColor'
+import type { TagDtoColor } from './tagDtoColor';
 
 /**
  * Etiqueta com a contagem de nós que a usam
  */
 export interface TagDto {
-  id: number
-  name: string
+  id: number;
+  name: string;
   /** Paleta fixa: verde, azul, ambar, vermelho, roxo, rosa, ciano ou cinza. */
-  color: TagDtoColor
+  color: TagDtoColor;
   /**
-   * Quantos nós (itens e lugares) usam a etiqueta.
-   * @minimum 0
-   */
-  usageCount: number
+     * Quantos nós (itens e lugares) usam a etiqueta.
+     * @minimum 0
+     */
+  usageCount: number;
 }

@@ -5,7 +5,10 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import { useMutation, useQuery } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery
+} from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -18,8 +21,8 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult,
-} from '@tanstack/react-query'
+  UseQueryResult
+} from '@tanstack/react-query';
 
 import type {
   ContainerOffRequest,
@@ -36,69 +39,51 @@ import type {
   MoveTargetDto,
   NodeDetailDto,
   NodeDto,
-  UpdateNodeRequest,
-} from '../model'
+  UpdateNodeRequest
+} from '../model';
 
-import { apiClient } from '../../client'
-import type { ErrorType, BodyType } from '../../client'
+import { apiClient } from '../../client';
+import type { ErrorType , BodyType } from '../../client';
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
-const getHeaders = (
-  ...sources: (
-    | RequestInit['headers']
-    | Record<
-        string,
-        string | number | boolean | bigint | readonly string[] | undefined
-      >
-  )[]
-) => {
-  const seen = new Set<string>()
-  const layers: [string, string | readonly string[]][][] = []
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+
+const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
   for (const source of sources.reverse()) {
-    if (!source) continue
-    const entries =
-      source instanceof Headers
-        ? source.entries()
-        : Symbol.iterator in source
-          ? Array.from(
-              source as Iterable<Iterable<string>>,
-              (entry) => Array.from(entry) as [string, string],
-            )
-          : Object.entries<
-              string | number | boolean | bigint | readonly string[] | undefined
-            >(source)
-    const layer: [string, string | readonly string[]][] = []
+    if (!source) continue;
+    const entries = source instanceof Headers
+      ? source.entries()
+      : Symbol.iterator in source
+        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
+        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
+    const layer: [string, string | readonly string[]][] = [];
     for (const [name, value] of entries) {
-      if (value !== undefined && !seen.has(name.toLowerCase()))
-        layer.push([name, typeof value === 'object' ? value : String(value)])
+      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
     }
-    for (const [name] of layer) seen.add(name.toLowerCase())
-    layers.push(layer)
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
   }
-  return Object.fromEntries(layers.reverse().flat()) as Extract<
-    RequestInit['headers'],
-    Record<string, unknown>
-  >
-}
+  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
+};
 
-const withQueryKey = <T extends object, K>(
-  query: T,
-  queryKey: K,
-): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K }
+
+const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K };
   for (const key of Object.keys(query)) {
     // The explicit queryKey always wins, matching the previous
     // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue
+    if (key === 'queryKey') continue;
     Object.defineProperty(result, key, {
       enumerable: true,
       configurable: true,
       get: () => (query as Record<string, unknown>)[key],
-    })
+    });
   }
-  return result
-}
+  return result;
+};
 
 export type itemContainerOffResponse200 = {
   data: NodeDto
@@ -125,22 +110,20 @@ export type itemContainerOffResponse422 = {
   status: 422
 }
 
-export type itemContainerOffResponseSuccess = itemContainerOffResponse200 & {
-  headers: Headers
-}
-export type itemContainerOffResponseError = (
-  | itemContainerOffResponse401
-  | itemContainerOffResponse404
-  | itemContainerOffResponse409
-  | itemContainerOffResponse422
-) & {
-  headers: Headers
-}
+export type itemContainerOffResponseSuccess = (itemContainerOffResponse200) & {
+  headers: Headers;
+};
+export type itemContainerOffResponseError = (itemContainerOffResponse401 | itemContainerOffResponse404 | itemContainerOffResponse409 | itemContainerOffResponse422) & {
+  headers: Headers;
+};
 
-export type itemContainerOffResponse =
-  itemContainerOffResponseSuccess | itemContainerOffResponseError
+export type itemContainerOffResponse = (itemContainerOffResponseSuccess | itemContainerOffResponseError)
 
-export const getItemContainerOffUrl = (id: number) => {
+export const getItemContainerOffUrl = (id: number,) => {
+
+
+
+
   return `/items/${id}/container-off`
 }
 
@@ -148,100 +131,71 @@ export const getItemContainerOffUrl = (id: number) => {
  * `move_up` move o conteúdo para o pai do item; `delete_all` exclui o conteúdo (e as fotos). Funciona também com o item vazio.
  * @summary Faz um item deixar de guardar coisas
  */
-export const itemContainerOff = async (
-  id: number,
-  containerOffRequest: ContainerOffRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<itemContainerOffResponse> => {
-  return apiClient<itemContainerOffResponse>(getItemContainerOffUrl(id), {
+export const itemContainerOff = async (id: number,
+    containerOffRequest: ContainerOffRequest, options?: Parameters<typeof apiClient>[1]): Promise<itemContainerOffResponse> => {
+
+  return apiClient<itemContainerOffResponse>(getItemContainerOffUrl(id),
+  {
     ...options,
     method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(containerOffRequest),
-  })
-}
-
-export const getItemContainerOffMutationKey = () =>
-  ['itemContainerOff'] as const
-
-export const getItemContainerOffMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof itemContainerOff>>,
-    TError,
-    ItemContainerOffMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof itemContainerOff>>,
-  TError,
-  ItemContainerOffMutationVariables,
-  TContext
-> => {
-  const mutationKey = getItemContainerOffMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof itemContainerOff>>,
-    ItemContainerOffMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {}
-
-    return itemContainerOff(id, data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(containerOffRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type ItemContainerOffMutationResult = NonNullable<
-  Awaited<ReturnType<typeof itemContainerOff>>
->
-export type ItemContainerOffMutationBody = BodyType<ContainerOffRequest>
-export type ItemContainerOffMutationError = ErrorType<ErrorResponse>
-export type ItemContainerOffMutationVariables = {
-  id: number
-  data: BodyType<ContainerOffRequest>
-}
 
-/**
+
+
+export const getItemContainerOffMutationKey = () => ['itemContainerOff'] as const;
+
+export const getItemContainerOffMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof itemContainerOff>>, TError,ItemContainerOffMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof itemContainerOff>>, TError,ItemContainerOffMutationVariables, TContext> => {
+
+const mutationKey = getItemContainerOffMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof itemContainerOff>>, ItemContainerOffMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  itemContainerOff(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ItemContainerOffMutationResult = NonNullable<Awaited<ReturnType<typeof itemContainerOff>>>
+    export type ItemContainerOffMutationBody = BodyType<ContainerOffRequest>
+    export type ItemContainerOffMutationError = ErrorType<ErrorResponse>
+    export type ItemContainerOffMutationVariables = {id: number;data: BodyType<ContainerOffRequest>}
+
+    /**
  * `move_up` move o conteúdo para o pai do item; `delete_all` exclui o conteúdo (e as fotos). Funciona também com o item vazio.
  * @summary Faz um item deixar de guardar coisas
  */
-export const useItemContainerOff = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof itemContainerOff>>,
-      TError,
-      ItemContainerOffMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof itemContainerOff>>,
-  TError,
-  ItemContainerOffMutationVariables,
-  TContext
-> => {
-  return useMutation(getItemContainerOffMutationOptions(options), queryClient)
-}
-export type createItemResponse201 = {
+export const useItemContainerOff = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof itemContainerOff>>, TError,ItemContainerOffMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof itemContainerOff>>,
+        TError,
+        ItemContainerOffMutationVariables,
+        TContext
+      > => {
+      return useMutation(getItemContainerOffMutationOptions(options), queryClient);
+    }
+    export type createItemResponse201 = {
   data: NodeDto
   status: 201
 }
@@ -256,19 +210,20 @@ export type createItemResponse422 = {
   status: 422
 }
 
-export type createItemResponseSuccess = createItemResponse201 & {
-  headers: Headers
-}
-export type createItemResponseError = (
-  createItemResponse401 | createItemResponse422
-) & {
-  headers: Headers
-}
+export type createItemResponseSuccess = (createItemResponse201) & {
+  headers: Headers;
+};
+export type createItemResponseError = (createItemResponse401 | createItemResponse422) & {
+  headers: Headers;
+};
 
-export type createItemResponse =
-  createItemResponseSuccess | createItemResponseError
+export type createItemResponse = (createItemResponseSuccess | createItemResponseError)
 
 export const getCreateItemUrl = () => {
+
+
+
+
   return `/items`
 }
 
@@ -276,95 +231,70 @@ export const getCreateItemUrl = () => {
  * Foto (`photoKey` + `thumbKey`, de POST /photos) e nome são obrigatórios. Com `hasQuantity` verdadeiro, `quantity` (inteiro ≥ 0) é obrigatória; com falso, fica nula.
  * @summary Cria um item
  */
-export const createItem = async (
-  createItemRequest: CreateItemRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<createItemResponse> => {
-  return apiClient<createItemResponse>(getCreateItemUrl(), {
+export const createItem = async (createItemRequest: CreateItemRequest, options?: Parameters<typeof apiClient>[1]): Promise<createItemResponse> => {
+
+  return apiClient<createItemResponse>(getCreateItemUrl(),
+  {
     ...options,
     method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(createItemRequest),
-  })
-}
-
-export const getCreateItemMutationKey = () => ['createItem'] as const
-
-export const getCreateItemMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createItem>>,
-    TError,
-    CreateItemMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createItem>>,
-  TError,
-  CreateItemMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreateItemMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createItem>>,
-    CreateItemMutationVariables
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return createItem(data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createItemRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type CreateItemMutationResult = NonNullable<
-  Awaited<ReturnType<typeof createItem>>
->
-export type CreateItemMutationBody = BodyType<CreateItemRequest>
-export type CreateItemMutationError = ErrorType<ErrorResponse>
-export type CreateItemMutationVariables = { data: BodyType<CreateItemRequest> }
 
-/**
+
+
+export const getCreateItemMutationKey = () => ['createItem'] as const;
+
+export const getCreateItemMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItem>>, TError,CreateItemMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof createItem>>, TError,CreateItemMutationVariables, TContext> => {
+
+const mutationKey = getCreateItemMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createItem>>, CreateItemMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createItem(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateItemMutationResult = NonNullable<Awaited<ReturnType<typeof createItem>>>
+    export type CreateItemMutationBody = BodyType<CreateItemRequest>
+    export type CreateItemMutationError = ErrorType<ErrorResponse>
+    export type CreateItemMutationVariables = {data: BodyType<CreateItemRequest>}
+
+    /**
  * Foto (`photoKey` + `thumbKey`, de POST /photos) e nome são obrigatórios. Com `hasQuantity` verdadeiro, `quantity` (inteiro ≥ 0) é obrigatória; com falso, fica nula.
  * @summary Cria um item
  */
-export const useCreateItem = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createItem>>,
-      TError,
-      CreateItemMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createItem>>,
-  TError,
-  CreateItemMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreateItemMutationOptions(options), queryClient)
-}
-export type moveNodesResponse200 = {
+export const useCreateItem = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createItem>>, TError,CreateItemMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createItem>>,
+        TError,
+        CreateItemMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateItemMutationOptions(options), queryClient);
+    }
+    export type moveNodesResponse200 = {
   data: MoveResultDto
   status: 200
 }
@@ -379,19 +309,20 @@ export type moveNodesResponse422 = {
   status: 422
 }
 
-export type moveNodesResponseSuccess = moveNodesResponse200 & {
-  headers: Headers
-}
-export type moveNodesResponseError = (
-  moveNodesResponse401 | moveNodesResponse422
-) & {
-  headers: Headers
-}
+export type moveNodesResponseSuccess = (moveNodesResponse200) & {
+  headers: Headers;
+};
+export type moveNodesResponseError = (moveNodesResponse401 | moveNodesResponse422) & {
+  headers: Headers;
+};
 
-export type moveNodesResponse =
-  moveNodesResponseSuccess | moveNodesResponseError
+export type moveNodesResponse = (moveNodesResponseSuccess | moveNodesResponseError)
 
 export const getMoveNodesUrl = () => {
+
+
+
+
   return `/nodes/move`
 }
 
@@ -399,95 +330,70 @@ export const getMoveNodesUrl = () => {
  * Tudo numa transação. O destino deve ser um lugar ou um item que guarda coisas. Mover para dentro de si mesmo ou de um descendente, ou mover a raiz, dá 422 (`INVALID_TARGET` / `ROOT_NOT_MOVABLE`). Nós que já estão no destino são ignorados (`skippedIds`). Um nó `fora_do_lugar` volta a `no_lugar`; emprestado e fora de casa não mudam.
  * @summary Move vários nós para um destino
  */
-export const moveNodes = async (
-  moveNodesRequest: MoveNodesRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<moveNodesResponse> => {
-  return apiClient<moveNodesResponse>(getMoveNodesUrl(), {
+export const moveNodes = async (moveNodesRequest: MoveNodesRequest, options?: Parameters<typeof apiClient>[1]): Promise<moveNodesResponse> => {
+
+  return apiClient<moveNodesResponse>(getMoveNodesUrl(),
+  {
     ...options,
     method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(moveNodesRequest),
-  })
-}
-
-export const getMoveNodesMutationKey = () => ['moveNodes'] as const
-
-export const getMoveNodesMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof moveNodes>>,
-    TError,
-    MoveNodesMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof moveNodes>>,
-  TError,
-  MoveNodesMutationVariables,
-  TContext
-> => {
-  const mutationKey = getMoveNodesMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof moveNodes>>,
-    MoveNodesMutationVariables
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return moveNodes(data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(moveNodesRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type MoveNodesMutationResult = NonNullable<
-  Awaited<ReturnType<typeof moveNodes>>
->
-export type MoveNodesMutationBody = BodyType<MoveNodesRequest>
-export type MoveNodesMutationError = ErrorType<ErrorResponse>
-export type MoveNodesMutationVariables = { data: BodyType<MoveNodesRequest> }
 
-/**
+
+
+export const getMoveNodesMutationKey = () => ['moveNodes'] as const;
+
+export const getMoveNodesMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveNodes>>, TError,MoveNodesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof moveNodes>>, TError,MoveNodesMutationVariables, TContext> => {
+
+const mutationKey = getMoveNodesMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof moveNodes>>, MoveNodesMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  moveNodes(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type MoveNodesMutationResult = NonNullable<Awaited<ReturnType<typeof moveNodes>>>
+    export type MoveNodesMutationBody = BodyType<MoveNodesRequest>
+    export type MoveNodesMutationError = ErrorType<ErrorResponse>
+    export type MoveNodesMutationVariables = {data: BodyType<MoveNodesRequest>}
+
+    /**
  * Tudo numa transação. O destino deve ser um lugar ou um item que guarda coisas. Mover para dentro de si mesmo ou de um descendente, ou mover a raiz, dá 422 (`INVALID_TARGET` / `ROOT_NOT_MOVABLE`). Nós que já estão no destino são ignorados (`skippedIds`). Um nó `fora_do_lugar` volta a `no_lugar`; emprestado e fora de casa não mudam.
  * @summary Move vários nós para um destino
  */
-export const useMoveNodes = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof moveNodes>>,
-      TError,
-      MoveNodesMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof moveNodes>>,
-  TError,
-  MoveNodesMutationVariables,
-  TContext
-> => {
-  return useMutation(getMoveNodesMutationOptions(options), queryClient)
-}
-export type listMoveTargetsResponse200 = {
+export const useMoveNodes = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof moveNodes>>, TError,MoveNodesMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof moveNodes>>,
+        TError,
+        MoveNodesMutationVariables,
+        TContext
+      > => {
+      return useMutation(getMoveNodesMutationOptions(options), queryClient);
+    }
+    export type listMoveTargetsResponse200 = {
   data: MoveTargetDto[]
   status: 200
 }
@@ -502,205 +408,134 @@ export type listMoveTargetsResponse401 = {
   status: 401
 }
 
-export type listMoveTargetsResponseSuccess = listMoveTargetsResponse200 & {
-  headers: Headers
-}
-export type listMoveTargetsResponseError = (
-  listMoveTargetsResponse400 | listMoveTargetsResponse401
-) & {
-  headers: Headers
-}
+export type listMoveTargetsResponseSuccess = (listMoveTargetsResponse200) & {
+  headers: Headers;
+};
+export type listMoveTargetsResponseError = (listMoveTargetsResponse400 | listMoveTargetsResponse401) & {
+  headers: Headers;
+};
 
-export type listMoveTargetsResponse =
-  listMoveTargetsResponseSuccess | listMoveTargetsResponseError
+export type listMoveTargetsResponse = (listMoveTargetsResponseSuccess | listMoveTargetsResponseError)
 
-export const getListMoveTargetsUrl = (params?: ListMoveTargetsParams) => {
-  const normalizedParams = new URLSearchParams()
+export const getListMoveTargetsUrl = (params?: ListMoveTargetsParams,) => {
+  const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
     }
-  })
+  });
 
-  const stringifiedParams = normalizedParams.toString()
+  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/nodes/move-targets?${stringifiedParams}`
-    : `/nodes/move-targets`
+  return stringifiedParams.length > 0 ? `/nodes/move-targets?${stringifiedParams}` : `/nodes/move-targets`
 }
 
 /**
  * Lugares e itens que guardam coisas, sem os nós de `excludeIds` nem seus descendentes. `q` filtra pelo nome (sem acento/maiúscula).
  * @summary Destinos possíveis para mover nós
  */
-export const listMoveTargets = async (
-  params?: ListMoveTargetsParams,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<listMoveTargetsResponse> => {
-  return apiClient<listMoveTargetsResponse>(getListMoveTargetsUrl(params), {
+export const listMoveTargets = async (params?: ListMoveTargetsParams, options?: Parameters<typeof apiClient>[1]): Promise<listMoveTargetsResponse> => {
+
+  return apiClient<listMoveTargetsResponse>(getListMoveTargetsUrl(params),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
 
-export const getListMoveTargetsQueryKey = (params?: ListMoveTargetsParams) => {
-  return [`/nodes/move-targets`, ...(params ? [params] : [])] as const
-}
 
-export const getListMoveTargetsQueryOptions = <
-  TData = Awaited<ReturnType<typeof listMoveTargets>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params?: ListMoveTargetsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof listMoveTargets>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
+  }
+);}
+
+
+
+
+
+export const getListMoveTargetsQueryKey = (params?: ListMoveTargetsParams,) => {
+    return [
+    `/nodes/move-targets`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getListMoveTargetsQueryOptions = <TData = Awaited<ReturnType<typeof listMoveTargets>>, TError = ErrorType<ErrorResponse>>(params?: ListMoveTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoveTargets>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getListMoveTargetsQueryKey(params)
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMoveTargets>>> = ({
-    signal,
-  }) => listMoveTargets(params, { signal, ...requestOptions })
+  const queryKey =  queryOptions?.queryKey ?? getListMoveTargetsQueryKey(params);
 
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof listMoveTargets>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMoveTargets>>> = ({ signal }) => listMoveTargets(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMoveTargets>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type ListMoveTargetsQueryResult = NonNullable<
-  Awaited<ReturnType<typeof listMoveTargets>>
->
+export type ListMoveTargetsQueryResult = NonNullable<Awaited<ReturnType<typeof listMoveTargets>>>
 export type ListMoveTargetsQueryError = ErrorType<ErrorResponse>
 
+
 /**
  * Lugares e itens que guardam coisas, sem os nós de `excludeIds` nem seus descendentes. `q` filtra pelo nome (sem acento/maiúscula).
  * @summary Destinos possíveis para mover nós
  */
-export function useListMoveTargets<
-  TData = Awaited<ReturnType<typeof listMoveTargets>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params: undefined | ListMoveTargetsParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof listMoveTargets>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useListMoveTargets<TData = Awaited<ReturnType<typeof listMoveTargets>>, TError = ErrorType<ErrorResponse>>(
+ params: undefined |  ListMoveTargetsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoveTargets>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listMoveTargets>>,
           TError,
           Awaited<ReturnType<typeof listMoveTargets>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Lugares e itens que guardam coisas, sem os nós de `excludeIds` nem seus descendentes. `q` filtra pelo nome (sem acento/maiúscula).
  * @summary Destinos possíveis para mover nós
  */
-export function useListMoveTargets<
-  TData = Awaited<ReturnType<typeof listMoveTargets>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params?: ListMoveTargetsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof listMoveTargets>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useListMoveTargets<TData = Awaited<ReturnType<typeof listMoveTargets>>, TError = ErrorType<ErrorResponse>>(
+ params?: ListMoveTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoveTargets>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listMoveTargets>>,
           TError,
           Awaited<ReturnType<typeof listMoveTargets>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Lugares e itens que guardam coisas, sem os nós de `excludeIds` nem seus descendentes. `q` filtra pelo nome (sem acento/maiúscula).
  * @summary Destinos possíveis para mover nós
  */
-export function useListMoveTargets<
-  TData = Awaited<ReturnType<typeof listMoveTargets>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params?: ListMoveTargetsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof listMoveTargets>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function useListMoveTargets<TData = Awaited<ReturnType<typeof listMoveTargets>>, TError = ErrorType<ErrorResponse>>(
+ params?: ListMoveTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoveTargets>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Lugares e itens que guardam coisas, sem os nós de `excludeIds` nem seus descendentes. `q` filtra pelo nome (sem acento/maiúscula).
  * @summary Destinos possíveis para mover nós
  */
-export function useListMoveTargets<
-  TData = Awaited<ReturnType<typeof listMoveTargets>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  params?: ListMoveTargetsParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof listMoveTargets>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
-  const queryOptions = getListMoveTargetsQueryOptions(params, options)
+export function useListMoveTargets<TData = Awaited<ReturnType<typeof listMoveTargets>>, TError = ErrorType<ErrorResponse>>(
+ params?: ListMoveTargetsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listMoveTargets>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const queryOptions = getListMoveTargetsQueryOptions(params,options)
 
-  return withQueryKey(query, queryOptions.queryKey)
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export type getNodeChildrenResponse200 = {
   data: NodeDto[]
@@ -722,225 +557,142 @@ export type getNodeChildrenResponse404 = {
   status: 404
 }
 
-export type getNodeChildrenResponseSuccess = getNodeChildrenResponse200 & {
-  headers: Headers
-}
-export type getNodeChildrenResponseError = (
-  | getNodeChildrenResponse400
-  | getNodeChildrenResponse401
-  | getNodeChildrenResponse404
-) & {
-  headers: Headers
-}
+export type getNodeChildrenResponseSuccess = (getNodeChildrenResponse200) & {
+  headers: Headers;
+};
+export type getNodeChildrenResponseError = (getNodeChildrenResponse400 | getNodeChildrenResponse401 | getNodeChildrenResponse404) & {
+  headers: Headers;
+};
 
-export type getNodeChildrenResponse =
-  getNodeChildrenResponseSuccess | getNodeChildrenResponseError
+export type getNodeChildrenResponse = (getNodeChildrenResponseSuccess | getNodeChildrenResponseError)
 
-export const getGetNodeChildrenUrl = (
-  id: number,
-  params?: GetNodeChildrenParams,
-) => {
-  const normalizedParams = new URLSearchParams()
+export const getGetNodeChildrenUrl = (id: number,
+    params?: GetNodeChildrenParams,) => {
+  const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
     }
-  })
+  });
 
-  const stringifiedParams = normalizedParams.toString()
+  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/nodes/${id}/children?${stringifiedParams}`
-    : `/nodes/${id}/children`
+  return stringifiedParams.length > 0 ? `/nodes/${id}/children?${stringifiedParams}` : `/nodes/${id}/children`
 }
 
 /**
  * Lugares antes dos itens; em cada grupo, ordem alfabética sem diferenciar acentos nem maiúsculas. Com `onlyContainers=true`, só lugares e itens que guardam coisas (navegação ao escolher destino).
  * @summary Conteúdo direto de um nó
  */
-export const getNodeChildren = async (
-  id: number,
-  params?: GetNodeChildrenParams,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<getNodeChildrenResponse> => {
-  return apiClient<getNodeChildrenResponse>(getGetNodeChildrenUrl(id, params), {
+export const getNodeChildren = async (id: number,
+    params?: GetNodeChildrenParams, options?: Parameters<typeof apiClient>[1]): Promise<getNodeChildrenResponse> => {
+
+  return apiClient<getNodeChildrenResponse>(getGetNodeChildrenUrl(id,params),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
 
-export const getGetNodeChildrenQueryKey = (
-  id: number,
-  params?: GetNodeChildrenParams,
+
+  }
+);}
+
+
+
+
+
+export const getGetNodeChildrenQueryKey = (id: number,
+    params?: GetNodeChildrenParams,) => {
+    return [
+    `/nodes/${id}/children`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGetNodeChildrenQueryOptions = <TData = Awaited<ReturnType<typeof getNodeChildren>>, TError = ErrorType<ErrorResponse>>(id: number,
+    params?: GetNodeChildrenParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeChildren>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
-  return [`/nodes/${id}/children`, ...(params ? [params] : [])] as const
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNodeChildrenQueryKey(id,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNodeChildren>>> = ({ signal }) => getNodeChildren(id,params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNodeChildren>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export const getGetNodeChildrenQueryOptions = <
-  TData = Awaited<ReturnType<typeof getNodeChildren>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  params?: GetNodeChildrenParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getNodeChildren>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey =
-    queryOptions?.queryKey ?? getGetNodeChildrenQueryKey(id, params)
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getNodeChildren>>> = ({
-    signal,
-  }) => getNodeChildren(id, params, { signal, ...requestOptions })
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof getNodeChildren>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetNodeChildrenQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getNodeChildren>>
->
+export type GetNodeChildrenQueryResult = NonNullable<Awaited<ReturnType<typeof getNodeChildren>>>
 export type GetNodeChildrenQueryError = ErrorType<ErrorResponse>
 
+
 /**
  * Lugares antes dos itens; em cada grupo, ordem alfabética sem diferenciar acentos nem maiúsculas. Com `onlyContainers=true`, só lugares e itens que guardam coisas (navegação ao escolher destino).
  * @summary Conteúdo direto de um nó
  */
-export function useGetNodeChildren<
-  TData = Awaited<ReturnType<typeof getNodeChildren>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  params: undefined | GetNodeChildrenParams,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getNodeChildren>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useGetNodeChildren<TData = Awaited<ReturnType<typeof getNodeChildren>>, TError = ErrorType<ErrorResponse>>(
+ id: number,
+    params: undefined |  GetNodeChildrenParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeChildren>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNodeChildren>>,
           TError,
           Awaited<ReturnType<typeof getNodeChildren>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Lugares antes dos itens; em cada grupo, ordem alfabética sem diferenciar acentos nem maiúsculas. Com `onlyContainers=true`, só lugares e itens que guardam coisas (navegação ao escolher destino).
  * @summary Conteúdo direto de um nó
  */
-export function useGetNodeChildren<
-  TData = Awaited<ReturnType<typeof getNodeChildren>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  params?: GetNodeChildrenParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getNodeChildren>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function useGetNodeChildren<TData = Awaited<ReturnType<typeof getNodeChildren>>, TError = ErrorType<ErrorResponse>>(
+ id: number,
+    params?: GetNodeChildrenParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeChildren>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNodeChildren>>,
           TError,
           Awaited<ReturnType<typeof getNodeChildren>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Lugares antes dos itens; em cada grupo, ordem alfabética sem diferenciar acentos nem maiúsculas. Com `onlyContainers=true`, só lugares e itens que guardam coisas (navegação ao escolher destino).
  * @summary Conteúdo direto de um nó
  */
-export function useGetNodeChildren<
-  TData = Awaited<ReturnType<typeof getNodeChildren>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  params?: GetNodeChildrenParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getNodeChildren>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function useGetNodeChildren<TData = Awaited<ReturnType<typeof getNodeChildren>>, TError = ErrorType<ErrorResponse>>(
+ id: number,
+    params?: GetNodeChildrenParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeChildren>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
  * Lugares antes dos itens; em cada grupo, ordem alfabética sem diferenciar acentos nem maiúsculas. Com `onlyContainers=true`, só lugares e itens que guardam coisas (navegação ao escolher destino).
  * @summary Conteúdo direto de um nó
  */
-export function useGetNodeChildren<
-  TData = Awaited<ReturnType<typeof getNodeChildren>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  params?: GetNodeChildrenParams,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof getNodeChildren>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
-  const queryOptions = getGetNodeChildrenQueryOptions(id, params, options)
+export function useGetNodeChildren<TData = Awaited<ReturnType<typeof getNodeChildren>>, TError = ErrorType<ErrorResponse>>(
+ id: number,
+    params?: GetNodeChildrenParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeChildren>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const queryOptions = getGetNodeChildrenQueryOptions(id,params,options)
 
-  return withQueryKey(query, queryOptions.queryKey)
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export type previewNodeDeleteResponse200 = {
   data: DeletePreviewDto
@@ -957,185 +709,114 @@ export type previewNodeDeleteResponse404 = {
   status: 404
 }
 
-export type previewNodeDeleteResponseSuccess = previewNodeDeleteResponse200 & {
-  headers: Headers
-}
-export type previewNodeDeleteResponseError = (
-  previewNodeDeleteResponse401 | previewNodeDeleteResponse404
-) & {
-  headers: Headers
-}
+export type previewNodeDeleteResponseSuccess = (previewNodeDeleteResponse200) & {
+  headers: Headers;
+};
+export type previewNodeDeleteResponseError = (previewNodeDeleteResponse401 | previewNodeDeleteResponse404) & {
+  headers: Headers;
+};
 
-export type previewNodeDeleteResponse =
-  previewNodeDeleteResponseSuccess | previewNodeDeleteResponseError
+export type previewNodeDeleteResponse = (previewNodeDeleteResponseSuccess | previewNodeDeleteResponseError)
 
-export const getPreviewNodeDeleteUrl = (id: number) => {
+export const getPreviewNodeDeleteUrl = (id: number,) => {
+
+
+
+
   return `/nodes/${id}/delete-preview`
 }
 
 /**
  * @summary Quanto conteúdo seria afetado ao excluir o nó
  */
-export const previewNodeDelete = async (
-  id: number,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<previewNodeDeleteResponse> => {
-  return apiClient<previewNodeDeleteResponse>(getPreviewNodeDeleteUrl(id), {
+export const previewNodeDelete = async (id: number, options?: Parameters<typeof apiClient>[1]): Promise<previewNodeDeleteResponse> => {
+
+  return apiClient<previewNodeDeleteResponse>(getPreviewNodeDeleteUrl(id),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
 
-export const getPreviewNodeDeleteQueryKey = (id: number) => {
-  return [`/nodes/${id}/delete-preview`] as const
-}
 
-export const getPreviewNodeDeleteQueryOptions = <
-  TData = Awaited<ReturnType<typeof previewNodeDelete>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof previewNodeDelete>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
+  }
+);}
+
+
+
+
+
+export const getPreviewNodeDeleteQueryKey = (id: number,) => {
+    return [
+    `/nodes/${id}/delete-preview`
+    ] as const;
+    }
+
+
+export const getPreviewNodeDeleteQueryOptions = <TData = Awaited<ReturnType<typeof previewNodeDelete>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewNodeDelete>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
 ) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
 
-  const queryKey = queryOptions?.queryKey ?? getPreviewNodeDeleteQueryKey(id)
+const {query: queryOptions, request: requestOptions} = options ?? {};
 
-  const queryFn: QueryFunction<
-    Awaited<ReturnType<typeof previewNodeDelete>>
-  > = ({ signal }) => previewNodeDelete(id, { signal, ...requestOptions })
+  const queryKey =  queryOptions?.queryKey ?? getPreviewNodeDeleteQueryKey(id);
 
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<
-    Awaited<ReturnType<typeof previewNodeDelete>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof previewNodeDelete>>> = ({ signal }) => previewNodeDelete(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof previewNodeDelete>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type PreviewNodeDeleteQueryResult = NonNullable<
-  Awaited<ReturnType<typeof previewNodeDelete>>
->
+export type PreviewNodeDeleteQueryResult = NonNullable<Awaited<ReturnType<typeof previewNodeDelete>>>
 export type PreviewNodeDeleteQueryError = ErrorType<ErrorResponse>
 
+
 /** @summary Quanto conteúdo seria afetado ao excluir o nó */
-export function usePreviewNodeDelete<
-  TData = Awaited<ReturnType<typeof previewNodeDelete>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options: {
-    query: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof previewNodeDelete>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function usePreviewNodeDelete<TData = Awaited<ReturnType<typeof previewNodeDelete>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewNodeDelete>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof previewNodeDelete>>,
           TError,
           Awaited<ReturnType<typeof previewNodeDelete>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Quanto conteúdo seria afetado ao excluir o nó */
-export function usePreviewNodeDelete<
-  TData = Awaited<ReturnType<typeof previewNodeDelete>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof previewNodeDelete>>,
-        TError,
-        TData
-      >
-    > &
-      Pick<
+export function usePreviewNodeDelete<TData = Awaited<ReturnType<typeof previewNodeDelete>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewNodeDelete>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof previewNodeDelete>>,
           TError,
           Awaited<ReturnType<typeof previewNodeDelete>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Quanto conteúdo seria afetado ao excluir o nó */
-export function usePreviewNodeDelete<
-  TData = Awaited<ReturnType<typeof previewNodeDelete>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof previewNodeDelete>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function usePreviewNodeDelete<TData = Awaited<ReturnType<typeof previewNodeDelete>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewNodeDelete>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Quanto conteúdo seria afetado ao excluir o nó */
-export function usePreviewNodeDelete<
-  TData = Awaited<ReturnType<typeof previewNodeDelete>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<
-        Awaited<ReturnType<typeof previewNodeDelete>>,
-        TError,
-        TData
-      >
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
-  const queryOptions = getPreviewNodeDeleteQueryOptions(id, options)
+export function usePreviewNodeDelete<TData = Awaited<ReturnType<typeof previewNodeDelete>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof previewNodeDelete>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const queryOptions = getPreviewNodeDeleteQueryOptions(id,options)
 
-  return withQueryKey(query, queryOptions.queryKey)
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export type updateNodeResponse200 = {
   data: NodeDto
@@ -1162,22 +843,20 @@ export type updateNodeResponse422 = {
   status: 422
 }
 
-export type updateNodeResponseSuccess = updateNodeResponse200 & {
-  headers: Headers
-}
-export type updateNodeResponseError = (
-  | updateNodeResponse401
-  | updateNodeResponse404
-  | updateNodeResponse409
-  | updateNodeResponse422
-) & {
-  headers: Headers
-}
+export type updateNodeResponseSuccess = (updateNodeResponse200) & {
+  headers: Headers;
+};
+export type updateNodeResponseError = (updateNodeResponse401 | updateNodeResponse404 | updateNodeResponse409 | updateNodeResponse422) & {
+  headers: Headers;
+};
 
-export type updateNodeResponse =
-  updateNodeResponseSuccess | updateNodeResponseError
+export type updateNodeResponse = (updateNodeResponseSuccess | updateNodeResponseError)
 
-export const getUpdateNodeUrl = (id: number) => {
+export const getUpdateNodeUrl = (id: number,) => {
+
+
+
+
   return `/nodes/${id}`
 }
 
@@ -1185,99 +864,71 @@ export const getUpdateNodeUrl = (id: number) => {
  * Altera nome, descrição, observações, quantidade, foto (a antiga é apagada) e etiquetas. Não move nem muda o status. Desmarcar `isContainer` num item com conteúdo devolve 409 `CONTAINER_NOT_EMPTY`.
  * @summary Edita um lugar ou item
  */
-export const updateNode = async (
-  id: number,
-  updateNodeRequest: UpdateNodeRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<updateNodeResponse> => {
-  return apiClient<updateNodeResponse>(getUpdateNodeUrl(id), {
+export const updateNode = async (id: number,
+    updateNodeRequest: UpdateNodeRequest, options?: Parameters<typeof apiClient>[1]): Promise<updateNodeResponse> => {
+
+  return apiClient<updateNodeResponse>(getUpdateNodeUrl(id),
+  {
     ...options,
     method: 'PATCH',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(updateNodeRequest),
-  })
-}
-
-export const getUpdateNodeMutationKey = () => ['updateNode'] as const
-
-export const getUpdateNodeMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateNode>>,
-    TError,
-    UpdateNodeMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateNode>>,
-  TError,
-  UpdateNodeMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateNodeMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateNode>>,
-    UpdateNodeMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {}
-
-    return updateNode(id, data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(updateNodeRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type UpdateNodeMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateNode>>
->
-export type UpdateNodeMutationBody = BodyType<UpdateNodeRequest>
-export type UpdateNodeMutationError = ErrorType<ErrorResponse>
-export type UpdateNodeMutationVariables = {
-  id: number
-  data: BodyType<UpdateNodeRequest>
-}
 
-/**
+
+
+export const getUpdateNodeMutationKey = () => ['updateNode'] as const;
+
+export const getUpdateNodeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNode>>, TError,UpdateNodeMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateNode>>, TError,UpdateNodeMutationVariables, TContext> => {
+
+const mutationKey = getUpdateNodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateNode>>, UpdateNodeMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateNode(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateNodeMutationResult = NonNullable<Awaited<ReturnType<typeof updateNode>>>
+    export type UpdateNodeMutationBody = BodyType<UpdateNodeRequest>
+    export type UpdateNodeMutationError = ErrorType<ErrorResponse>
+    export type UpdateNodeMutationVariables = {id: number;data: BodyType<UpdateNodeRequest>}
+
+    /**
  * Altera nome, descrição, observações, quantidade, foto (a antiga é apagada) e etiquetas. Não move nem muda o status. Desmarcar `isContainer` num item com conteúdo devolve 409 `CONTAINER_NOT_EMPTY`.
  * @summary Edita um lugar ou item
  */
-export const useUpdateNode = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateNode>>,
-      TError,
-      UpdateNodeMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateNode>>,
-  TError,
-  UpdateNodeMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateNodeMutationOptions(options), queryClient)
-}
-export type getNodeResponse200 = {
+export const useUpdateNode = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateNode>>, TError,UpdateNodeMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateNode>>,
+        TError,
+        UpdateNodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateNodeMutationOptions(options), queryClient);
+    }
+    export type getNodeResponse200 = {
   data: NodeDetailDto
   status: 200
 }
@@ -1292,160 +943,114 @@ export type getNodeResponse404 = {
   status: 404
 }
 
-export type getNodeResponseSuccess = getNodeResponse200 & {
-  headers: Headers
-}
+export type getNodeResponseSuccess = (getNodeResponse200) & {
+  headers: Headers;
+};
 export type getNodeResponseError = (getNodeResponse401 | getNodeResponse404) & {
-  headers: Headers
-}
+  headers: Headers;
+};
 
-export type getNodeResponse = getNodeResponseSuccess | getNodeResponseError
+export type getNodeResponse = (getNodeResponseSuccess | getNodeResponseError)
 
-export const getGetNodeUrl = (id: number) => {
+export const getGetNodeUrl = (id: number,) => {
+
+
+
+
   return `/nodes/${id}`
 }
 
 /**
  * @summary Detalhe de um nó, com o caminho da raiz até o pai
  */
-export const getNode = async (
-  id: number,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<getNodeResponse> => {
-  return apiClient<getNodeResponse>(getGetNodeUrl(id), {
+export const getNode = async (id: number, options?: Parameters<typeof apiClient>[1]): Promise<getNodeResponse> => {
+
+  return apiClient<getNodeResponse>(getGetNodeUrl(id),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
 
-export const getGetNodeQueryKey = (id: number) => {
-  return [`/nodes/${id}`] as const
-}
 
-export const getGetNodeQueryOptions = <
-  TData = Awaited<ReturnType<typeof getNode>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey = queryOptions?.queryKey ?? getGetNodeQueryKey(id)
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getNode>>> = ({
-    signal,
-  }) => getNode(id, { signal, ...requestOptions })
-
-  return {
-    queryKey,
-    queryFn,
-    enabled: id !== null && id !== undefined,
-    ...queryOptions,
-  } as UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData> & {
-    queryKey: DataTag<QueryKey, TData, TError>
   }
+);}
+
+
+
+
+
+export const getGetNodeQueryKey = (id: number,) => {
+    return [
+    `/nodes/${id}`
+    ] as const;
+    }
+
+
+export const getGetNodeQueryOptions = <TData = Awaited<ReturnType<typeof getNode>>, TError = ErrorType<ErrorResponse>>(id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetNodeQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNode>>> = ({ signal }) => getNode(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export type GetNodeQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getNode>>
->
+export type GetNodeQueryResult = NonNullable<Awaited<ReturnType<typeof getNode>>>
 export type GetNodeQueryError = ErrorType<ErrorResponse>
 
+
 /** @summary Detalhe de um nó, com o caminho da raiz até o pai */
-export function useGetNode<
-  TData = Awaited<ReturnType<typeof getNode>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>
-    > &
-      Pick<
+export function useGetNode<TData = Awaited<ReturnType<typeof getNode>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNode>>,
           TError,
           Awaited<ReturnType<typeof getNode>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Detalhe de um nó, com o caminho da raiz até o pai */
-export function useGetNode<
-  TData = Awaited<ReturnType<typeof getNode>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>
-    > &
-      Pick<
+export function useGetNode<TData = Awaited<ReturnType<typeof getNode>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNode>>,
           TError,
           Awaited<ReturnType<typeof getNode>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Detalhe de um nó, com o caminho da raiz até o pai */
-export function useGetNode<
-  TData = Awaited<ReturnType<typeof getNode>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function useGetNode<TData = Awaited<ReturnType<typeof getNode>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Detalhe de um nó, com o caminho da raiz até o pai */
-export function useGetNode<
-  TData = Awaited<ReturnType<typeof getNode>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  id: number,
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
-  const queryOptions = getGetNodeQueryOptions(id, options)
+export function useGetNode<TData = Awaited<ReturnType<typeof getNode>>, TError = ErrorType<ErrorResponse>>(
+ id: number, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNode>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const queryOptions = getGetNodeQueryOptions(id,options)
 
-  return withQueryKey(query, queryOptions.queryKey)
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export type deleteNodeResponse200 = {
   data: DeleteResultDto
@@ -1477,130 +1082,100 @@ export type deleteNodeResponse422 = {
   status: 422
 }
 
-export type deleteNodeResponseSuccess = deleteNodeResponse200 & {
-  headers: Headers
-}
-export type deleteNodeResponseError = (
-  | deleteNodeResponse400
-  | deleteNodeResponse401
-  | deleteNodeResponse404
-  | deleteNodeResponse409
-  | deleteNodeResponse422
-) & {
-  headers: Headers
-}
+export type deleteNodeResponseSuccess = (deleteNodeResponse200) & {
+  headers: Headers;
+};
+export type deleteNodeResponseError = (deleteNodeResponse400 | deleteNodeResponse401 | deleteNodeResponse404 | deleteNodeResponse409 | deleteNodeResponse422) & {
+  headers: Headers;
+};
 
-export type deleteNodeResponse =
-  deleteNodeResponseSuccess | deleteNodeResponseError
+export type deleteNodeResponse = (deleteNodeResponseSuccess | deleteNodeResponseError)
 
-export const getDeleteNodeUrl = (id: number, params?: DeleteNodeParams) => {
-  const normalizedParams = new URLSearchParams()
+export const getDeleteNodeUrl = (id: number,
+    params?: DeleteNodeParams,) => {
+  const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
+
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
     }
-  })
+  });
 
-  const stringifiedParams = normalizedParams.toString()
+  const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0
-    ? `/nodes/${id}?${stringifiedParams}`
-    : `/nodes/${id}`
+  return stringifiedParams.length > 0 ? `/nodes/${id}?${stringifiedParams}` : `/nodes/${id}`
 }
 
 /**
  * A raiz não pode ser excluída (422 `ROOT_NOT_DELETABLE`). Nó com conteúdo e sem `strategy` devolve 409 `NODE_NOT_EMPTY` com `error.data.placesCount/itemsCount`. As fotos dos nós excluídos são apagadas do MinIO depois do commit.
  * @summary Exclui um nó (definitivo, sem desfazer)
  */
-export const deleteNode = async (
-  id: number,
-  params?: DeleteNodeParams,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<deleteNodeResponse> => {
-  return apiClient<deleteNodeResponse>(getDeleteNodeUrl(id, params), {
+export const deleteNode = async (id: number,
+    params?: DeleteNodeParams, options?: Parameters<typeof apiClient>[1]): Promise<deleteNodeResponse> => {
+
+  return apiClient<deleteNodeResponse>(getDeleteNodeUrl(id,params),
+  {
     ...options,
-    method: 'DELETE',
-  })
-}
+    method: 'DELETE'
 
-export const getDeleteNodeMutationKey = () => ['deleteNode'] as const
 
-export const getDeleteNodeMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteNode>>,
-    TError,
-    DeleteNodeMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteNode>>,
-  TError,
-  DeleteNodeMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDeleteNodeMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteNode>>,
-    DeleteNodeMutationVariables
-  > = (props) => {
-    const { id, params } = props ?? {}
-
-    return deleteNode(id, params, requestOptions)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type DeleteNodeMutationResult = NonNullable<
-  Awaited<ReturnType<typeof deleteNode>>
->
 
-export type DeleteNodeMutationError = ErrorType<ErrorResponse>
-export type DeleteNodeMutationVariables = {
-  id: number
-  params?: DeleteNodeParams
-}
 
-/**
+
+export const getDeleteNodeMutationKey = () => ['deleteNode'] as const;
+
+export const getDeleteNodeMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNode>>, TError,DeleteNodeMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteNode>>, TError,DeleteNodeMutationVariables, TContext> => {
+
+const mutationKey = getDeleteNodeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteNode>>, DeleteNodeMutationVariables> = (props) => {
+          const {id,params} = props ?? {};
+
+          return  deleteNode(id,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteNodeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteNode>>>
+
+    export type DeleteNodeMutationError = ErrorType<ErrorResponse>
+    export type DeleteNodeMutationVariables = {id: number;params?: DeleteNodeParams}
+
+    /**
  * A raiz não pode ser excluída (422 `ROOT_NOT_DELETABLE`). Nó com conteúdo e sem `strategy` devolve 409 `NODE_NOT_EMPTY` com `error.data.placesCount/itemsCount`. As fotos dos nós excluídos são apagadas do MinIO depois do commit.
  * @summary Exclui um nó (definitivo, sem desfazer)
  */
-export const useDeleteNode = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteNode>>,
-      TError,
-      DeleteNodeMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteNode>>,
-  TError,
-  DeleteNodeMutationVariables,
-  TContext
-> => {
-  return useMutation(getDeleteNodeMutationOptions(options), queryClient)
-}
-export type getRootPlaceResponse200 = {
+export const useDeleteNode = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteNode>>, TError,DeleteNodeMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteNode>>,
+        TError,
+        DeleteNodeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteNodeMutationOptions(options), queryClient);
+    }
+    export type getRootPlaceResponse200 = {
   data: NodeDto
   status: 200
 }
@@ -1615,152 +1190,114 @@ export type getRootPlaceResponse404 = {
   status: 404
 }
 
-export type getRootPlaceResponseSuccess = getRootPlaceResponse200 & {
-  headers: Headers
-}
-export type getRootPlaceResponseError = (
-  getRootPlaceResponse401 | getRootPlaceResponse404
-) & {
-  headers: Headers
-}
+export type getRootPlaceResponseSuccess = (getRootPlaceResponse200) & {
+  headers: Headers;
+};
+export type getRootPlaceResponseError = (getRootPlaceResponse401 | getRootPlaceResponse404) & {
+  headers: Headers;
+};
 
-export type getRootPlaceResponse =
-  getRootPlaceResponseSuccess | getRootPlaceResponseError
+export type getRootPlaceResponse = (getRootPlaceResponseSuccess | getRootPlaceResponseError)
 
 export const getGetRootPlaceUrl = () => {
+
+
+
+
   return `/places/root`
 }
 
 /**
  * @summary Raiz da árvore ("Casa")
  */
-export const getRootPlace = async (
-  options?: Parameters<typeof apiClient>[1],
-): Promise<getRootPlaceResponse> => {
-  return apiClient<getRootPlaceResponse>(getGetRootPlaceUrl(), {
+export const getRootPlace = async ( options?: Parameters<typeof apiClient>[1]): Promise<getRootPlaceResponse> => {
+
+  return apiClient<getRootPlaceResponse>(getGetRootPlaceUrl(),
+  {
     ...options,
-    method: 'GET',
-  })
-}
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
 
 export const getGetRootPlaceQueryKey = () => {
-  return [`/places/root`] as const
+    return [
+    `/places/root`
+    ] as const;
+    }
+
+
+export const getGetRootPlaceQueryOptions = <TData = Awaited<ReturnType<typeof getRootPlace>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetRootPlaceQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRootPlace>>> = ({ signal }) => getRootPlace({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
 }
 
-export const getGetRootPlaceQueryOptions = <
-  TData = Awaited<ReturnType<typeof getRootPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(options?: {
-  query?: Partial<
-    UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>
-  >
-  request?: SecondParameter<typeof apiClient>
-}) => {
-  const { query: queryOptions, request: requestOptions } = options ?? {}
-
-  const queryKey = queryOptions?.queryKey ?? getGetRootPlaceQueryKey()
-
-  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRootPlace>>> = ({
-    signal,
-  }) => getRootPlace({ signal, ...requestOptions })
-
-  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
-    Awaited<ReturnType<typeof getRootPlace>>,
-    TError,
-    TData
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetRootPlaceQueryResult = NonNullable<
-  Awaited<ReturnType<typeof getRootPlace>>
->
+export type GetRootPlaceQueryResult = NonNullable<Awaited<ReturnType<typeof getRootPlace>>>
 export type GetRootPlaceQueryError = ErrorType<ErrorResponse>
 
+
 /** @summary Raiz da árvore ("Casa") */
-export function useGetRootPlace<
-  TData = Awaited<ReturnType<typeof getRootPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options: {
-    query: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>
-    > &
-      Pick<
+export function useGetRootPlace<TData = Awaited<ReturnType<typeof getRootPlace>>, TError = ErrorType<ErrorResponse>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRootPlace>>,
           TError,
           Awaited<ReturnType<typeof getRootPlace>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): DefinedUseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Raiz da árvore ("Casa") */
-export function useGetRootPlace<
-  TData = Awaited<ReturnType<typeof getRootPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>
-    > &
-      Pick<
+export function useGetRootPlace<TData = Awaited<ReturnType<typeof getRootPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRootPlace>>,
           TError,
           Awaited<ReturnType<typeof getRootPlace>>
-        >,
-        'initialData'
-      >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Raiz da árvore ("Casa") */
-export function useGetRootPlace<
-  TData = Awaited<ReturnType<typeof getRootPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-}
+export function useGetRootPlace<TData = Awaited<ReturnType<typeof getRootPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /** @summary Raiz da árvore ("Casa") */
-export function useGetRootPlace<
-  TData = Awaited<ReturnType<typeof getRootPlace>>,
-  TError = ErrorType<ErrorResponse>,
->(
-  options?: {
-    query?: Partial<
-      UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseQueryResult<TData, TError> & {
-  queryKey: DataTag<QueryKey, TData, TError>
-} {
+export function useGetRootPlace<TData = Awaited<ReturnType<typeof getRootPlace>>, TError = ErrorType<ErrorResponse>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRootPlace>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
   const queryOptions = getGetRootPlaceQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
-    TData,
-    TError
-  > & { queryKey: DataTag<QueryKey, TData, TError> }
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-  return withQueryKey(query, queryOptions.queryKey)
+  return withQueryKey(query, queryOptions.queryKey);
 }
+
+
+
+
+
 
 export type createPlaceResponse201 = {
   data: NodeDto
@@ -1777,19 +1314,20 @@ export type createPlaceResponse422 = {
   status: 422
 }
 
-export type createPlaceResponseSuccess = createPlaceResponse201 & {
-  headers: Headers
-}
-export type createPlaceResponseError = (
-  createPlaceResponse401 | createPlaceResponse422
-) & {
-  headers: Headers
-}
+export type createPlaceResponseSuccess = (createPlaceResponse201) & {
+  headers: Headers;
+};
+export type createPlaceResponseError = (createPlaceResponse401 | createPlaceResponse422) & {
+  headers: Headers;
+};
 
-export type createPlaceResponse =
-  createPlaceResponseSuccess | createPlaceResponseError
+export type createPlaceResponse = (createPlaceResponseSuccess | createPlaceResponseError)
 
 export const getCreatePlaceUrl = () => {
+
+
+
+
   return `/places`
 }
 
@@ -1797,93 +1335,66 @@ export const getCreatePlaceUrl = () => {
  * O pai deve ser um lugar ou um item que guarda coisas (`isContainer`); senão, 422. Etiquetas: `tagIds` (existentes) e/ou `newTags` (criadas ou reaproveitadas pelo nome).
  * @summary Cria um lugar
  */
-export const createPlace = async (
-  createPlaceRequest: CreatePlaceRequest,
-  options?: Parameters<typeof apiClient>[1],
-): Promise<createPlaceResponse> => {
-  return apiClient<createPlaceResponse>(getCreatePlaceUrl(), {
+export const createPlace = async (createPlaceRequest: CreatePlaceRequest, options?: Parameters<typeof apiClient>[1]): Promise<createPlaceResponse> => {
+
+  return apiClient<createPlaceResponse>(getCreatePlaceUrl(),
+  {
     ...options,
     method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(createPlaceRequest),
-  })
-}
-
-export const getCreatePlaceMutationKey = () => ['createPlace'] as const
-
-export const getCreatePlaceMutationOptions = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createPlace>>,
-    TError,
-    CreatePlaceMutationVariables,
-    TContext
-  >
-  request?: SecondParameter<typeof apiClient>
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createPlace>>,
-  TError,
-  CreatePlaceMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreatePlaceMutationKey()
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined }
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createPlace>>,
-    CreatePlaceMutationVariables
-  > = (props) => {
-    const { data } = props ?? {}
-
-    return createPlace(data, requestOptions)
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createPlaceRequest)
   }
+);}
 
-  return { mutationFn, ...mutationOptions }
-}
 
-export type CreatePlaceMutationResult = NonNullable<
-  Awaited<ReturnType<typeof createPlace>>
->
-export type CreatePlaceMutationBody = BodyType<CreatePlaceRequest>
-export type CreatePlaceMutationError = ErrorType<ErrorResponse>
-export type CreatePlaceMutationVariables = {
-  data: BodyType<CreatePlaceRequest>
-}
 
-/**
+
+
+export const getCreatePlaceMutationKey = () => ['createPlace'] as const;
+
+export const getCreatePlaceMutationOptions = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,CreatePlaceMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,CreatePlaceMutationVariables, TContext> => {
+
+const mutationKey = getCreatePlaceMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPlace>>, CreatePlaceMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createPlace(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePlaceMutationResult = NonNullable<Awaited<ReturnType<typeof createPlace>>>
+    export type CreatePlaceMutationBody = BodyType<CreatePlaceRequest>
+    export type CreatePlaceMutationError = ErrorType<ErrorResponse>
+    export type CreatePlaceMutationVariables = {data: BodyType<CreatePlaceRequest>}
+
+    /**
  * O pai deve ser um lugar ou um item que guarda coisas (`isContainer`); senão, 422. Etiquetas: `tagIds` (existentes) e/ou `newTags` (criadas ou reaproveitadas pelo nome).
  * @summary Cria um lugar
  */
-export const useCreatePlace = <
-  TError = ErrorType<ErrorResponse>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createPlace>>,
-      TError,
-      CreatePlaceMutationVariables,
-      TContext
-    >
-    request?: SecondParameter<typeof apiClient>
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createPlace>>,
-  TError,
-  CreatePlaceMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreatePlaceMutationOptions(options), queryClient)
-}
+export const useCreatePlace = <TError = ErrorType<ErrorResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPlace>>, TError,CreatePlaceMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createPlace>>,
+        TError,
+        CreatePlaceMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreatePlaceMutationOptions(options), queryClient);
+    }

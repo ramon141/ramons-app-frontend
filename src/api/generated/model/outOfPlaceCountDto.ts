@@ -11,8 +11,8 @@
  */
 export interface OutOfPlaceCountDto {
   /**
-   * Itens fora do lugar, inclusive os que estão dentro de algo tirado do lugar. Lugares não contam.
-   * @minimum 0
-   */
-  count: number
+     * Itens fora do lugar, inclusive os que estão dentro de algo tirado do lugar. Lugares não contam.
+     * @minimum 0
+     */
+  count: number;
 }

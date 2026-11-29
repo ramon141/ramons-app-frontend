@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type LentNodeDtoKind =
-  (typeof LentNodeDtoKind)[keyof typeof LentNodeDtoKind]
+export type LentNodeDtoKind = typeof LentNodeDtoKind[keyof typeof LentNodeDtoKind];
+
 
 export const LentNodeDtoKind = {
   lugar: 'lugar',
   item: 'item',
-} as const
+} as const;

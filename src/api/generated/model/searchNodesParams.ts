@@ -5,29 +5,29 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { SearchNodesKind } from './searchNodesKind'
+import type { SearchNodesKind } from './searchNodesKind';
 
 export type SearchNodesParams = {
   /**
    * Texto a buscar
    * @maxLength 200
    */
-  q?: string
+  q?: string;
   /**
    * Ids de etiquetas separados por vírgula (ex.: 3,8); o nó precisa ter todas
    * @pattern ^[0-9]+(,[0-9]+)*$
    */
-  tagIds?: string
+  tagIds?: string;
   /** Só lugares ou só itens */
-  kind?: SearchNodesKind
+  kind?: SearchNodesKind;
   /**
    * @minimum 1
    * @maximum 100
    */
-  limit?: number
+  limit?: number;
   /**
    * @minimum 0
    * @maximum 2147483647
    */
-  offset?: number
-}
+  offset?: number;
+};

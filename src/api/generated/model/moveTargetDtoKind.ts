@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type MoveTargetDtoKind =
-  (typeof MoveTargetDtoKind)[keyof typeof MoveTargetDtoKind]
+export type MoveTargetDtoKind = typeof MoveTargetDtoKind[keyof typeof MoveTargetDtoKind];
+
 
 export const MoveTargetDtoKind = {
   lugar: 'lugar',
   item: 'item',
-} as const
+} as const;

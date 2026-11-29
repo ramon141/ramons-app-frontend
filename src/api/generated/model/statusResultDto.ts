@@ -11,12 +11,12 @@
  */
 export interface StatusResultDto {
   /**
-   * Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.
-   * @nullable
-   */
-  undoToken: string | null
+     * Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada mudou.
+     * @nullable
+     */
+  undoToken: string | null;
   /** Nós cujo status mudou. */
-  changedIds: number[]
+  changedIds: number[];
   /** Nós ignorados por já estarem no status pedido (ou não estarem no status a desfazer). */
-  skippedIds: number[]
+  skippedIds: number[];
 }

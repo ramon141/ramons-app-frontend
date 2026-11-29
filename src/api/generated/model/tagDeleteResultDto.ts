@@ -10,10 +10,10 @@
  * Resultado de DELETE /tags/{id}
  */
 export interface TagDeleteResultDto {
-  id: number
+  id: number;
   /**
-   * Nós dos quais a etiqueta foi removida.
-   * @minimum 0
-   */
-  removedFromNodes: number
+     * Nós dos quais a etiqueta foi removida.
+     * @minimum 0
+     */
+  removedFromNodes: number;
 }
