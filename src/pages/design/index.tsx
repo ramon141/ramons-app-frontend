@@ -1,4 +1,5 @@
 import { ComponentsDemo } from './components-demo'
+import { PhotoDemo } from './photo-demo'
 import { TokensDemo } from './tokens-demo'
 
 /** Página TEMPORÁRIA para conferir tokens e componentes do design system. */
@@ -12,6 +13,7 @@ export default function DesignPage() {
         </p>
       </header>
       <ComponentsDemo />
+      <PhotoDemo />
       <TokensDemo />
     </div>
   )
