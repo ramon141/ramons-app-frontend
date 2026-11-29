@@ -1,6 +1,8 @@
 import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 
+import { createPortal } from 'react-dom'
+
 import { PhotoCropper } from '@/components/photo-cropper'
 import { normalizePhoto, PhotoFileError } from '@/lib/normalize-photo'
 
@@ -107,17 +109,21 @@ export function usePhotoPicker({ onPick, onError }: UsePhotoPickerOptions) {
     <>
       {renderInput(cameraRef, true)}
       {renderInput(galleryRef, false)}
-      <AnimatePresence>
-        {src && (
-          <PhotoCropper
-            key="cropper"
-            src={src}
-            onCancel={() => setSrc(null)}
-            onChangePhoto={changePhoto}
-            onConfirm={confirm}
-          />
-        )}
-      </AnimatePresence>
+      {createPortal(
+        // no body: dentro de um drawer modal o recorte ficaria aria-hidden
+        <AnimatePresence>
+          {src && (
+            <PhotoCropper
+              key="cropper"
+              src={src}
+              onCancel={() => setSrc(null)}
+              onChangePhoto={changePhoto}
+              onConfirm={confirm}
+            />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </>
   )
 

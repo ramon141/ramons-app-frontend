@@ -14,9 +14,9 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 
-import type { NewItemFormValues } from './new-item-schema'
+import type { NodeFormValues } from './node-form-schema'
 
-type Form = UseFormReturn<NewItemFormValues>
+type Form = UseFormReturn<NodeFormValues>
 
 /** Quantidade: switch + campo numérico obrigatório quando ligado. */
 export function QuantitySection({ form }: { form: Form }) {
@@ -68,7 +68,14 @@ export function QuantitySection({ form }: { form: Form }) {
 }
 
 /** Switch "Guarda coisas" com a explicação curta. */
-export function ContainerSection({ form }: { form: Form }) {
+export function ContainerSection({
+  form,
+  onUncheck,
+}: {
+  form: Form
+  /** Devolve `true` se tratou o desmarcar (ex.: perguntou o que fazer com o conteúdo) e o switch deve continuar ligado. */
+  onUncheck?: () => boolean
+}) {
   return (
     <Controller
       control={form.control}
@@ -85,7 +92,10 @@ export function ContainerSection({ form }: { form: Form }) {
           <Switch
             id="is-container"
             checked={field.value}
-            onCheckedChange={field.onChange}
+            onCheckedChange={(checked) => {
+              if (!checked && onUncheck?.()) return
+              field.onChange(checked)
+            }}
           />
         </div>
       )}
@@ -93,7 +103,13 @@ export function ContainerSection({ form }: { form: Form }) {
   )
 }
 
-export function TextSections({ form }: { form: Form }) {
+export function TextSections({
+  form,
+  withNotes = true,
+}: {
+  form: Form
+  withNotes?: boolean
+}) {
   return (
     <>
       <FormField
@@ -109,19 +125,21 @@ export function TextSections({ form }: { form: Form }) {
           </FormItem>
         )}
       />
-      <FormField
-        control={form.control}
-        name="notes"
-        render={({ field }) => (
-          <FormItem>
-            <FormLabel>Observações</FormLabel>
-            <FormControl>
-              <Textarea {...field} rows={2} className="text-base" />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
-        )}
-      />
+      {withNotes && (
+        <FormField
+          control={form.control}
+          name="notes"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Observações</FormLabel>
+              <FormControl>
+                <Textarea {...field} rows={2} className="text-base" />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      )}
     </>
   )
 }

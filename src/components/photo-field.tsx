@@ -22,6 +22,8 @@ type PhotoFieldProps = {
    * formulário existir). Quem passa renderiza o `portal` dela.
    */
   capture?: PhotoCapture
+  /** Foto atual (edição): aparece até uma nova ser escolhida. */
+  currentUrl?: string | null
 }
 
 export type PhotoCapture = ReturnType<typeof usePhotoCapture>
@@ -47,6 +49,7 @@ export const PhotoField = forwardRef<HTMLDivElement, PhotoFieldProps>(
       error,
       className,
       capture: external,
+      currentUrl,
     },
     ref,
   ) {
@@ -68,7 +71,7 @@ export const PhotoField = forwardRef<HTMLDivElement, PhotoFieldProps>(
       lastValue.current = value
     }, [value, reset])
 
-    const shown = previewUrl ?? value?.photoUrl ?? null
+    const shown = previewUrl ?? value?.photoUrl ?? currentUrl ?? null
     const message = capture.error ?? error
 
     return (

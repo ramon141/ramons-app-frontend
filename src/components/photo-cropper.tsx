@@ -54,6 +54,7 @@ export function PhotoCropper({
       initial="hidden"
       animate="visible"
       exit="exit"
+      data-keep-open
       className="pointer-events-auto fixed inset-0 z-[70] flex flex-col bg-neutral-950 text-white"
     >
       <header className="flex items-center justify-between px-page pt-safe-2">

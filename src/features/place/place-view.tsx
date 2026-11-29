@@ -1,10 +1,13 @@
+import { useState } from 'react'
 import { Navigate } from 'react-router'
 
 import type { NodeDto } from '@/api/generated/model'
 import { Breadcrumb } from '@/components/breadcrumb'
 import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
-import { useNewItem } from '@/features/new-item/use-new-item'
+import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
+import { useNewItem } from '@/features/node-form/use-new-item'
+import { useNewPlace } from '@/features/node-form/use-new-place'
 import { cn } from '@/lib/utils'
 
 import { NodeChildren } from './node-children'
@@ -32,8 +35,10 @@ function subtitleOf(nodes: NodeDto[] | undefined, fallbackCount: number) {
 export function PlaceView({ id }: { id: number }) {
   const detail = useNodeDetail(id)
   const children = usePlaceChildren(id)
-  const actions = usePlaceActions(id)
+  const [editing, setEditing] = useState(false)
+  const actions = usePlaceActions(id, () => setEditing(true))
   const newItem = useNewItem(id)
+  const newPlace = useNewPlace(id)
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
     return <PlaceSkeleton />
@@ -73,18 +78,20 @@ export function PlaceView({ id }: { id: number }) {
         <PlaceCover place={place} />
         <NodeChildren
           id={id}
-          onNewPlace={actions.onNewPlace}
+          onNewPlace={newPlace.open}
           onNewItem={newItem.open}
         />
       </div>
 
       <Fab
-        onNewPlace={actions.onNewPlace}
+        onNewPlace={newPlace.open}
         onNewItem={newItem.open}
         onBatchCreate={actions.onBatchCreate}
       />
 
       {newItem.node}
+      {newPlace.node}
+      <EditNodeSheet node={place} open={editing} onOpenChange={setEditing} />
     </div>
   )
 }

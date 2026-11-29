@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Navigate } from 'react-router'
 
 import { Breadcrumb } from '@/components/breadcrumb'
 import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
-import { useNewItem } from '@/features/new-item/use-new-item'
+import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
+import { useNewItem } from '@/features/node-form/use-new-item'
+import { useNewPlace } from '@/features/node-form/use-new-place'
 import { NodeChildren } from '@/features/place/node-children'
 import { parentHref } from '@/features/place/node-links'
 import { PlaceActionsMenu } from '@/features/place/place-actions-menu'
@@ -25,8 +28,10 @@ import { useItemActions } from './use-item-actions'
  */
 export function ItemView({ id }: { id: number }) {
   const detail = useNodeDetail(id)
-  const actions = useItemActions(id)
+  const [editing, setEditing] = useState(false)
+  const actions = useItemActions(id, () => setEditing(true))
   const newItem = useNewItem(id)
+  const newPlace = useNewPlace(id)
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
     return <ItemSkeleton />
@@ -75,7 +80,7 @@ export function ItemView({ id }: { id: number }) {
           <section aria-label="Conteúdo do item" className="space-y-3">
             <NodeChildren
               id={id}
-              onNewPlace={actions.onNewPlace}
+              onNewPlace={newPlace.open}
               onNewItem={newItem.open}
             />
           </section>
@@ -84,13 +89,15 @@ export function ItemView({ id }: { id: number }) {
 
       {item.isContainer && (
         <Fab
-          onNewPlace={actions.onNewPlace}
+          onNewPlace={newPlace.open}
           onNewItem={newItem.open}
           onBatchCreate={actions.onBatchCreate}
         />
       )}
 
       {newItem.node}
+      {newPlace.node}
+      <EditNodeSheet node={item} open={editing} onOpenChange={setEditing} />
     </div>
   )
 }

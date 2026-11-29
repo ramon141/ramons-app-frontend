@@ -5,16 +5,17 @@ import { useForm } from 'react-hook-form'
 
 import { useCreateItem } from '@/api/generated/nodes/nodes'
 import { invalidateAfterTreeChange } from '@/api/query-keys'
-import { BottomSheet } from '@/components/bottom-sheet'
-import { Button } from '@/components/ui/button'
 import { usePhotoCapture } from '@/hooks/use-photo-capture'
 import { getErrorMessageFromRequest } from '@/lib/request-error'
 import { toastPromise } from '@/lib/toast-promise'
 
-import { NewItemForm, NewItemSubmitButton } from './new-item-form'
-import { newItemDefaultValues, newItemFormSchema } from './new-item-schema'
-import type { NewItemFormValues } from './new-item-schema'
-import { toCreateItemRequest } from './new-item-schema'
+import { NodeFormSheet } from './node-form-sheet'
+import {
+  newItemFormSchema,
+  nodeFormDefaultValues,
+  toCreateItemRequest,
+} from './node-form-schema'
+import type { NodeFormValues } from './node-form-schema'
 
 /**
  * Fluxo "Novo item" dentro de `parentId`: abre a câmera direto, recorta e só
@@ -26,9 +27,9 @@ export function useNewItem(parentId: number): {
   node: ReactNode
 } {
   const [sheetOpen, setSheetOpen] = useState(false)
-  const form = useForm<NewItemFormValues>({
+  const form = useForm<NodeFormValues>({
     resolver: zodResolver(newItemFormSchema),
-    defaultValues: newItemDefaultValues,
+    defaultValues: nodeFormDefaultValues,
   })
   const capture = usePhotoCapture({
     onChange: (photo) =>
@@ -40,16 +41,12 @@ export function useNewItem(parentId: number): {
   const { mutateAsync, isPending } = useCreateItem()
 
   function open() {
-    form.reset(newItemDefaultValues)
+    form.reset(nodeFormDefaultValues)
     capture.reset()
     capture.pickFromCamera() // precisa estar no mesmo toque que abriu o "+"
   }
 
-  function close() {
-    setSheetOpen(false)
-  }
-
-  function submit(values: NewItemFormValues) {
+  function submit(values: NodeFormValues) {
     const body = toCreateItemRequest(values, parentId)
     if (!body) return
     toastPromise(
@@ -60,7 +57,7 @@ export function useNewItem(parentId: number): {
       {
         loading: 'Salvando item…',
         success: () => {
-          close()
+          setSheetOpen(false)
           return `“${body.name}” foi guardado.`
         },
         error: getErrorMessageFromRequest,
@@ -68,35 +65,22 @@ export function useNewItem(parentId: number): {
     )
   }
 
-  const busy = capture.status === 'preparing' || capture.uploading
-
   const node = (
     <>
       {capture.portal}
-      <BottomSheet
+      <NodeFormSheet
         open={sheetOpen}
-        onOpenChange={(next) => {
-          if (!next && isPending) return
-          setSheetOpen(next)
-        }}
+        onOpenChange={setSheetOpen}
         title="Novo item"
-        className="max-h-[calc(80vh-9rem)]"
-        footer={
-          <>
-            <NewItemSubmitButton pending={isPending} busy={busy} />
-            <Button
-              type="button"
-              variant="ghost"
-              disabled={isPending}
-              onClick={close}
-            >
-              Cancelar
-            </Button>
-          </>
-        }
-      >
-        <NewItemForm form={form} capture={capture} onSubmit={submit} />
-      </BottomSheet>
+        submitLabel="Salvar item"
+        pendingLabel="Salvando…"
+        form={form}
+        capture={capture}
+        variant="item"
+        pending={isPending}
+        photoRequired
+        onSubmit={submit}
+      />
     </>
   )
 

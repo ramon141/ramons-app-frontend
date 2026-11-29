@@ -14,7 +14,6 @@ export type ItemActions = {
   onHistory: () => void
   onDelete: () => void
   /** Cadastro dentro do item (quando ele guarda coisas). */
-  onNewPlace: () => void
   onBatchCreate: () => void
 }
 
@@ -22,7 +21,10 @@ export type ItemActions = {
  * Callbacks das ações do item `itemId`. Por enquanto só UI: o histórico
  * navega; o restante avisa que ainda não está disponível.
  */
-export function useItemActions(itemId: number): ItemActions {
+export function useItemActions(
+  itemId: number,
+  onEdit: () => void,
+): ItemActions {
   const navigate = useNavigate()
 
   return useMemo(() => {
@@ -31,13 +33,12 @@ export function useItemActions(itemId: number): ItemActions {
       onMarkOut: soon('Tirei do lugar'),
       onMarkBack: soon('Guardei'),
       onReturn: soon('Devolvido'),
-      onEdit: soon('Editar'),
+      onEdit,
       onMove: soon('Mover'),
       onLend: soon('Emprestar'),
       onHistory: () => navigate(`/historico/${itemId}`),
       onDelete: soon('Excluir'),
-      onNewPlace: soon('Novo lugar aqui'),
       onBatchCreate: soon('Cadastro em sequência'),
     }
-  }, [navigate, itemId])
+  }, [navigate, itemId, onEdit])
 }

@@ -40,7 +40,18 @@ export function BottomSheet({
 
   return (
     <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent className="rounded-t-2xl">
+      <DrawerContent
+        className="rounded-t-2xl"
+        // telas cheias abertas por cima (ex.: recorte de foto) não fecham o sheet
+        onInteractOutside={(event) => {
+          if (
+            event.target instanceof Element &&
+            event.target.closest('[data-keep-open]')
+          ) {
+            event.preventDefault()
+          }
+        }}
+      >
         <motion.div
           initial={reduced ? false : { y: 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
