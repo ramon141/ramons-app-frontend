@@ -58,6 +58,7 @@ export function BatchEntryRow({
               <Loader2 className="size-4 animate-spin" aria-hidden />
             )}
             {STATUS_TEXT[entry.status]}
+            {entry.insideName && ` · dentro de ${entry.insideName}`}
           </p>
         )}
       </div>

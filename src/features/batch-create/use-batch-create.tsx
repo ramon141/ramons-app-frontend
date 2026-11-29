@@ -3,13 +3,17 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 
+import type { NodeRefDto } from '@/api/generated/model'
 import { invalidateAfterTreeChange } from '@/api/query-keys'
 import { usePhotoPicker } from '@/hooks/use-photo-picker'
 import type { PickedPhoto } from '@/hooks/use-photo-picker'
 
 import { BatchCreateScreen } from './batch-create-screen'
-import type { BatchDraft } from './batch-entry'
+import { savedContainers } from './batch-entry'
+import type { BatchDraft, ParentChoice } from './batch-entry'
 import { useBatchQueue } from './use-batch-queue'
+
+const NO_PARENT: ParentChoice = { nodeId: null, name: null }
 
 function savedMessage(count: number) {
   return count === 1 ? '1 item cadastrado.' : `${count} itens cadastrados.`
@@ -21,13 +25,18 @@ function savedMessage(count: number) {
  * criação rodam em segundo plano. Devolve `open` (chame num toque, para a
  * câmera poder abrir) e `node` (renderize uma vez).
  */
-export function useBatchCreate(parentId: number): {
+export function useBatchCreate(
+  parentId: number,
+  /** Lugar/item onde se cadastra: nome e caminho (para "Guardar dentro de"). */
+  parent?: { name: string; path: NodeRefDto[] },
+): {
   open: () => void
   node: ReactNode
 } {
   const [isOpen, setIsOpen] = useState(false)
   const [current, setCurrent] = useState<PickedPhoto | null>(null)
   const [finishing, setFinishing] = useState(false)
+  const [lastParent, setLastParent] = useState<ParentChoice>(NO_PARENT)
   const currentRef = useRef<PickedPhoto | null>(null)
   const finishingRef = useRef(false)
 
@@ -87,6 +96,7 @@ export function useBatchCreate(parentId: number): {
   function open() {
     queue.reset()
     setCurrentPhoto(null)
+    setLastParent(NO_PARENT)
     setFinishingFlag(false)
     setIsOpen(true)
     picker.openCamera() // no mesmo toque que abriu o "+"
@@ -96,6 +106,7 @@ export function useBatchCreate(parentId: number): {
   function save(draft: BatchDraft, andFinish: boolean) {
     const photo = currentRef.current
     if (!photo) return
+    setLastParent({ nodeId: draft.parentNodeId, name: draft.parentName })
     queue.add({ ...draft, blob: photo.blob, previewUrl: photo.previewUrl })
     currentRef.current = null
     setCurrent(null)
@@ -114,6 +125,12 @@ export function useBatchCreate(parentId: number): {
     finish()
   }
 
+  const place = {
+    id: parentId,
+    name: parent?.name ?? 'Este lugar',
+    path: parent?.path ?? [],
+  }
+
   const node = (
     <>
       {picker.portal}
@@ -124,6 +141,9 @@ export function useBatchCreate(parentId: number): {
             entries={queue.entries}
             counts={queue.counts}
             current={current}
+            place={place}
+            created={savedContainers(queue.entries)}
+            lastParent={lastParent}
             preparing={picker.preparing}
             finishing={finishing}
             onTakePhoto={picker.openCamera}

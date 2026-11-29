@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { createItem } from '@/api/generated/nodes/nodes'
+import { invalidateTags } from '@/api/query-keys'
 import { createLimiter } from '@/lib/limiter'
 import { getErrorMessageFromRequest } from '@/lib/request-error'
 import { getUploadErrorMessage, uploadPhotoBlob } from '@/lib/photo-upload'
@@ -77,7 +78,7 @@ export function useBatchQueue(
           patch(id, { photo, blob: null, status: 'saving' })
         }
         stage = 'save'
-        await createItem(
+        const created = await createItem(
           {
             parentId: entry.parentId,
             name: entry.name,
@@ -90,7 +91,12 @@ export function useBatchQueue(
           { signal },
         )
         if (signal.aborted) return
-        patch(id, { status: 'saved' })
+        patch(id, {
+          status: 'saved',
+          nodeId: created.status === 201 ? created.data.id : null,
+        })
+        // etiqueta nova já aparece na lista de disponíveis do próximo item
+        if (entry.tags.created.length > 0) void invalidateTags()
       } catch (caught) {
         if (signal.aborted) return
         const error =
@@ -117,13 +123,23 @@ export function useBatchQueue(
 
   /** Entra na fila e começa a enviar na hora. A fila passa a ser dona do `previewUrl`. */
   const add = useCallback(
-    ({ name, isContainer, tags, blob, previewUrl }: NewEntry) => {
+    ({
+      name,
+      parentNodeId,
+      parentName,
+      isContainer,
+      tags,
+      blob,
+      previewUrl,
+    }: NewEntry) => {
       const id = nextId.current++
       commit([
         ...entriesRef.current,
         {
           id,
-          parentId,
+          parentId: parentNodeId ?? parentId,
+          nodeId: null,
+          insideName: parentNodeId === null ? null : parentName,
           name,
           isContainer,
           tags,

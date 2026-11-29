@@ -2,6 +2,7 @@ import { Camera, Loader2 } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 
+import type { NodeRefDto } from '@/api/generated/model'
 import { Button } from '@/components/ui/button'
 import { useBodyScrollLock } from '@/hooks/use-body-scroll-lock'
 import type { PickedPhoto } from '@/hooks/use-photo-picker'
@@ -11,12 +12,23 @@ import { BatchCurrentForm } from './batch-current-form'
 import { BatchEntryRow } from './batch-entry-row'
 import { BatchExitSheet } from './batch-exit-sheet'
 import { EMPTY_DRAFT } from './batch-entry'
-import type { BatchDraft, BatchEntry, countBy } from './batch-entry'
+import type {
+  BatchDraft,
+  BatchEntry,
+  CreatedContainer,
+  ParentChoice,
+  countBy,
+} from './batch-entry'
 
 type BatchCreateScreenProps = {
   entries: BatchEntry[]
   counts: ReturnType<typeof countBy>
   current: PickedPhoto | null
+  /** Onde o cadastro foi aberto, com o caminho desde a Casa. */
+  place: { id: number; name: string; path: NodeRefDto[] }
+  created: CreatedContainer[]
+  /** Destino do último item salvo (continua escolhido no próximo). */
+  lastParent: ParentChoice
   preparing: boolean
   finishing: boolean
   onTakePhoto: () => void
@@ -38,6 +50,9 @@ export function BatchCreateScreen({
   entries,
   counts,
   current,
+  place,
+  created,
+  lastParent,
   preparing,
   finishing,
   onTakePhoto,
@@ -95,6 +110,9 @@ export function BatchCreateScreen({
             <BatchCurrentForm
               key={current.previewUrl}
               photo={current}
+              place={place}
+              created={created}
+              lastParent={lastParent}
               onSave={onSave}
               onSaveAndFinish={onSaveAndFinish}
               onRedo={onTakePhoto}

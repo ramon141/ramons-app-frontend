@@ -48,7 +48,7 @@ export function PlaceView({ id }: { id: number }) {
   const actions = usePlaceActions(id, () => setEditing(true))
   const newItem = useNewItem(id)
   const newPlace = useNewPlace(id)
-  const batch = useBatchCreate(id)
+  const batch = useBatchCreate(id, detail.data)
   const statusFlow = useStatusFlow()
   const moveFlow = useMoveFlow()
   const navigate = useNavigate()

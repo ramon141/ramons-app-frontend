@@ -21,7 +21,7 @@ type BottomSheetProps = {
   /** Área fixa embaixo (botões de ação). */
   footer?: ReactNode
   className?: string
-  /** `full`: ocupa quase a tela toda (formulários e listas longas). */
+  /** `full`: ocupa a tela toda (formulários e listas longas). */
   size?: 'auto' | 'full'
   /** Abre acima de telas cheias (z-60), como o cadastro em sequência. */
   elevated?: boolean
@@ -48,10 +48,10 @@ export function BottomSheet({
     <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent
         className={cn(
-          'rounded-t-2xl',
+          size === 'auto' && 'rounded-t-2xl',
           elevated && 'z-70',
           size === 'full' &&
-            'data-[vaul-drawer-direction=bottom]:h-[94dvh] data-[vaul-drawer-direction=bottom]:max-h-[94dvh]',
+            'data-[vaul-drawer-direction=bottom]:h-dvh data-[vaul-drawer-direction=bottom]:max-h-dvh data-[vaul-drawer-direction=bottom]:rounded-none data-[vaul-drawer-direction=bottom]:border-t-0',
         )}
         overlayClassName={elevated ? 'z-70' : undefined}
         // telas cheias abertas por cima (ex.: recorte de foto) não fecham o sheet
@@ -68,7 +68,10 @@ export function BottomSheet({
           initial={reduced ? false : { y: 24, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={resolve(transition.sheet)}
-          className="flex min-h-0 flex-1 flex-col"
+          className={cn(
+            'flex min-h-0 flex-1 flex-col',
+            size === 'full' && 'pt-safe-0', // não fica sob a barra de status
+          )}
         >
           <DrawerHeader className="text-left">
             <DrawerTitle className="text-lg font-semibold">{title}</DrawerTitle>

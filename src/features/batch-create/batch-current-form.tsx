@@ -10,14 +10,18 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { nodeNameSchema } from '@/features/node-form/node-form-schema'
+import type { NodeRefDto } from '@/api/generated/model'
 import type { PickedPhoto } from '@/hooks/use-photo-picker'
 import type { TagSelection } from '@/lib/tags'
 
 import { EMPTY_DRAFT } from './batch-entry'
-import type { BatchDraft } from './batch-entry'
+import type { BatchDraft, CreatedContainer, ParentChoice } from './batch-entry'
+import { BatchParentTree } from './batch-parent-tree'
 
 const schema = z.object({
   name: nodeNameSchema,
+  parentNodeId: z.number().nullable(),
+  parentName: z.string().nullable(),
   isContainer: z.boolean(),
   tags: z.custom<TagSelection>(),
 })
@@ -25,6 +29,12 @@ type Values = z.infer<typeof schema>
 
 type BatchCurrentFormProps = {
   photo: PickedPhoto
+  /** Onde o cadastro foi aberto, com o caminho desde a Casa. */
+  place: { id: number; name: string; path: NodeRefDto[] }
+  /** Caixas cadastradas nesta sessão. */
+  created: CreatedContainer[]
+  /** Destino do item anterior: continua selecionado para o próximo. */
+  lastParent: ParentChoice
   onSave: (draft: BatchDraft) => void
   onSaveAndFinish: (draft: BatchDraft) => void
   onRedo: () => void
@@ -36,6 +46,9 @@ type BatchCurrentFormProps = {
 /** Foto recém-recortada + nome. Enter salva e abre a câmera de novo. */
 export function BatchCurrentForm({
   photo,
+  place,
+  created,
+  lastParent,
   onSave,
   onSaveAndFinish,
   onRedo,
@@ -44,17 +57,26 @@ export function BatchCurrentForm({
 }: BatchCurrentFormProps) {
   const form = useForm<Values>({
     resolver: zodResolver(schema),
-    defaultValues: EMPTY_DRAFT,
+    defaultValues: {
+      ...EMPTY_DRAFT,
+      parentNodeId: lastParent.nodeId,
+      parentName: lastParent.name,
+    },
   })
   const { errors } = form.formState
   const name = useWatch({ control: form.control, name: 'name' })
 
+  const parentNodeId = useWatch({
+    control: form.control,
+    name: 'parentNodeId',
+  })
+  const parentName = useWatch({ control: form.control, name: 'parentName' })
   const isContainer = useWatch({ control: form.control, name: 'isContainer' })
   const tags = useWatch({ control: form.control, name: 'tags' })
 
   useEffect(
-    () => onDraftChange({ name, isContainer, tags }),
-    [name, isContainer, tags, onDraftChange],
+    () => onDraftChange({ name, parentNodeId, parentName, isContainer, tags }),
+    [name, parentNodeId, parentName, isContainer, tags, onDraftChange],
   )
 
   return (
@@ -112,6 +134,16 @@ export function BatchCurrentForm({
         </div>
       </div>
 
+      <BatchParentTree
+        place={place}
+        created={created}
+        value={{ nodeId: parentNodeId, name: parentName }}
+        onChange={(choice) => {
+          form.setValue('parentNodeId', choice.nodeId)
+          form.setValue('parentName', choice.name)
+        }}
+      />
+
       <Controller
         control={form.control}
         name="isContainer"
@@ -120,7 +152,8 @@ export function BatchCurrentForm({
             <div className="space-y-1">
               <Label htmlFor="batch-is-container">Guarda coisas</Label>
               <p className="text-sm text-muted-foreground">
-                Ligue se tem coisas dentro, como uma caixa ou mochila.
+                Ligue se tem coisas dentro, como uma caixa ou mochila. Depois de
+                salvo, você poderá cadastrar itens dentro dele.
               </p>
             </div>
             <Switch
