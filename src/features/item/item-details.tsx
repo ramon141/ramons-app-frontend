@@ -2,7 +2,7 @@ import { Archive } from 'lucide-react'
 import { motion } from 'motion/react'
 
 import type { NodeDetailDto } from '@/api/generated/model'
-import { Photo } from '@/components/photo'
+import { ExpandablePhoto } from '@/components/expandable-photo'
 import { TagChip } from '@/components/tag-chip'
 import { fade, slideUp, stagger, useMotion } from '@/lib/motion'
 
@@ -38,8 +38,9 @@ export function ItemDetails({
       className="space-y-4 px-page pb-section"
     >
       <motion.div variants={variants(fade)}>
-        <Photo
+        <ExpandablePhoto
           src={item.photoUrl}
+          thumbSrc={item.thumbUrl}
           alt={`Foto de ${item.name}`}
           kind="item"
           nodeId={item.id}

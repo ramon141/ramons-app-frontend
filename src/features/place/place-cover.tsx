@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 
 import type { NodeDetailDto } from '@/api/generated/model'
-import { Photo } from '@/components/photo'
+import { ExpandablePhoto } from '@/components/expandable-photo'
 import { StatusBadge } from '@/components/status-badge'
 import { TagChip } from '@/components/tag-chip'
 import { fade, slideUp, stagger, useMotion } from '@/lib/motion'
@@ -20,8 +20,9 @@ export function PlaceCover({ place }: { place: NodeDetailDto }) {
     >
       {(place.photoUrl || !place.isRoot) && (
         <motion.div variants={variants(fade)}>
-          <Photo
+          <ExpandablePhoto
             src={place.photoUrl}
+            thumbSrc={place.thumbUrl}
             alt={`Foto de ${place.name}`}
             kind="lugar"
             nodeId={place.id}

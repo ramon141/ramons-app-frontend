@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { useLocation, useOutlet } from 'react-router'
 
+import { preloadNodePages } from '@/routes/preload'
+
 import { BottomNav } from './bottom-nav'
 import { OutOfPlaceBadgeProvider } from './out-of-place-badge-provider'
 import { PageTransition } from './page-transition'
@@ -10,9 +12,17 @@ export function AppShell() {
   const outlet = useOutlet()
   const { pathname } = useLocation()
 
-  // Telas novas começam no topo
+  // Com o app aberto, baixa as telas de nó: a 1ª navegação já é instantânea
   useEffect(() => {
-    window.scrollTo(0, 0)
+    void preloadNodePages()
+  }, [])
+
+  // Telas novas começam no topo. Adiado um quadro: é quando a tela que sai
+  // recebe o deslocamento que compensa o scroll (ver `PageTransition`); sem
+  // isso ela "pula" por um quadro.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => window.scrollTo(0, 0))
+    return () => cancelAnimationFrame(frame)
   }, [pathname])
 
   return (

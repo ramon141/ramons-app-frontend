@@ -26,6 +26,11 @@ type PhotoProps = {
   kind?: 'lugar' | 'item'
   /** Liga ao `layoutId` da foto do nó (miniatura ⇄ foto grande). */
   nodeId?: number
+  /**
+   * Miniatura já em cache, mostrada por baixo enquanto `src` (maior) carrega:
+   * a foto "expande" sem passar por um quadro vazio.
+   */
+  placeholderSrc?: string | null
   /** Substitui o refetch padrão quando a imagem falha. */
   onLoadError?: () => void
   loading?: 'lazy' | 'eager'
@@ -38,6 +43,7 @@ export function Photo({
   alt,
   kind = 'item',
   nodeId,
+  placeholderSrc,
   onLoadError,
   loading = 'eager',
   className,
@@ -66,7 +72,18 @@ export function Photo({
         </div>
       ) : (
         <>
-          {!loaded && <Skeleton className="absolute inset-0 animate-shimmer" />}
+          {!loaded &&
+            (placeholderSrc ? (
+              <img
+                src={placeholderSrc}
+                alt=""
+                aria-hidden
+                draggable={false}
+                className="absolute inset-0 size-full object-cover"
+              />
+            ) : (
+              <Skeleton className="absolute inset-0 animate-shimmer" />
+            ))}
           <motion.img
             key={src}
             src={src}

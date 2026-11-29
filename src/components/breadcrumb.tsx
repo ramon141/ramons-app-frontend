@@ -5,6 +5,7 @@ import { Link } from 'react-router'
 
 import type { NodeRefDto } from '@/api/generated/model'
 import { slideLeft, useMotion } from '@/lib/motion'
+import { prefetchNode } from '@/lib/prefetch-node'
 import { cn } from '@/lib/utils'
 
 type BreadcrumbProps = {
@@ -16,6 +17,11 @@ type BreadcrumbProps = {
 function hrefOf(node: NodeRefDto, index: number) {
   if (index === 0) return '/' // a raiz "Casa" é o início
   return node.kind === 'lugar' ? `/lugar/${node.id}` : `/item/${node.id}`
+}
+
+/** A raiz (índice 0) é a tela inicial, que tem a própria consulta. */
+function warm(node: NodeRefDto, index: number) {
+  if (index > 0) prefetchNode({ id: node.id, kind: node.kind })
 }
 
 export function Breadcrumb({ items, className }: BreadcrumbProps) {
@@ -67,6 +73,10 @@ export function Breadcrumb({ items, className }: BreadcrumbProps) {
                 ) : (
                   <Link
                     to={hrefOf(node, index)}
+                    // subir na trilha é sempre "voltar" (mesmo na mesma profundidade)
+                    state={{ transition: 'back' }}
+                    onPointerEnter={() => warm(node, index)}
+                    onPointerDown={() => warm(node, index)}
                     className="flex min-h-tap items-center rounded-md px-1 text-muted-foreground transition-colors hover:text-foreground"
                   >
                     {node.name}

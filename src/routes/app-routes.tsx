@@ -4,10 +4,8 @@ import { Navigate, Route, Routes } from 'react-router'
 import { AppShell } from '@/features/shell/app-shell'
 
 import { ProtectedRoute, PublicOnlyRoute } from './guards'
+import { HomePage, ItemPage, PlacePage } from './pages'
 
-const HomePage = lazy(() => import('@/pages/home'))
-const PlacePage = lazy(() => import('@/pages/lugar'))
-const ItemPage = lazy(() => import('@/pages/item'))
 const SearchPage = lazy(() => import('@/pages/buscar'))
 const OutOfPlacePage = lazy(() => import('@/pages/fora-do-lugar'))
 const RecentPage = lazy(() => import('@/pages/recentes'))

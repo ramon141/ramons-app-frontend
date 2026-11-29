@@ -34,7 +34,7 @@ export function PageHeader({
       {back &&
         (typeof back === 'string' ? (
           <Button asChild variant="ghost" size="icon" className="-ml-2">
-            <Link to={back} aria-label="Voltar">
+            <Link to={back} state={{ transition: 'back' }} aria-label="Voltar">
               <ChevronLeft />
             </Link>
           </Button>

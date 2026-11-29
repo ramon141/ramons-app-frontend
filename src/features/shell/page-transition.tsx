@@ -13,17 +13,50 @@ import { useNavDirection } from './use-nav-direction'
 const PARALLAX = '-25%'
 const OFFSCREEN = '100%'
 
+/** Parâmetros da transição, repassados às variantes (`custom`). */
+type Stage = {
+  direction: NavDirection
+  /** Duração (s) do deslize/fade. */
+  time: number
+  /** Quanto a tela que sai estava rolada (px) antes do scroll voltar ao topo. */
+  scroll: number
+}
+
+const slide = (stage: Stage) => ({ duration: stage.time, ease: ease.out })
+
+/**
+ * Pilha de telas (como no iOS): a tela que "sobe" fica por cima e tem fundo
+ * opaco; a de baixo não desvanece, só anda com paralaxe. Ao entrar, a nova
+ * está por cima; ao voltar, a que sai. Em `fade` (abas / reduzir movimento)
+ * é só uma troca de opacidade.
+ *
+ * O `AppShell` volta o scroll ao topo ao trocar de rota; a tela que sai é
+ * deslocada (`y`, sem animação) pelo que estava rolada, para não "pular".
+ */
 const variants: Variants = {
-  enter: (direction: NavDirection) => ({
+  enter: ({ direction }: Stage) => ({
     opacity: direction === 'fade' ? 0 : 1,
+    zIndex: direction === 'back' ? 0 : 1,
     x:
       direction === 'forward' ? OFFSCREEN : direction === 'back' ? PARALLAX : 0,
   }),
-  center: { opacity: 1, x: 0 },
-  exit: (direction: NavDirection) => ({
-    opacity: 0,
+  center: (stage: Stage) => ({
+    opacity: 1,
+    zIndex: stage.direction === 'back' ? 0 : 1,
+    x: 0,
+    transition: slide(stage),
+  }),
+  exit: (stage: Stage) => ({
+    opacity: stage.direction === 'fade' ? 0 : 1,
+    zIndex: stage.direction === 'back' ? 1 : 0,
     x:
-      direction === 'forward' ? PARALLAX : direction === 'back' ? OFFSCREEN : 0,
+      stage.direction === 'forward'
+        ? PARALLAX
+        : stage.direction === 'back'
+          ? OFFSCREEN
+          : 0,
+    y: -stage.scroll,
+    transition: { default: slide(stage), y: { duration: 0 } },
   }),
 }
 
@@ -37,19 +70,22 @@ export function PageTransition({ children }: { children: ReactNode }) {
   const { reduced } = useMotion()
 
   const effective: NavDirection = reduced ? 'fade' : direction
-  const time = effective === 'fade' ? duration.fast : duration.slow
+  const stage: Stage = {
+    direction: effective,
+    time: reduced ? 0 : effective === 'fade' ? duration.fast : duration.slow,
+    scroll: window.scrollY,
+  }
 
   return (
-    <AnimatePresence custom={effective} mode="popLayout" initial={false}>
+    <AnimatePresence custom={stage} mode="popLayout" initial={false}>
       <motion.div
         key={pathname}
-        custom={effective}
+        custom={stage}
         variants={variants}
         initial="enter"
         animate="center"
         exit="exit"
-        transition={{ duration: reduced ? 0 : time, ease: ease.out }}
-        className="w-full"
+        className="min-h-[calc(100dvh-5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] w-full bg-background"
       >
         <Suspense fallback={null}>{children}</Suspense>
       </motion.div>

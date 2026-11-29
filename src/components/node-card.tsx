@@ -7,6 +7,7 @@ import { Photo } from '@/components/photo'
 import { StatusBadge } from '@/components/status-badge'
 import { TagChip } from '@/components/tag-chip'
 import { useMotion } from '@/lib/motion'
+import { prefetchNode } from '@/lib/prefetch-node'
 import { cn } from '@/lib/utils'
 
 /** Só o que o card usa: aceita `NodeDto` e `NodeDetailDto`. */
@@ -60,11 +61,20 @@ export function NodeCard({ node, to, className }: NodeCardProps) {
   const href =
     to ?? (node.kind === 'lugar' ? `/lugar/${node.id}` : `/item/${node.id}`)
   const extraTags = node.tags.length - MAX_TAGS
+  const warm = () =>
+    prefetchNode({
+      id: node.id,
+      kind: node.kind,
+      isContainer: node.isContainer,
+    })
 
   return (
     <motion.div whileTap={tap} className={className}>
       <Link
         to={href}
+        onPointerEnter={warm}
+        onPointerDown={warm}
+        onFocus={warm}
         className={cn(
           'flex h-full flex-col gap-2 rounded-xl border bg-card p-2 shadow-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         )}
