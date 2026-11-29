@@ -11,7 +11,7 @@
  */
 export interface LoginResponseDto {
   /** Enviar em `Authorization: Bearer`. */
-  token: string;
+  token: string
   /** Quando o token expira (ISO 8601). */
-  expiresAt: string;
+  expiresAt: string
 }

@@ -5,9 +5,9 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { DeleteNodeStrategy } from './deleteNodeStrategy';
+import type { DeleteNodeStrategy } from './deleteNodeStrategy'
 
 export type DeleteNodeParams = {
   /** Obrigatória se o nó tem conteúdo. `move_up`: o conteúdo direto vai para o pai do nó. `delete_all`: exclui todos os descendentes. */
-  strategy?: DeleteNodeStrategy;
-};
+  strategy?: DeleteNodeStrategy
+}

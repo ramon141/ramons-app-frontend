@@ -4,7 +4,6 @@ import { toast } from 'sonner'
 
 export type PlaceActions = {
   onEdit: () => void
-  onMove: () => void
   onHistory: () => void
   onDelete: () => void
 }
@@ -23,7 +22,6 @@ export function usePlaceActions(
     const soon = (label: string) => () => toast(`${label}: em breve`)
     return {
       onEdit,
-      onMove: soon('Mover'),
       onHistory: () => navigate(`/historico/${placeId}`),
       onDelete: soon('Excluir'),
     }

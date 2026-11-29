@@ -5,13 +5,13 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { HealthDtoStatus } from './healthDtoStatus';
+import type { HealthDtoStatus } from './healthDtoStatus'
 
 /**
  * Resultado de GET /health
  */
 export interface HealthDto {
-  status: HealthDtoStatus;
+  status: HealthDtoStatus
   /** Segundos desde que o servidor subiu. */
-  uptime?: number;
+  uptime?: number
 }

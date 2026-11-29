@@ -5,12 +5,12 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { ContainerOffRequestStrategy } from './containerOffRequestStrategy';
+import type { ContainerOffRequestStrategy } from './containerOffRequestStrategy'
 
 /**
  * Corpo de POST /items/{id}/container-off
  */
 export interface ContainerOffRequest {
   /** `move_up`: o conteúdo vai para o pai do item. `delete_all`: o conteúdo é excluído (com as fotos). */
-  strategy: ContainerOffRequestStrategy;
+  strategy: ContainerOffRequestStrategy
 }

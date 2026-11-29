@@ -1,5 +1,6 @@
 import { CloudOff } from 'lucide-react'
 
+import type { NodeSelection } from '@/components/node-selection'
 import { EmptyState } from '@/components/empty-state'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -11,10 +12,16 @@ type NodeChildrenProps = {
   id: number
   onNewPlace: () => void
   onNewItem: () => void
+  selection?: NodeSelection
 }
 
 /** Conteúdo de um lugar ou de um item que guarda coisas (grade + estados). */
-export function NodeChildren({ id, onNewPlace, onNewItem }: NodeChildrenProps) {
+export function NodeChildren({
+  id,
+  onNewPlace,
+  onNewItem,
+  selection,
+}: NodeChildrenProps) {
   const children = usePlaceChildren(id)
 
   if (children.isPending) {
@@ -45,6 +52,7 @@ export function NodeChildren({ id, onNewPlace, onNewItem }: NodeChildrenProps) {
       nodes={children.data ?? []}
       onNewPlace={onNewPlace}
       onNewItem={onNewItem}
+      selection={selection}
     />
   )
 }

@@ -7,5 +7,5 @@
  */
 
 export type UploadPhotoBody = {
-  file?: Blob | File;
-};
+  file?: Blob | File
+}

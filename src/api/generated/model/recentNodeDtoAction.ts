@@ -9,8 +9,8 @@
 /**
  * Última ação: cadastrado, editado, movido, tirado do lugar ou guardado.
  */
-export type RecentNodeDtoAction = typeof RecentNodeDtoAction[keyof typeof RecentNodeDtoAction];
-
+export type RecentNodeDtoAction =
+  (typeof RecentNodeDtoAction)[keyof typeof RecentNodeDtoAction]
 
 export const RecentNodeDtoAction = {
   criado: 'criado',
@@ -18,4 +18,4 @@ export const RecentNodeDtoAction = {
   movido: 'movido',
   tirado_do_lugar: 'tirado_do_lugar',
   guardado: 'guardado',
-} as const;
+} as const

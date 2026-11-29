@@ -5,21 +5,21 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { ErrorBodyData } from './errorBodyData';
-import type { ErrorDetail } from './errorDetail';
+import type { ErrorBodyData } from './errorBodyData'
+import type { ErrorDetail } from './errorDetail'
 
 export interface ErrorBody {
   /**
-     * @minimum 400
-     * @maximum 499
-     */
-  statusCode: number;
+   * @minimum 400
+   * @maximum 499
+   */
+  statusCode: number
   /** Mensagem em português, pronta para exibir. */
-  message: string;
+  message: string
   /** Código estável (ex.: `VALIDATION_FAILED`, `UNDO_CONFLICT`, `ALREADY_UNDONE`, `NODE_NOT_EMPTY`, `TAG_NAME_TAKEN`, `INVALID_TARGET`, `ROOT_NOT_MOVABLE`). */
-  code?: string;
+  code?: string
   /** Detalhes por campo (somente em 422). */
-  details?: ErrorDetail[];
+  details?: ErrorDetail[]
   /** Dados extras do erro (ex.: `placesCount` e `itemsCount` em `NODE_NOT_EMPTY`). */
-  data?: ErrorBodyData;
+  data?: ErrorBodyData
 }

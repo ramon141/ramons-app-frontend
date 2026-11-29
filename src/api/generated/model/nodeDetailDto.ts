@@ -5,47 +5,47 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { EffectiveStatusDto } from './effectiveStatusDto';
-import type { NodeDetailDtoKind } from './nodeDetailDtoKind';
-import type { NodeDetailDtoStatus } from './nodeDetailDtoStatus';
-import type { NodeRefDto } from './nodeRefDto';
-import type { TagRefDto } from './tagRefDto';
+import type { EffectiveStatusDto } from './effectiveStatusDto'
+import type { NodeDetailDtoKind } from './nodeDetailDtoKind'
+import type { NodeDetailDtoStatus } from './nodeDetailDtoStatus'
+import type { NodeRefDto } from './nodeRefDto'
+import type { TagRefDto } from './tagRefDto'
 
 export interface NodeDetailDto {
-  id: number;
-  kind: NodeDetailDtoKind;
-  name: string;
+  id: number
+  kind: NodeDetailDtoKind
+  name: string
   /** @nullable */
-  description: string | null;
+  description: string | null
   /** @nullable */
-  notes: string | null;
-  hasQuantity: boolean;
+  notes: string | null
+  hasQuantity: boolean
   /** @nullable */
-  quantity: number | null;
-  isContainer: boolean;
-  isRoot: boolean;
+  quantity: number | null
+  isContainer: boolean
+  isRoot: boolean
   /** @nullable */
-  parentId: number | null;
-  status: NodeDetailDtoStatus;
+  parentId: number | null
+  status: NodeDetailDtoStatus
   /** @nullable */
-  statusSince: string | null;
+  statusSince: string | null
   /** @nullable */
-  statusNote: string | null;
+  statusNote: string | null
   /**
-     * URL assinada (temporária) da foto; nulo se não há foto.
-     * @nullable
-     */
-  photoUrl: string | null;
+   * URL assinada (temporária) da foto; nulo se não há foto.
+   * @nullable
+   */
+  photoUrl: string | null
   /**
-     * URL assinada (temporária) da miniatura; nulo se não há foto.
-     * @nullable
-     */
-  thumbUrl: string | null;
-  tags: TagRefDto[];
+   * URL assinada (temporária) da miniatura; nulo se não há foto.
+   * @nullable
+   */
+  thumbUrl: string | null
+  tags: TagRefDto[]
   /** Quantidade de filhos diretos. */
-  childrenCount: number;
-  effectiveStatus: EffectiveStatusDto;
-  createdAt: string;
-  updatedAt: string;
-  path: NodeRefDto[];
+  childrenCount: number
+  effectiveStatus: EffectiveStatusDto
+  createdAt: string
+  updatedAt: string
+  path: NodeRefDto[]
 }

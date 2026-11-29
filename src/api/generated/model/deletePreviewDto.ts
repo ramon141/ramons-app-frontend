@@ -11,7 +11,7 @@
  */
 export interface DeletePreviewDto {
   /** Lugares em qualquer nível abaixo do nó. */
-  placesCount: number;
+  placesCount: number
   /** Itens em qualquer nível abaixo do nó. */
-  itemsCount: number;
+  itemsCount: number
 }

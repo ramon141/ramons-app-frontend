@@ -5,81 +5,140 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import * as zod from 'zod';
-
+import * as zod from 'zod'
 
 /**
  * Sem acento nem diferença de maiúsculas, com palavras parciais ("comoda" acha "Cômoda"). Toda palavra de `q` precisa bater no nome, na descrição ou numa etiqueta. `tagIds` (separados por vírgula) exige **todas** as etiquetas e pode ser usado sozinho. Informe `q` e/ou `tagIds` (senão 422). Relevância: nome exato > começa com > contém > todas as palavras no nome > descrição/etiqueta; depois similaridade e nome A–Z. Cada resultado traz `path` (da raiz até o pai).
  * @summary Busca itens e lugares por nome, descrição e etiqueta
  */
-export const searchNodesQueryQMax = 200;
+export const searchNodesQueryQMax = 200
 
-export const searchNodesQueryTagIdsRegExp = new RegExp('^[0-9]+(,[0-9]+)*$');
-export const searchNodesQueryLimitDefault = 20;
-export const searchNodesQueryLimitMin = 1;
-export const searchNodesQueryLimitMax = 100;
+export const searchNodesQueryTagIdsRegExp = new RegExp('^[0-9]+(,[0-9]+)*$')
+export const searchNodesQueryLimitDefault = 20
+export const searchNodesQueryLimitMin = 1
+export const searchNodesQueryLimitMax = 100
 
-export const searchNodesQueryOffsetDefault = 0;
-export const searchNodesQueryOffsetMin = 0;
-export const searchNodesQueryOffsetMax = 2147483647;
-
-
+export const searchNodesQueryOffsetDefault = 0
+export const searchNodesQueryOffsetMin = 0
+export const searchNodesQueryOffsetMax = 2147483647
 
 export const SearchNodesQueryParams = zod.object({
-  "q": zod.string().max(searchNodesQueryQMax).optional().describe('Texto a buscar'),
-  "tagIds": zod.string().regex(searchNodesQueryTagIdsRegExp).optional().describe('Ids de etiquetas separados por vírgula (ex.: 3,8); o nó precisa ter todas'),
-  "kind": zod.enum(['lugar', 'item']).optional().describe('Só lugares ou só itens'),
-  "limit": zod.int().min(searchNodesQueryLimitMin).max(searchNodesQueryLimitMax).default(searchNodesQueryLimitDefault),
-  "offset": zod.int().min(searchNodesQueryOffsetMin).max(searchNodesQueryOffsetMax).default(searchNodesQueryOffsetDefault)
+  q: zod
+    .string()
+    .max(searchNodesQueryQMax)
+    .optional()
+    .describe('Texto a buscar'),
+  tagIds: zod
+    .string()
+    .regex(searchNodesQueryTagIdsRegExp)
+    .optional()
+    .describe(
+      'Ids de etiquetas separados por vírgula (ex.: 3,8); o nó precisa ter todas',
+    ),
+  kind: zod
+    .enum(['lugar', 'item'])
+    .optional()
+    .describe('Só lugares ou só itens'),
+  limit: zod
+    .int()
+    .min(searchNodesQueryLimitMin)
+    .max(searchNodesQueryLimitMax)
+    .default(searchNodesQueryLimitDefault),
+  offset: zod
+    .int()
+    .min(searchNodesQueryOffsetMin)
+    .max(searchNodesQueryOffsetMax)
+    .default(searchNodesQueryOffsetDefault),
 })
 
-export const searchNodesResponseTotalMin = 0;
+export const searchNodesResponseTotalMin = 0
 
-
-
-export const SearchNodesResponse = zod.object({
-  "items": zod.array(zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "description": zod.string().nullable(),
-  "notes": zod.string().nullable(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().nullable(),
-  "isContainer": zod.boolean(),
-  "isRoot": zod.boolean(),
-  "parentId": zod.int().nullable(),
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
-  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
-  "statusNote": zod.string().nullable(),
-  "photoUrl": zod.string().nullable().describe('URL assinada (temporária) da foto; nulo se não há foto.'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
-  "tags": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})),
-  "childrenCount": zod.int().describe('Quantidade de filhos diretos.'),
-  "effectiveStatus": zod.object({
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.'),
-  "inherited": zod.boolean().describe('Verdadeiro quando o status vem de um ancestral, não do próprio nó.'),
-  "ancestor": zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}).nullable().describe('Ancestral que causa o status (somente se `inherited`).')
-}),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true}),
-  "path": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}))
-})),
-  "total": zod.int().min(searchNodesResponseTotalMin).describe('Total de resultados (sem a paginação).'),
-  "limit": zod.int(),
-  "offset": zod.int(),
-  "hasMore": zod.boolean().describe('Há mais resultados depois desta página.')
-}).describe('Resultado de GET /search')
-
+export const SearchNodesResponse = zod
+  .object({
+    items: zod.array(
+      zod.object({
+        id: zod.int(),
+        kind: zod.enum(['lugar', 'item']),
+        name: zod.string(),
+        description: zod.string().nullable(),
+        notes: zod.string().nullable(),
+        hasQuantity: zod.boolean(),
+        quantity: zod.int().nullable(),
+        isContainer: zod.boolean(),
+        isRoot: zod.boolean(),
+        parentId: zod.int().nullable(),
+        status: zod.enum([
+          'no_lugar',
+          'fora_do_lugar',
+          'emprestado',
+          'fora_de_casa',
+        ]),
+        statusSince: zod.iso.datetime({ offset: true }).nullable(),
+        statusNote: zod.string().nullable(),
+        photoUrl: zod
+          .string()
+          .nullable()
+          .describe('URL assinada (temporária) da foto; nulo se não há foto.'),
+        thumbUrl: zod
+          .string()
+          .nullable()
+          .describe(
+            'URL assinada (temporária) da miniatura; nulo se não há foto.',
+          ),
+        tags: zod.array(
+          zod.object({
+            id: zod.int(),
+            name: zod.string(),
+            color: zod.enum([
+              'verde',
+              'azul',
+              'ambar',
+              'vermelho',
+              'roxo',
+              'rosa',
+              'ciano',
+              'cinza',
+            ]),
+          }),
+        ),
+        childrenCount: zod.int().describe('Quantidade de filhos diretos.'),
+        effectiveStatus: zod.object({
+          status: zod
+            .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
+            .describe(
+              '"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.',
+            ),
+          inherited: zod
+            .boolean()
+            .describe(
+              'Verdadeiro quando o status vem de um ancestral, não do próprio nó.',
+            ),
+          ancestor: zod
+            .object({
+              id: zod.int(),
+              name: zod.string(),
+              kind: zod.enum(['lugar', 'item']),
+            })
+            .nullable()
+            .describe('Ancestral que causa o status (somente se `inherited`).'),
+        }),
+        createdAt: zod.iso.datetime({ offset: true }),
+        updatedAt: zod.iso.datetime({ offset: true }),
+        path: zod.array(
+          zod.object({
+            id: zod.int(),
+            name: zod.string(),
+            kind: zod.enum(['lugar', 'item']),
+          }),
+        ),
+      }),
+    ),
+    total: zod
+      .int()
+      .min(searchNodesResponseTotalMin)
+      .describe('Total de resultados (sem a paginação).'),
+    limit: zod.int(),
+    offset: zod.int(),
+    hasMore: zod.boolean().describe('Há mais resultados depois desta página.'),
+  })
+  .describe('Resultado de GET /search')

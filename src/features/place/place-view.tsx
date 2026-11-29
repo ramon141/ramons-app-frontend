@@ -9,12 +9,16 @@ import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
 import { useBatchCreate } from '@/features/batch-create/use-batch-create'
 import { useNewItem } from '@/features/node-form/use-new-item'
 import { useNewPlace } from '@/features/node-form/use-new-place'
+import { useMoveFlow } from '@/features/move/use-move-flow'
 import { useStatusFlow } from '@/features/status/use-status-flow'
 import { cn } from '@/lib/utils'
 
 import { NodeChildren } from './node-children'
 import { parentHref, plural } from './node-links'
 import { PlaceActionsMenu } from './place-actions-menu'
+import { SelectButton } from './select-button'
+import { SelectionBar } from './selection-bar'
+import { useNodeSelection } from './use-node-selection'
 import { PlaceCover } from './place-cover'
 import { PlaceError } from './place-error'
 import { PlaceSkeleton } from './place-skeleton'
@@ -43,6 +47,8 @@ export function PlaceView({ id }: { id: number }) {
   const newPlace = useNewPlace(id)
   const batch = useBatchCreate(id)
   const statusFlow = useStatusFlow()
+  const moveFlow = useMoveFlow()
+  const selection = useNodeSelection(id)
 
   if (detail.isPending && Number.isInteger(id) && id > 0) {
     return <PlaceSkeleton />
@@ -74,30 +80,53 @@ export function PlaceView({ id }: { id: number }) {
         subtitle={subtitleOf(children.data, place.childrenCount)}
         back={parentHref(place)}
         actions={
-          <PlaceActionsMenu
-            actions={{ ...actions, ...statusFlow.handlersFor(place) }}
-            isRoot={place.isRoot}
-            status={place.status}
-          />
+          <>
+            <SelectButton
+              selection={selection}
+              hidden={!children.data || children.data.length === 0}
+            />
+            <PlaceActionsMenu
+              actions={{
+                ...actions,
+                ...statusFlow.handlersFor(place),
+                onMove: () =>
+                  moveFlow.open([
+                    {
+                      id: place.id,
+                      name: place.name,
+                      status: place.status,
+                      parentId: place.parentId,
+                    },
+                  ]),
+              }}
+              isRoot={place.isRoot}
+              status={place.status}
+            />
+          </>
         }
         className="bg-transparent"
       />
       {!place.isRoot && <Breadcrumb items={trail} className="px-page pb-2" />}
 
-      <div className="pt-2">
+      <div className={cn('pt-2', selection.active && 'pb-44')}>
         <PlaceCover place={place} />
         <NodeChildren
           id={id}
           onNewPlace={newPlace.open}
           onNewItem={newItem.open}
+          selection={selection}
         />
       </div>
 
-      <Fab
-        onNewPlace={newPlace.open}
-        onNewItem={newItem.open}
-        onBatchCreate={batch.open}
-      />
+      {!selection.active && (
+        <Fab
+          onNewPlace={newPlace.open}
+          onNewItem={newItem.open}
+          onBatchCreate={batch.open}
+        />
+      )}
+      <SelectionBar parentId={id} selection={selection} />
+      {moveFlow.sheet}
 
       {newItem.node}
       {newPlace.node}

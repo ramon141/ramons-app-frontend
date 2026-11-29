@@ -5,527 +5,883 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import * as zod from 'zod';
-
+import * as zod from 'zod'
 
 /**
  * `move_up` move o conteúdo para o pai do item; `delete_all` exclui o conteúdo (e as fotos). Funciona também com o item vazio.
  * @summary Faz um item deixar de guardar coisas
  */
-export const itemContainerOffPathIdMin = 1;
-export const itemContainerOffPathIdMax = 2147483647;
-
-
+export const itemContainerOffPathIdMin = 1
+export const itemContainerOffPathIdMax = 2147483647
 
 export const ItemContainerOffParams = zod.object({
-  "id": zod.int().min(itemContainerOffPathIdMin).max(itemContainerOffPathIdMax)
+  id: zod.int().min(itemContainerOffPathIdMin).max(itemContainerOffPathIdMax),
 })
 
-export const ItemContainerOffBody = zod.object({
-  "strategy": zod.enum(['move_up', 'delete_all']).describe('`move_up`: o conteúdo vai para o pai do item. `delete_all`: o conteúdo é excluído (com as fotos).')
-}).describe('Corpo de POST /items/{id}/container-off')
+export const ItemContainerOffBody = zod
+  .object({
+    strategy: zod
+      .enum(['move_up', 'delete_all'])
+      .describe(
+        '`move_up`: o conteúdo vai para o pai do item. `delete_all`: o conteúdo é excluído (com as fotos).',
+      ),
+  })
+  .describe('Corpo de POST /items/{id}/container-off')
 
 export const ItemContainerOffResponse = zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "description": zod.string().nullable(),
-  "notes": zod.string().nullable(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().nullable(),
-  "isContainer": zod.boolean(),
-  "isRoot": zod.boolean(),
-  "parentId": zod.int().nullable(),
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
-  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
-  "statusNote": zod.string().nullable(),
-  "photoUrl": zod.string().nullable().describe('URL assinada (temporária) da foto; nulo se não há foto.'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
-  "tags": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})),
-  "childrenCount": zod.int().describe('Quantidade de filhos diretos.'),
-  "effectiveStatus": zod.object({
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.'),
-  "inherited": zod.boolean().describe('Verdadeiro quando o status vem de um ancestral, não do próprio nó.'),
-  "ancestor": zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}).nullable().describe('Ancestral que causa o status (somente se `inherited`).')
-}),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  id: zod.int(),
+  kind: zod.enum(['lugar', 'item']),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  notes: zod.string().nullable(),
+  hasQuantity: zod.boolean(),
+  quantity: zod.int().nullable(),
+  isContainer: zod.boolean(),
+  isRoot: zod.boolean(),
+  parentId: zod.int().nullable(),
+  status: zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
+  statusSince: zod.iso.datetime({ offset: true }).nullable(),
+  statusNote: zod.string().nullable(),
+  photoUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da foto; nulo se não há foto.'),
+  thumbUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
+  tags: zod.array(
+    zod.object({
+      id: zod.int(),
+      name: zod.string(),
+      color: zod.enum([
+        'verde',
+        'azul',
+        'ambar',
+        'vermelho',
+        'roxo',
+        'rosa',
+        'ciano',
+        'cinza',
+      ]),
+    }),
+  ),
+  childrenCount: zod.int().describe('Quantidade de filhos diretos.'),
+  effectiveStatus: zod.object({
+    status: zod
+      .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
+      .describe(
+        '"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.',
+      ),
+    inherited: zod
+      .boolean()
+      .describe(
+        'Verdadeiro quando o status vem de um ancestral, não do próprio nó.',
+      ),
+    ancestor: zod
+      .object({
+        id: zod.int(),
+        name: zod.string(),
+        kind: zod.enum(['lugar', 'item']),
+      })
+      .nullable()
+      .describe('Ancestral que causa o status (somente se `inherited`).'),
+  }),
+  createdAt: zod.iso.datetime({ offset: true }),
+  updatedAt: zod.iso.datetime({ offset: true }),
 })
 
 /**
  * Foto (`photoKey` + `thumbKey`, de POST /photos) e nome são obrigatórios. Com `hasQuantity` verdadeiro, `quantity` (inteiro ≥ 0) é obrigatória; com falso, fica nula.
  * @summary Cria um item
  */
-export const createItemBodyTagIdsItemMin = 1;
+export const createItemBodyTagIdsItemMin = 1
 
-export const createItemBodyTagIdsMax = 50;
+export const createItemBodyTagIdsMax = 50
 
-export const createItemBodyNewTagsItemNameMin = 1;
-export const createItemBodyNewTagsItemNameMax = 50;
+export const createItemBodyNewTagsItemNameMin = 1
+export const createItemBodyNewTagsItemNameMax = 50
 
-export const createItemBodyParentIdMin = 1;
+export const createItemBodyParentIdMin = 1
 
-export const createItemBodyNameMin = 1;
-export const createItemBodyNameMax = 200;
+export const createItemBodyNameMin = 1
+export const createItemBodyNameMax = 200
 
-export const createItemBodyPhotoKeyRegExp = new RegExp('^photos/[0-9a-f-]{36}\\.webp$');
-export const createItemBodyThumbKeyRegExp = new RegExp('^thumbs/[0-9a-f-]{36}\\.webp$');
-export const createItemBodyDescriptionMax = 5000;
+export const createItemBodyPhotoKeyRegExp = new RegExp(
+  '^photos/[0-9a-f-]{36}\\.webp$',
+)
+export const createItemBodyThumbKeyRegExp = new RegExp(
+  '^thumbs/[0-9a-f-]{36}\\.webp$',
+)
+export const createItemBodyDescriptionMax = 5000
 
-export const createItemBodyNotesMax = 5000;
+export const createItemBodyNotesMax = 5000
 
-export const createItemBodyQuantityMin = 0;
-export const createItemBodyQuantityMax = 2147483647;
+export const createItemBodyQuantityMin = 0
+export const createItemBodyQuantityMax = 2147483647
 
-
-
-export const CreateItemBody = zod.object({
-  "tagIds": zod.array(zod.int().min(createItemBodyTagIdsItemMin)).max(createItemBodyTagIdsMax).optional().describe('Ids de etiquetas já existentes.'),
-  "newTags": zod.array(zod.object({
-  "name": zod.string().min(createItemBodyNewTagsItemNameMin).max(createItemBodyNewTagsItemNameMax).describe('Nome; se já existir (sem acento/maiúscula), a etiqueta existente é usada.'),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})).optional(),
-  "parentId": zod.int().min(createItemBodyParentIdMin),
-  "name": zod.string().min(createItemBodyNameMin).max(createItemBodyNameMax),
-  "photoKey": zod.string().regex(createItemBodyPhotoKeyRegExp),
-  "thumbKey": zod.string().regex(createItemBodyThumbKeyRegExp),
-  "description": zod.string().max(createItemBodyDescriptionMax).nullish(),
-  "notes": zod.string().max(createItemBodyNotesMax).nullish(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().min(createItemBodyQuantityMin).max(createItemBodyQuantityMax).nullish().describe('Obrigatório quando `hasQuantity` é verdadeiro; ignorado (nulo) quando falso.'),
-  "isContainer": zod.boolean()
-}).describe('Corpo de POST /items')
+export const CreateItemBody = zod
+  .object({
+    tagIds: zod
+      .array(zod.int().min(createItemBodyTagIdsItemMin))
+      .max(createItemBodyTagIdsMax)
+      .optional()
+      .describe('Ids de etiquetas já existentes.'),
+    newTags: zod
+      .array(
+        zod.object({
+          name: zod
+            .string()
+            .min(createItemBodyNewTagsItemNameMin)
+            .max(createItemBodyNewTagsItemNameMax)
+            .describe(
+              'Nome; se já existir (sem acento/maiúscula), a etiqueta existente é usada.',
+            ),
+          color: zod.enum([
+            'verde',
+            'azul',
+            'ambar',
+            'vermelho',
+            'roxo',
+            'rosa',
+            'ciano',
+            'cinza',
+          ]),
+        }),
+      )
+      .optional(),
+    parentId: zod.int().min(createItemBodyParentIdMin),
+    name: zod.string().min(createItemBodyNameMin).max(createItemBodyNameMax),
+    photoKey: zod.string().regex(createItemBodyPhotoKeyRegExp),
+    thumbKey: zod.string().regex(createItemBodyThumbKeyRegExp),
+    description: zod.string().max(createItemBodyDescriptionMax).nullish(),
+    notes: zod.string().max(createItemBodyNotesMax).nullish(),
+    hasQuantity: zod.boolean(),
+    quantity: zod
+      .int()
+      .min(createItemBodyQuantityMin)
+      .max(createItemBodyQuantityMax)
+      .nullish()
+      .describe(
+        'Obrigatório quando `hasQuantity` é verdadeiro; ignorado (nulo) quando falso.',
+      ),
+    isContainer: zod.boolean(),
+  })
+  .describe('Corpo de POST /items')
 
 export const CreateItemResponse = zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "description": zod.string().nullable(),
-  "notes": zod.string().nullable(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().nullable(),
-  "isContainer": zod.boolean(),
-  "isRoot": zod.boolean(),
-  "parentId": zod.int().nullable(),
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
-  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
-  "statusNote": zod.string().nullable(),
-  "photoUrl": zod.string().nullable().describe('URL assinada (temporária) da foto; nulo se não há foto.'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
-  "tags": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})),
-  "childrenCount": zod.int().describe('Quantidade de filhos diretos.'),
-  "effectiveStatus": zod.object({
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.'),
-  "inherited": zod.boolean().describe('Verdadeiro quando o status vem de um ancestral, não do próprio nó.'),
-  "ancestor": zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}).nullable().describe('Ancestral que causa o status (somente se `inherited`).')
-}),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  id: zod.int(),
+  kind: zod.enum(['lugar', 'item']),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  notes: zod.string().nullable(),
+  hasQuantity: zod.boolean(),
+  quantity: zod.int().nullable(),
+  isContainer: zod.boolean(),
+  isRoot: zod.boolean(),
+  parentId: zod.int().nullable(),
+  status: zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
+  statusSince: zod.iso.datetime({ offset: true }).nullable(),
+  statusNote: zod.string().nullable(),
+  photoUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da foto; nulo se não há foto.'),
+  thumbUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
+  tags: zod.array(
+    zod.object({
+      id: zod.int(),
+      name: zod.string(),
+      color: zod.enum([
+        'verde',
+        'azul',
+        'ambar',
+        'vermelho',
+        'roxo',
+        'rosa',
+        'ciano',
+        'cinza',
+      ]),
+    }),
+  ),
+  childrenCount: zod.int().describe('Quantidade de filhos diretos.'),
+  effectiveStatus: zod.object({
+    status: zod
+      .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
+      .describe(
+        '"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.',
+      ),
+    inherited: zod
+      .boolean()
+      .describe(
+        'Verdadeiro quando o status vem de um ancestral, não do próprio nó.',
+      ),
+    ancestor: zod
+      .object({
+        id: zod.int(),
+        name: zod.string(),
+        kind: zod.enum(['lugar', 'item']),
+      })
+      .nullable()
+      .describe('Ancestral que causa o status (somente se `inherited`).'),
+  }),
+  createdAt: zod.iso.datetime({ offset: true }),
+  updatedAt: zod.iso.datetime({ offset: true }),
 })
 
 /**
  * Tudo numa transação. O destino deve ser um lugar ou um item que guarda coisas. Mover para dentro de si mesmo ou de um descendente, ou mover a raiz, dá 422 (`INVALID_TARGET` / `ROOT_NOT_MOVABLE`). Nós que já estão no destino são ignorados (`skippedIds`). Um nó `fora_do_lugar` volta a `no_lugar`; emprestado e fora de casa não mudam.
  * @summary Move vários nós para um destino
  */
-export const moveNodesBodyNodeIdsItemMin = 1;
-export const moveNodesBodyNodeIdsItemMax = 2147483647;
+export const moveNodesBodyNodeIdsItemMin = 1
+export const moveNodesBodyNodeIdsItemMax = 2147483647
 
-export const moveNodesBodyNodeIdsMin = 1;
-export const moveNodesBodyNodeIdsMax = 500;
+export const moveNodesBodyNodeIdsMin = 1
+export const moveNodesBodyNodeIdsMax = 500
 
-export const moveNodesBodyTargetIdMin = 1;
-export const moveNodesBodyTargetIdMax = 2147483647;
+export const moveNodesBodyTargetIdMin = 1
+export const moveNodesBodyTargetIdMax = 2147483647
 
+export const MoveNodesBody = zod
+  .object({
+    nodeIds: zod
+      .array(
+        zod
+          .int()
+          .min(moveNodesBodyNodeIdsItemMin)
+          .max(moveNodesBodyNodeIdsItemMax),
+      )
+      .min(moveNodesBodyNodeIdsMin)
+      .max(moveNodesBodyNodeIdsMax)
+      .describe('Ids dos nós a mover (repetidos são ignorados).'),
+    targetId: zod
+      .int()
+      .min(moveNodesBodyTargetIdMin)
+      .max(moveNodesBodyTargetIdMax)
+      .describe('Destino: um lugar ou um item que guarda coisas.'),
+  })
+  .describe('Corpo de POST /nodes/move')
 
-
-export const MoveNodesBody = zod.object({
-  "nodeIds": zod.array(zod.int().min(moveNodesBodyNodeIdsItemMin).max(moveNodesBodyNodeIdsItemMax)).min(moveNodesBodyNodeIdsMin).max(moveNodesBodyNodeIdsMax).describe('Ids dos nós a mover (repetidos são ignorados).'),
-  "targetId": zod.int().min(moveNodesBodyTargetIdMin).max(moveNodesBodyTargetIdMax).describe('Destino: um lugar ou um item que guarda coisas.')
-}).describe('Corpo de POST /nodes/move')
-
-export const MoveNodesResponse = zod.object({
-  "undoToken": zod.uuid().nullable().describe('Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada foi movido.'),
-  "movedIds": zod.array(zod.int()).describe('Nós que mudaram de lugar.'),
-  "skippedIds": zod.array(zod.int()).describe('Nós ignorados por já estarem no destino.')
-}).describe('Resultado de POST /nodes/move')
+export const MoveNodesResponse = zod
+  .object({
+    undoToken: zod
+      .uuid()
+      .nullable()
+      .describe(
+        'Token para desfazer (POST /operations/{undoToken}/undo); nulo se nada foi movido.',
+      ),
+    movedIds: zod.array(zod.int()).describe('Nós que mudaram de lugar.'),
+    skippedIds: zod
+      .array(zod.int())
+      .describe('Nós ignorados por já estarem no destino.'),
+  })
+  .describe('Resultado de POST /nodes/move')
 
 /**
  * Lugares e itens que guardam coisas, sem os nós de `excludeIds` nem seus descendentes. `q` filtra pelo nome (sem acento/maiúscula).
  * @summary Destinos possíveis para mover nós
  */
-export const listMoveTargetsQueryExcludeIdsRegExp = new RegExp('^[0-9]+(,[0-9]+)*$');
-export const listMoveTargetsQueryLimitDefault = 50;
-export const listMoveTargetsQueryLimitMin = 1;
-export const listMoveTargetsQueryLimitMax = 100;
-
-
+export const listMoveTargetsQueryExcludeIdsRegExp = new RegExp(
+  '^[0-9]+(,[0-9]+)*$',
+)
+export const listMoveTargetsQueryLimitDefault = 50
+export const listMoveTargetsQueryLimitMin = 1
+export const listMoveTargetsQueryLimitMax = 100
 
 export const ListMoveTargetsQueryParams = zod.object({
-  "q": zod.string().optional().describe('Texto do nome a buscar'),
-  "excludeIds": zod.string().regex(listMoveTargetsQueryExcludeIdsRegExp).optional().describe('Ids separados por vírgula (ex.: 3,8,12): nós que serão movidos'),
-  "limit": zod.int().min(listMoveTargetsQueryLimitMin).max(listMoveTargetsQueryLimitMax).default(listMoveTargetsQueryLimitDefault)
+  q: zod.string().optional().describe('Texto do nome a buscar'),
+  excludeIds: zod
+    .string()
+    .regex(listMoveTargetsQueryExcludeIdsRegExp)
+    .optional()
+    .describe('Ids separados por vírgula (ex.: 3,8,12): nós que serão movidos'),
+  limit: zod
+    .int()
+    .min(listMoveTargetsQueryLimitMin)
+    .max(listMoveTargetsQueryLimitMax)
+    .default(listMoveTargetsQueryLimitDefault),
 })
 
-export const ListMoveTargetsResponseItem = zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "path": zod.string().describe('Caminho completo, incluindo o próprio local (ex.: "Casa > Garagem").'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada da miniatura; nulo se não há foto.')
-}).describe('Local que pode receber nós, com o caminho completo.')
+export const ListMoveTargetsResponseItem = zod
+  .object({
+    id: zod.int(),
+    kind: zod.enum(['lugar', 'item']),
+    name: zod.string(),
+    path: zod
+      .string()
+      .describe(
+        'Caminho completo, incluindo o próprio local (ex.: "Casa > Garagem").',
+      ),
+    thumbUrl: zod
+      .string()
+      .nullable()
+      .describe('URL assinada da miniatura; nulo se não há foto.'),
+  })
+  .describe('Local que pode receber nós, com o caminho completo.')
 export const ListMoveTargetsResponse = zod.array(ListMoveTargetsResponseItem)
 
 /**
  * Lugares antes dos itens; em cada grupo, ordem alfabética sem diferenciar acentos nem maiúsculas. Com `onlyContainers=true`, só lugares e itens que guardam coisas (navegação ao escolher destino).
  * @summary Conteúdo direto de um nó
  */
-export const getNodeChildrenPathIdMin = 1;
-export const getNodeChildrenPathIdMax = 2147483647;
-
-
+export const getNodeChildrenPathIdMin = 1
+export const getNodeChildrenPathIdMax = 2147483647
 
 export const GetNodeChildrenParams = zod.object({
-  "id": zod.int().min(getNodeChildrenPathIdMin).max(getNodeChildrenPathIdMax)
+  id: zod.int().min(getNodeChildrenPathIdMin).max(getNodeChildrenPathIdMax),
 })
 
 export const GetNodeChildrenQueryParams = zod.object({
-  "onlyContainers": zod.boolean().optional().describe('Só lugares e itens que guardam coisas')
+  onlyContainers: zod
+    .boolean()
+    .optional()
+    .describe('Só lugares e itens que guardam coisas'),
 })
 
 export const GetNodeChildrenResponseItem = zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "description": zod.string().nullable(),
-  "notes": zod.string().nullable(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().nullable(),
-  "isContainer": zod.boolean(),
-  "isRoot": zod.boolean(),
-  "parentId": zod.int().nullable(),
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
-  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
-  "statusNote": zod.string().nullable(),
-  "photoUrl": zod.string().nullable().describe('URL assinada (temporária) da foto; nulo se não há foto.'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
-  "tags": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})),
-  "childrenCount": zod.int().describe('Quantidade de filhos diretos.'),
-  "effectiveStatus": zod.object({
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.'),
-  "inherited": zod.boolean().describe('Verdadeiro quando o status vem de um ancestral, não do próprio nó.'),
-  "ancestor": zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}).nullable().describe('Ancestral que causa o status (somente se `inherited`).')
-}),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  id: zod.int(),
+  kind: zod.enum(['lugar', 'item']),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  notes: zod.string().nullable(),
+  hasQuantity: zod.boolean(),
+  quantity: zod.int().nullable(),
+  isContainer: zod.boolean(),
+  isRoot: zod.boolean(),
+  parentId: zod.int().nullable(),
+  status: zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
+  statusSince: zod.iso.datetime({ offset: true }).nullable(),
+  statusNote: zod.string().nullable(),
+  photoUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da foto; nulo se não há foto.'),
+  thumbUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
+  tags: zod.array(
+    zod.object({
+      id: zod.int(),
+      name: zod.string(),
+      color: zod.enum([
+        'verde',
+        'azul',
+        'ambar',
+        'vermelho',
+        'roxo',
+        'rosa',
+        'ciano',
+        'cinza',
+      ]),
+    }),
+  ),
+  childrenCount: zod.int().describe('Quantidade de filhos diretos.'),
+  effectiveStatus: zod.object({
+    status: zod
+      .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
+      .describe(
+        '"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.',
+      ),
+    inherited: zod
+      .boolean()
+      .describe(
+        'Verdadeiro quando o status vem de um ancestral, não do próprio nó.',
+      ),
+    ancestor: zod
+      .object({
+        id: zod.int(),
+        name: zod.string(),
+        kind: zod.enum(['lugar', 'item']),
+      })
+      .nullable()
+      .describe('Ancestral que causa o status (somente se `inherited`).'),
+  }),
+  createdAt: zod.iso.datetime({ offset: true }),
+  updatedAt: zod.iso.datetime({ offset: true }),
 })
 export const GetNodeChildrenResponse = zod.array(GetNodeChildrenResponseItem)
 
 /**
  * @summary Quanto conteúdo seria afetado ao excluir o nó
  */
-export const previewNodeDeletePathIdMin = 1;
-export const previewNodeDeletePathIdMax = 2147483647;
-
-
+export const previewNodeDeletePathIdMin = 1
+export const previewNodeDeletePathIdMax = 2147483647
 
 export const PreviewNodeDeleteParams = zod.object({
-  "id": zod.int().min(previewNodeDeletePathIdMin).max(previewNodeDeletePathIdMax)
+  id: zod.int().min(previewNodeDeletePathIdMin).max(previewNodeDeletePathIdMax),
 })
 
-export const PreviewNodeDeleteResponse = zod.object({
-  "placesCount": zod.int().describe('Lugares em qualquer nível abaixo do nó.'),
-  "itemsCount": zod.int().describe('Itens em qualquer nível abaixo do nó.')
-}).describe('Quanto conteúdo seria afetado por uma exclusão.')
+export const PreviewNodeDeleteResponse = zod
+  .object({
+    placesCount: zod.int().describe('Lugares em qualquer nível abaixo do nó.'),
+    itemsCount: zod.int().describe('Itens em qualquer nível abaixo do nó.'),
+  })
+  .describe('Quanto conteúdo seria afetado por uma exclusão.')
 
 /**
  * Altera nome, descrição, observações, quantidade, foto (a antiga é apagada) e etiquetas. Não move nem muda o status. Desmarcar `isContainer` num item com conteúdo devolve 409 `CONTAINER_NOT_EMPTY`.
  * @summary Edita um lugar ou item
  */
-export const updateNodePathIdMin = 1;
-export const updateNodePathIdMax = 2147483647;
-
-
+export const updateNodePathIdMin = 1
+export const updateNodePathIdMax = 2147483647
 
 export const UpdateNodeParams = zod.object({
-  "id": zod.int().min(updateNodePathIdMin).max(updateNodePathIdMax)
+  id: zod.int().min(updateNodePathIdMin).max(updateNodePathIdMax),
 })
 
-export const updateNodeBodyTagIdsItemMin = 1;
+export const updateNodeBodyTagIdsItemMin = 1
 
-export const updateNodeBodyTagIdsMax = 50;
+export const updateNodeBodyTagIdsMax = 50
 
-export const updateNodeBodyNewTagsItemNameMin = 1;
-export const updateNodeBodyNewTagsItemNameMax = 50;
+export const updateNodeBodyNewTagsItemNameMin = 1
+export const updateNodeBodyNewTagsItemNameMax = 50
 
-export const updateNodeBodyNameMin = 1;
-export const updateNodeBodyNameMax = 200;
+export const updateNodeBodyNameMin = 1
+export const updateNodeBodyNameMax = 200
 
-export const updateNodeBodyDescriptionMax = 5000;
+export const updateNodeBodyDescriptionMax = 5000
 
-export const updateNodeBodyNotesMax = 5000;
+export const updateNodeBodyNotesMax = 5000
 
-export const updateNodeBodyQuantityMin = 0;
-export const updateNodeBodyQuantityMax = 2147483647;
+export const updateNodeBodyQuantityMin = 0
+export const updateNodeBodyQuantityMax = 2147483647
 
-export const updateNodeBodyPhotoKeyRegExp = new RegExp('^photos/[0-9a-f-]{36}\\.webp$');
-export const updateNodeBodyThumbKeyRegExp = new RegExp('^thumbs/[0-9a-f-]{36}\\.webp$');
+export const updateNodeBodyPhotoKeyRegExp = new RegExp(
+  '^photos/[0-9a-f-]{36}\\.webp$',
+)
+export const updateNodeBodyThumbKeyRegExp = new RegExp(
+  '^thumbs/[0-9a-f-]{36}\\.webp$',
+)
 
-
-export const UpdateNodeBody = zod.object({
-  "tagIds": zod.array(zod.int().min(updateNodeBodyTagIdsItemMin)).max(updateNodeBodyTagIdsMax).optional().describe('Ids de etiquetas já existentes.'),
-  "newTags": zod.array(zod.object({
-  "name": zod.string().min(updateNodeBodyNewTagsItemNameMin).max(updateNodeBodyNewTagsItemNameMax).describe('Nome; se já existir (sem acento/maiúscula), a etiqueta existente é usada.'),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})).optional(),
-  "name": zod.string().min(updateNodeBodyNameMin).max(updateNodeBodyNameMax).optional(),
-  "description": zod.string().max(updateNodeBodyDescriptionMax).nullish(),
-  "notes": zod.string().max(updateNodeBodyNotesMax).nullish(),
-  "hasQuantity": zod.boolean().optional().describe('Somente itens.'),
-  "quantity": zod.int().min(updateNodeBodyQuantityMin).max(updateNodeBodyQuantityMax).nullish(),
-  "isContainer": zod.boolean().optional().describe('Somente itens. Desmarcar com conteúdo devolve 409 CONTAINER_NOT_EMPTY (use POST /items/{id}/container-off).'),
-  "photoKey": zod.string().regex(updateNodeBodyPhotoKeyRegExp).optional().describe('Nova foto (envie junto com `thumbKey`). A foto antiga é apagada.'),
-  "thumbKey": zod.string().regex(updateNodeBodyThumbKeyRegExp).optional()
-}).describe('Corpo de PATCH /nodes/{id}. Só os campos enviados são alterados. Se `tagIds` e/ou `newTags` forem enviados, a lista de etiquetas do nó é substituída por elas. `parentId` e `status` não são aceitos.')
+export const UpdateNodeBody = zod
+  .object({
+    tagIds: zod
+      .array(zod.int().min(updateNodeBodyTagIdsItemMin))
+      .max(updateNodeBodyTagIdsMax)
+      .optional()
+      .describe('Ids de etiquetas já existentes.'),
+    newTags: zod
+      .array(
+        zod.object({
+          name: zod
+            .string()
+            .min(updateNodeBodyNewTagsItemNameMin)
+            .max(updateNodeBodyNewTagsItemNameMax)
+            .describe(
+              'Nome; se já existir (sem acento/maiúscula), a etiqueta existente é usada.',
+            ),
+          color: zod.enum([
+            'verde',
+            'azul',
+            'ambar',
+            'vermelho',
+            'roxo',
+            'rosa',
+            'ciano',
+            'cinza',
+          ]),
+        }),
+      )
+      .optional(),
+    name: zod
+      .string()
+      .min(updateNodeBodyNameMin)
+      .max(updateNodeBodyNameMax)
+      .optional(),
+    description: zod.string().max(updateNodeBodyDescriptionMax).nullish(),
+    notes: zod.string().max(updateNodeBodyNotesMax).nullish(),
+    hasQuantity: zod.boolean().optional().describe('Somente itens.'),
+    quantity: zod
+      .int()
+      .min(updateNodeBodyQuantityMin)
+      .max(updateNodeBodyQuantityMax)
+      .nullish(),
+    isContainer: zod
+      .boolean()
+      .optional()
+      .describe(
+        'Somente itens. Desmarcar com conteúdo devolve 409 CONTAINER_NOT_EMPTY (use POST /items/{id}/container-off).',
+      ),
+    photoKey: zod
+      .string()
+      .regex(updateNodeBodyPhotoKeyRegExp)
+      .optional()
+      .describe(
+        'Nova foto (envie junto com `thumbKey`). A foto antiga é apagada.',
+      ),
+    thumbKey: zod.string().regex(updateNodeBodyThumbKeyRegExp).optional(),
+  })
+  .describe(
+    'Corpo de PATCH /nodes/{id}. Só os campos enviados são alterados. Se `tagIds` e/ou `newTags` forem enviados, a lista de etiquetas do nó é substituída por elas. `parentId` e `status` não são aceitos.',
+  )
 
 export const UpdateNodeResponse = zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "description": zod.string().nullable(),
-  "notes": zod.string().nullable(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().nullable(),
-  "isContainer": zod.boolean(),
-  "isRoot": zod.boolean(),
-  "parentId": zod.int().nullable(),
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
-  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
-  "statusNote": zod.string().nullable(),
-  "photoUrl": zod.string().nullable().describe('URL assinada (temporária) da foto; nulo se não há foto.'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
-  "tags": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})),
-  "childrenCount": zod.int().describe('Quantidade de filhos diretos.'),
-  "effectiveStatus": zod.object({
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.'),
-  "inherited": zod.boolean().describe('Verdadeiro quando o status vem de um ancestral, não do próprio nó.'),
-  "ancestor": zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}).nullable().describe('Ancestral que causa o status (somente se `inherited`).')
-}),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  id: zod.int(),
+  kind: zod.enum(['lugar', 'item']),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  notes: zod.string().nullable(),
+  hasQuantity: zod.boolean(),
+  quantity: zod.int().nullable(),
+  isContainer: zod.boolean(),
+  isRoot: zod.boolean(),
+  parentId: zod.int().nullable(),
+  status: zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
+  statusSince: zod.iso.datetime({ offset: true }).nullable(),
+  statusNote: zod.string().nullable(),
+  photoUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da foto; nulo se não há foto.'),
+  thumbUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
+  tags: zod.array(
+    zod.object({
+      id: zod.int(),
+      name: zod.string(),
+      color: zod.enum([
+        'verde',
+        'azul',
+        'ambar',
+        'vermelho',
+        'roxo',
+        'rosa',
+        'ciano',
+        'cinza',
+      ]),
+    }),
+  ),
+  childrenCount: zod.int().describe('Quantidade de filhos diretos.'),
+  effectiveStatus: zod.object({
+    status: zod
+      .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
+      .describe(
+        '"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.',
+      ),
+    inherited: zod
+      .boolean()
+      .describe(
+        'Verdadeiro quando o status vem de um ancestral, não do próprio nó.',
+      ),
+    ancestor: zod
+      .object({
+        id: zod.int(),
+        name: zod.string(),
+        kind: zod.enum(['lugar', 'item']),
+      })
+      .nullable()
+      .describe('Ancestral que causa o status (somente se `inherited`).'),
+  }),
+  createdAt: zod.iso.datetime({ offset: true }),
+  updatedAt: zod.iso.datetime({ offset: true }),
 })
 
 /**
  * @summary Detalhe de um nó, com o caminho da raiz até o pai
  */
-export const getNodePathIdMin = 1;
-export const getNodePathIdMax = 2147483647;
-
-
+export const getNodePathIdMin = 1
+export const getNodePathIdMax = 2147483647
 
 export const GetNodeParams = zod.object({
-  "id": zod.int().min(getNodePathIdMin).max(getNodePathIdMax)
+  id: zod.int().min(getNodePathIdMin).max(getNodePathIdMax),
 })
 
 export const GetNodeResponse = zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "description": zod.string().nullable(),
-  "notes": zod.string().nullable(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().nullable(),
-  "isContainer": zod.boolean(),
-  "isRoot": zod.boolean(),
-  "parentId": zod.int().nullable(),
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
-  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
-  "statusNote": zod.string().nullable(),
-  "photoUrl": zod.string().nullable().describe('URL assinada (temporária) da foto; nulo se não há foto.'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
-  "tags": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})),
-  "childrenCount": zod.int().describe('Quantidade de filhos diretos.'),
-  "effectiveStatus": zod.object({
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.'),
-  "inherited": zod.boolean().describe('Verdadeiro quando o status vem de um ancestral, não do próprio nó.'),
-  "ancestor": zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}).nullable().describe('Ancestral que causa o status (somente se `inherited`).')
-}),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true}),
-  "path": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}))
+  id: zod.int(),
+  kind: zod.enum(['lugar', 'item']),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  notes: zod.string().nullable(),
+  hasQuantity: zod.boolean(),
+  quantity: zod.int().nullable(),
+  isContainer: zod.boolean(),
+  isRoot: zod.boolean(),
+  parentId: zod.int().nullable(),
+  status: zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
+  statusSince: zod.iso.datetime({ offset: true }).nullable(),
+  statusNote: zod.string().nullable(),
+  photoUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da foto; nulo se não há foto.'),
+  thumbUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
+  tags: zod.array(
+    zod.object({
+      id: zod.int(),
+      name: zod.string(),
+      color: zod.enum([
+        'verde',
+        'azul',
+        'ambar',
+        'vermelho',
+        'roxo',
+        'rosa',
+        'ciano',
+        'cinza',
+      ]),
+    }),
+  ),
+  childrenCount: zod.int().describe('Quantidade de filhos diretos.'),
+  effectiveStatus: zod.object({
+    status: zod
+      .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
+      .describe(
+        '"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.',
+      ),
+    inherited: zod
+      .boolean()
+      .describe(
+        'Verdadeiro quando o status vem de um ancestral, não do próprio nó.',
+      ),
+    ancestor: zod
+      .object({
+        id: zod.int(),
+        name: zod.string(),
+        kind: zod.enum(['lugar', 'item']),
+      })
+      .nullable()
+      .describe('Ancestral que causa o status (somente se `inherited`).'),
+  }),
+  createdAt: zod.iso.datetime({ offset: true }),
+  updatedAt: zod.iso.datetime({ offset: true }),
+  path: zod.array(
+    zod.object({
+      id: zod.int(),
+      name: zod.string(),
+      kind: zod.enum(['lugar', 'item']),
+    }),
+  ),
 })
 
 /**
  * A raiz não pode ser excluída (422 `ROOT_NOT_DELETABLE`). Nó com conteúdo e sem `strategy` devolve 409 `NODE_NOT_EMPTY` com `error.data.placesCount/itemsCount`. As fotos dos nós excluídos são apagadas do MinIO depois do commit.
  * @summary Exclui um nó (definitivo, sem desfazer)
  */
-export const deleteNodePathIdMin = 1;
-export const deleteNodePathIdMax = 2147483647;
-
-
+export const deleteNodePathIdMin = 1
+export const deleteNodePathIdMax = 2147483647
 
 export const DeleteNodeParams = zod.object({
-  "id": zod.int().min(deleteNodePathIdMin).max(deleteNodePathIdMax)
+  id: zod.int().min(deleteNodePathIdMin).max(deleteNodePathIdMax),
 })
 
 export const DeleteNodeQueryParams = zod.object({
-  "strategy": zod.enum(['move_up', 'delete_all']).optional().describe('Obrigatória se o nó tem conteúdo. `move_up`: o conteúdo direto vai para o pai do nó. `delete_all`: exclui todos os descendentes.')
+  strategy: zod
+    .enum(['move_up', 'delete_all'])
+    .optional()
+    .describe(
+      'Obrigatória se o nó tem conteúdo. `move_up`: o conteúdo direto vai para o pai do nó. `delete_all`: exclui todos os descendentes.',
+    ),
 })
 
-export const DeleteNodeResponse = zod.object({
-  "operationId": zod.uuid(),
-  "deletedIds": zod.array(zod.int()).describe('Ids excluídos (o nó e, com `delete_all`, seus descendentes).'),
-  "movedIds": zod.array(zod.int()).describe('Ids que subiram para o pai (com `move_up`).')
-}).describe('Resultado de DELETE /nodes/{id}')
+export const DeleteNodeResponse = zod
+  .object({
+    operationId: zod.uuid(),
+    deletedIds: zod
+      .array(zod.int())
+      .describe('Ids excluídos (o nó e, com `delete_all`, seus descendentes).'),
+    movedIds: zod
+      .array(zod.int())
+      .describe('Ids que subiram para o pai (com `move_up`).'),
+  })
+  .describe('Resultado de DELETE /nodes/{id}')
 
 /**
  * @summary Raiz da árvore ("Casa")
  */
 export const GetRootPlaceResponse = zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "description": zod.string().nullable(),
-  "notes": zod.string().nullable(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().nullable(),
-  "isContainer": zod.boolean(),
-  "isRoot": zod.boolean(),
-  "parentId": zod.int().nullable(),
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
-  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
-  "statusNote": zod.string().nullable(),
-  "photoUrl": zod.string().nullable().describe('URL assinada (temporária) da foto; nulo se não há foto.'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
-  "tags": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})),
-  "childrenCount": zod.int().describe('Quantidade de filhos diretos.'),
-  "effectiveStatus": zod.object({
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.'),
-  "inherited": zod.boolean().describe('Verdadeiro quando o status vem de um ancestral, não do próprio nó.'),
-  "ancestor": zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}).nullable().describe('Ancestral que causa o status (somente se `inherited`).')
-}),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  id: zod.int(),
+  kind: zod.enum(['lugar', 'item']),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  notes: zod.string().nullable(),
+  hasQuantity: zod.boolean(),
+  quantity: zod.int().nullable(),
+  isContainer: zod.boolean(),
+  isRoot: zod.boolean(),
+  parentId: zod.int().nullable(),
+  status: zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
+  statusSince: zod.iso.datetime({ offset: true }).nullable(),
+  statusNote: zod.string().nullable(),
+  photoUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da foto; nulo se não há foto.'),
+  thumbUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
+  tags: zod.array(
+    zod.object({
+      id: zod.int(),
+      name: zod.string(),
+      color: zod.enum([
+        'verde',
+        'azul',
+        'ambar',
+        'vermelho',
+        'roxo',
+        'rosa',
+        'ciano',
+        'cinza',
+      ]),
+    }),
+  ),
+  childrenCount: zod.int().describe('Quantidade de filhos diretos.'),
+  effectiveStatus: zod.object({
+    status: zod
+      .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
+      .describe(
+        '"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.',
+      ),
+    inherited: zod
+      .boolean()
+      .describe(
+        'Verdadeiro quando o status vem de um ancestral, não do próprio nó.',
+      ),
+    ancestor: zod
+      .object({
+        id: zod.int(),
+        name: zod.string(),
+        kind: zod.enum(['lugar', 'item']),
+      })
+      .nullable()
+      .describe('Ancestral que causa o status (somente se `inherited`).'),
+  }),
+  createdAt: zod.iso.datetime({ offset: true }),
+  updatedAt: zod.iso.datetime({ offset: true }),
 })
 
 /**
  * O pai deve ser um lugar ou um item que guarda coisas (`isContainer`); senão, 422. Etiquetas: `tagIds` (existentes) e/ou `newTags` (criadas ou reaproveitadas pelo nome).
  * @summary Cria um lugar
  */
-export const createPlaceBodyTagIdsItemMin = 1;
+export const createPlaceBodyTagIdsItemMin = 1
 
-export const createPlaceBodyTagIdsMax = 50;
+export const createPlaceBodyTagIdsMax = 50
 
-export const createPlaceBodyNewTagsItemNameMin = 1;
-export const createPlaceBodyNewTagsItemNameMax = 50;
+export const createPlaceBodyNewTagsItemNameMin = 1
+export const createPlaceBodyNewTagsItemNameMax = 50
 
-export const createPlaceBodyParentIdMin = 1;
+export const createPlaceBodyParentIdMin = 1
 
-export const createPlaceBodyNameMin = 1;
-export const createPlaceBodyNameMax = 200;
+export const createPlaceBodyNameMin = 1
+export const createPlaceBodyNameMax = 200
 
-export const createPlaceBodyDescriptionMax = 5000;
+export const createPlaceBodyDescriptionMax = 5000
 
-export const createPlaceBodyPhotoKeyRegExp = new RegExp('^photos/[0-9a-f-]{36}\\.webp$');
-export const createPlaceBodyThumbKeyRegExp = new RegExp('^thumbs/[0-9a-f-]{36}\\.webp$');
+export const createPlaceBodyPhotoKeyRegExp = new RegExp(
+  '^photos/[0-9a-f-]{36}\\.webp$',
+)
+export const createPlaceBodyThumbKeyRegExp = new RegExp(
+  '^thumbs/[0-9a-f-]{36}\\.webp$',
+)
 
-
-export const CreatePlaceBody = zod.object({
-  "tagIds": zod.array(zod.int().min(createPlaceBodyTagIdsItemMin)).max(createPlaceBodyTagIdsMax).optional().describe('Ids de etiquetas já existentes.'),
-  "newTags": zod.array(zod.object({
-  "name": zod.string().min(createPlaceBodyNewTagsItemNameMin).max(createPlaceBodyNewTagsItemNameMax).describe('Nome; se já existir (sem acento/maiúscula), a etiqueta existente é usada.'),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})).optional(),
-  "parentId": zod.int().min(createPlaceBodyParentIdMin),
-  "name": zod.string().min(createPlaceBodyNameMin).max(createPlaceBodyNameMax),
-  "description": zod.string().max(createPlaceBodyDescriptionMax).nullish(),
-  "photoKey": zod.string().regex(createPlaceBodyPhotoKeyRegExp).optional(),
-  "thumbKey": zod.string().regex(createPlaceBodyThumbKeyRegExp).optional()
-}).describe('Corpo de POST /places')
+export const CreatePlaceBody = zod
+  .object({
+    tagIds: zod
+      .array(zod.int().min(createPlaceBodyTagIdsItemMin))
+      .max(createPlaceBodyTagIdsMax)
+      .optional()
+      .describe('Ids de etiquetas já existentes.'),
+    newTags: zod
+      .array(
+        zod.object({
+          name: zod
+            .string()
+            .min(createPlaceBodyNewTagsItemNameMin)
+            .max(createPlaceBodyNewTagsItemNameMax)
+            .describe(
+              'Nome; se já existir (sem acento/maiúscula), a etiqueta existente é usada.',
+            ),
+          color: zod.enum([
+            'verde',
+            'azul',
+            'ambar',
+            'vermelho',
+            'roxo',
+            'rosa',
+            'ciano',
+            'cinza',
+          ]),
+        }),
+      )
+      .optional(),
+    parentId: zod.int().min(createPlaceBodyParentIdMin),
+    name: zod.string().min(createPlaceBodyNameMin).max(createPlaceBodyNameMax),
+    description: zod.string().max(createPlaceBodyDescriptionMax).nullish(),
+    photoKey: zod.string().regex(createPlaceBodyPhotoKeyRegExp).optional(),
+    thumbKey: zod.string().regex(createPlaceBodyThumbKeyRegExp).optional(),
+  })
+  .describe('Corpo de POST /places')
 
 export const CreatePlaceResponse = zod.object({
-  "id": zod.int(),
-  "kind": zod.enum(['lugar', 'item']),
-  "name": zod.string(),
-  "description": zod.string().nullable(),
-  "notes": zod.string().nullable(),
-  "hasQuantity": zod.boolean(),
-  "quantity": zod.int().nullable(),
-  "isContainer": zod.boolean(),
-  "isRoot": zod.boolean(),
-  "parentId": zod.int().nullable(),
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
-  "statusSince": zod.iso.datetime({"offset":true}).nullable(),
-  "statusNote": zod.string().nullable(),
-  "photoUrl": zod.string().nullable().describe('URL assinada (temporária) da foto; nulo se não há foto.'),
-  "thumbUrl": zod.string().nullable().describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
-  "tags": zod.array(zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "color": zod.enum(['verde', 'azul', 'ambar', 'vermelho', 'roxo', 'rosa', 'ciano', 'cinza'])
-})),
-  "childrenCount": zod.int().describe('Quantidade de filhos diretos.'),
-  "effectiveStatus": zod.object({
-  "status": zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']).describe('"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.'),
-  "inherited": zod.boolean().describe('Verdadeiro quando o status vem de um ancestral, não do próprio nó.'),
-  "ancestor": zod.object({
-  "id": zod.int(),
-  "name": zod.string(),
-  "kind": zod.enum(['lugar', 'item'])
-}).nullable().describe('Ancestral que causa o status (somente se `inherited`).')
-}),
-  "createdAt": zod.iso.datetime({"offset":true}),
-  "updatedAt": zod.iso.datetime({"offset":true})
+  id: zod.int(),
+  kind: zod.enum(['lugar', 'item']),
+  name: zod.string(),
+  description: zod.string().nullable(),
+  notes: zod.string().nullable(),
+  hasQuantity: zod.boolean(),
+  quantity: zod.int().nullable(),
+  isContainer: zod.boolean(),
+  isRoot: zod.boolean(),
+  parentId: zod.int().nullable(),
+  status: zod.enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa']),
+  statusSince: zod.iso.datetime({ offset: true }).nullable(),
+  statusNote: zod.string().nullable(),
+  photoUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da foto; nulo se não há foto.'),
+  thumbUrl: zod
+    .string()
+    .nullable()
+    .describe('URL assinada (temporária) da miniatura; nulo se não há foto.'),
+  tags: zod.array(
+    zod.object({
+      id: zod.int(),
+      name: zod.string(),
+      color: zod.enum([
+        'verde',
+        'azul',
+        'ambar',
+        'vermelho',
+        'roxo',
+        'rosa',
+        'ciano',
+        'cinza',
+      ]),
+    }),
+  ),
+  childrenCount: zod.int().describe('Quantidade de filhos diretos.'),
+  effectiveStatus: zod.object({
+    status: zod
+      .enum(['no_lugar', 'fora_do_lugar', 'emprestado', 'fora_de_casa'])
+      .describe(
+        '"no_lugar" quando nem o nó nem seus ancestrais estão fora do normal.',
+      ),
+    inherited: zod
+      .boolean()
+      .describe(
+        'Verdadeiro quando o status vem de um ancestral, não do próprio nó.',
+      ),
+    ancestor: zod
+      .object({
+        id: zod.int(),
+        name: zod.string(),
+        kind: zod.enum(['lugar', 'item']),
+      })
+      .nullable()
+      .describe('Ancestral que causa o status (somente se `inherited`).'),
+  }),
+  createdAt: zod.iso.datetime({ offset: true }),
+  updatedAt: zod.iso.datetime({ offset: true }),
 })
-

@@ -5,10 +5,10 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { TagRefDtoColor } from './tagRefDtoColor';
+import type { TagRefDtoColor } from './tagRefDtoColor'
 
 export interface TagRefDto {
-  id: number;
-  name: string;
-  color: TagRefDtoColor;
+  id: number
+  name: string
+  color: TagRefDtoColor
 }

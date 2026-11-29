@@ -5,22 +5,22 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { HistoryChangeDto } from './historyChangeDto';
-import type { HistoryEntryDtoAction } from './historyEntryDtoAction';
+import type { HistoryChangeDto } from './historyChangeDto'
+import type { HistoryEntryDtoAction } from './historyEntryDtoAction'
 
 /**
  * Entrada da linha do tempo de um nó
  */
 export interface HistoryEntryDto {
-  id: number;
+  id: number
   /** Ação registrada (ex.: movido). */
-  action: HistoryEntryDtoAction;
-  at: string;
+  action: HistoryEntryDtoAction
+  at: string
   /** Frase legível, em pt-BR. */
-  description: string;
-  changes: HistoryChangeDto[];
+  description: string
+  changes: HistoryChangeDto[]
   /** @nullable */
-  oldPath: string | null;
+  oldPath: string | null
   /** @nullable */
-  newPath: string | null;
+  newPath: string | null
 }

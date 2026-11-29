@@ -5,17 +5,17 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { UpdateTagRequestColor } from './updateTagRequestColor';
+import type { UpdateTagRequestColor } from './updateTagRequestColor'
 
 /**
  * Corpo de PATCH /tags/{id}: só o que for enviado muda
  */
 export interface UpdateTagRequest {
   /**
-     * @minLength 1
-     * @maxLength 50
-     */
-  name?: string;
+   * @minLength 1
+   * @maxLength 50
+   */
+  name?: string
   /** Paleta fixa: verde, azul, ambar, vermelho, roxo, rosa, ciano ou cinza. */
-  color?: UpdateTagRequestColor;
+  color?: UpdateTagRequestColor
 }

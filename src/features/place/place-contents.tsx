@@ -2,6 +2,7 @@ import { PackagePlus } from 'lucide-react'
 
 import type { NodeDto } from '@/api/generated/model'
 import { EmptyState } from '@/components/empty-state'
+import type { NodeSelection } from '@/components/node-selection'
 import { NodeGrid } from '@/components/node-grid'
 import { Button } from '@/components/ui/button'
 import { NodeStatusMenu } from '@/features/status/node-status-menu'
@@ -10,9 +11,18 @@ type PlaceContentsProps = {
   nodes: NodeDto[]
   onNewPlace: () => void
   onNewItem: () => void
+  selection?: NodeSelection
 }
 
-function Section({ title, nodes }: { title: string; nodes: NodeDto[] }) {
+function Section({
+  title,
+  nodes,
+  selection,
+}: {
+  title: string
+  nodes: NodeDto[]
+  selection?: NodeSelection
+}) {
   if (nodes.length === 0) return null
   return (
     <section aria-label={title} className="space-y-3">
@@ -22,6 +32,7 @@ function Section({ title, nodes }: { title: string; nodes: NodeDto[] }) {
       <NodeGrid
         nodes={nodes}
         renderMenu={(node) => <NodeStatusMenu node={node} />}
+        selection={selection}
       />
     </section>
   )
@@ -32,6 +43,7 @@ export function PlaceContents({
   nodes,
   onNewPlace,
   onNewItem,
+  selection,
 }: PlaceContentsProps) {
   if (nodes.length === 0) {
     return (
@@ -56,8 +68,13 @@ export function PlaceContents({
       <Section
         title="Lugares"
         nodes={nodes.filter((n) => n.kind === 'lugar')}
+        selection={selection}
       />
-      <Section title="Itens" nodes={nodes.filter((n) => n.kind === 'item')} />
+      <Section
+        title="Itens"
+        nodes={nodes.filter((n) => n.kind === 'item')}
+        selection={selection}
+      />
     </div>
   )
 }

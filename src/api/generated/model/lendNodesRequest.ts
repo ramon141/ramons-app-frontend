@@ -5,28 +5,28 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { LendNodesRequestType } from './lendNodesRequestType';
+import type { LendNodesRequestType } from './lendNodesRequestType'
 
 /**
  * Corpo de POST /nodes/status/lend
  */
 export interface LendNodesRequest {
   /**
-     * Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.
-     * @minItems 1
-     * @maxItems 500
-     * @items.minimum 1
-     * @items.maximum 2147483647
-     */
-  nodeIds: number[];
+   * Ids dos itens/lugares (repetidos são ignorados). A raiz não é aceita.
+   * @minItems 1
+   * @maxItems 500
+   * @items.minimum 1
+   * @items.maximum 2147483647
+   */
+  nodeIds: number[]
   /** `emprestado` ou `fora_de_casa`. */
-  type: LendNodesRequestType;
+  type: LendNodesRequestType
   /**
-     * Com quem está emprestado / onde está (obrigatório, não pode ser vazio).
-     * @minLength 1
-     * @maxLength 500
-     */
-  note: string;
+   * Com quem está emprestado / onde está (obrigatório, não pode ser vazio).
+   * @minLength 1
+   * @maxLength 500
+   */
+  note: string
   /** Desde quando (data-hora ISO 8601). Padrão: agora. */
-  since?: string;
+  since?: string
 }

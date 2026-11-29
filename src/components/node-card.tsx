@@ -1,4 +1,4 @@
-import { Archive, Layers } from 'lucide-react'
+import { Archive, Check, Layers } from 'lucide-react'
 import { motion } from 'motion/react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -7,6 +7,7 @@ import type { NodeDto } from '@/api/generated/model'
 import { Photo } from '@/components/photo'
 import { StatusBadge } from '@/components/status-badge'
 import { TagChip } from '@/components/tag-chip'
+import { useLongPress } from '@/hooks/use-long-press'
 import { useMotion } from '@/lib/motion'
 import { prefetchNode } from '@/lib/prefetch-node'
 import { cn } from '@/lib/utils'
@@ -26,7 +27,10 @@ export type NodeCardData = Pick<
   | 'tags'
   | 'childrenCount'
   | 'effectiveStatus'
->
+> & {
+  /** Opcional: só o menu de mover precisa. */
+  parentId?: number | null
+}
 
 export type NodeCardProps = {
   node: NodeCardData
@@ -35,6 +39,13 @@ export type NodeCardProps = {
   className?: string
   /** Menu "⋮" no canto da foto (fora do link, para não aninhar botões). */
   menu?: ReactNode
+  /** Modo de seleção: tocar marca; segurar liga o modo. */
+  selection?: {
+    active: boolean
+    selected: boolean
+    onToggle: () => void
+    onLongPress: () => void
+  }
 }
 
 const MAX_TAGS = 2
@@ -59,10 +70,19 @@ function childrenLabel(count: number) {
 }
 
 /** Base visual de PlaceCard e ItemCard. */
-export function NodeCard({ node, to, className, menu }: NodeCardProps) {
+export function NodeCard({
+  node,
+  to,
+  className,
+  menu,
+  selection,
+}: NodeCardProps) {
   const { tap } = useMotion()
   const href =
     to ?? (node.kind === 'lugar' ? `/lugar/${node.id}` : `/item/${node.id}`)
+  const press = useLongPress(() => selection?.onLongPress(), {
+    enabled: !!selection && !selection.active,
+  })
   const extraTags = node.tags.length - MAX_TAGS
   const warm = () =>
     prefetchNode({
@@ -72,14 +92,28 @@ export function NodeCard({ node, to, className, menu }: NodeCardProps) {
     })
 
   return (
-    <motion.div whileTap={tap} className={cn('relative', className)}>
+    <motion.div
+      whileTap={tap}
+      className={cn('relative', className)}
+      {...press.handlers}
+    >
       <Link
         to={href}
+        draggable={false}
+        onClick={(event) => {
+          if (press.consumeClick()) event.preventDefault()
+          else if (selection?.active) {
+            event.preventDefault()
+            selection.onToggle()
+          }
+        }}
+        onContextMenu={(event) => selection && event.preventDefault()}
         onPointerEnter={warm}
         onPointerDown={warm}
         onFocus={warm}
         className={cn(
-          'flex h-full flex-col gap-2 rounded-xl border bg-card p-2 shadow-sm transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+          'flex h-full flex-col gap-2 rounded-xl border bg-card p-2 shadow-sm transition-colors outline-none select-none [-webkit-touch-callout:none] focus-visible:ring-3 focus-visible:ring-ring/50',
+          selection?.selected && 'border-primary ring-2 ring-primary',
         )}
       >
         <Photo
@@ -132,6 +166,21 @@ export function NodeCard({ node, to, className, menu }: NodeCardProps) {
           )}
         </div>
       </Link>
+      {selection?.active && (
+        <span
+          className={cn(
+            'pointer-events-none absolute top-3 left-3 flex size-7 items-center justify-center rounded-full border-2 border-white bg-black/30 text-white shadow',
+            selection.selected && 'border-primary bg-primary',
+          )}
+        >
+          {selection.selected && (
+            <>
+              <Check className="size-4" strokeWidth={3} aria-hidden />
+              <span className="sr-only">Selecionado</span>
+            </>
+          )}
+        </span>
+      )}
       {menu && <div className="absolute top-3 right-3">{menu}</div>}
     </motion.div>
   )

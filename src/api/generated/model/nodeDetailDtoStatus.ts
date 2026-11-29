@@ -6,12 +6,12 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type NodeDetailDtoStatus = typeof NodeDetailDtoStatus[keyof typeof NodeDetailDtoStatus];
-
+export type NodeDetailDtoStatus =
+  (typeof NodeDetailDtoStatus)[keyof typeof NodeDetailDtoStatus]
 
 export const NodeDetailDtoStatus = {
   no_lugar: 'no_lugar',
   fora_do_lugar: 'fora_do_lugar',
   emprestado: 'emprestado',
   fora_de_casa: 'fora_de_casa',
-} as const;
+} as const

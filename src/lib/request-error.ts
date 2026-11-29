@@ -1,8 +1,17 @@
 import { ApiError } from '@/api/client'
 
+/** Mensagens claras para os erros especiais (`code`) do backend. */
+const MESSAGE_BY_CODE: Record<string, string> = {
+  INVALID_TARGET:
+    'Esse destino não serve: escolha um lugar ou item que guarda coisas e que não esteja dentro do que você está movendo.',
+  ROOT_NOT_MOVABLE: 'A Casa (raiz) não pode ser movida.',
+}
+
 /** Mensagem em português para qualquer falha de requisição. */
 export function getErrorMessageFromRequest(error: Error): string {
   if (error instanceof ApiError) {
+    const byCode = error.code ? MESSAGE_BY_CODE[error.code] : undefined
+    if (byCode) return byCode
     const detail = error.details?.[0]?.mensagem
     return detail ? `${error.message} ${detail}` : error.message
   }

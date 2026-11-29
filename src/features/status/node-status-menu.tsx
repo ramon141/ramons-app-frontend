@@ -1,6 +1,7 @@
 import {
   MapPinOff,
   MoreVertical,
+  MoveRight,
   PackageCheck,
   PackageOpen,
   Undo2,
@@ -17,14 +18,18 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 
+import { useMoveFlow } from '@/features/move/use-move-flow'
+
 import { LendSheet } from './lend-sheet'
 import { useStatusActions } from './use-status-actions'
 
 function StatusItems({
   node,
+  onMove,
   onLend,
 }: {
   node: NodeCardData
+  onMove: () => void
   onLend: () => void
 }) {
   const status = useStatusActions()
@@ -60,6 +65,9 @@ function StatusItems({
           <PackageOpen /> Emprestar / fora de casa
         </DropdownMenuItem>
       )}
+      <DropdownMenuItem className="min-h-tap" onSelect={onMove}>
+        <MoveRight /> Mover
+      </DropdownMenuItem>
     </>
   )
 }
@@ -67,6 +75,7 @@ function StatusItems({
 /** Menu "⋮" do card: tirei do lugar / guardei / voltou / emprestar. */
 export function NodeStatusMenu({ node }: { node: NodeCardData }) {
   const [lendOpen, setLendOpen] = useState(false)
+  const move = useMoveFlow()
 
   return (
     <>
@@ -84,6 +93,9 @@ export function NodeStatusMenu({ node }: { node: NodeCardData }) {
         <DropdownMenuContent align="end" className="w-60">
           <StatusItems
             node={node}
+            onMove={() =>
+              move.open([{ ...node, parentId: node.parentId ?? null }])
+            }
             onLend={() => {
               toast.dismiss() // o aviso de desfazer não cobre o sheet
               setLendOpen(true)
@@ -91,6 +103,7 @@ export function NodeStatusMenu({ node }: { node: NodeCardData }) {
           />
         </DropdownMenuContent>
       </DropdownMenu>
+      {move.sheet}
       {lendOpen && (
         <LendSheet node={node} open={lendOpen} onOpenChange={setLendOpen} />
       )}

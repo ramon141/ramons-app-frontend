@@ -5,36 +5,36 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { LentNodeDtoKind } from './lentNodeDtoKind';
-import type { LentNodeDtoType } from './lentNodeDtoType';
-import type { PathStepDto } from './pathStepDto';
+import type { LentNodeDtoKind } from './lentNodeDtoKind'
+import type { LentNodeDtoType } from './lentNodeDtoType'
+import type { PathStepDto } from './pathStepDto'
 
 /**
  * Nó emprestado ou fora de casa
  */
 export interface LentNodeDto {
-  id: number;
-  kind: LentNodeDtoKind;
-  name: string;
+  id: number
+  kind: LentNodeDtoKind
+  name: string
   /** @nullable */
-  photoUrl: string | null;
+  photoUrl: string | null
   /** @nullable */
-  thumbUrl: string | null;
+  thumbUrl: string | null
   /** @nullable */
-  statusSince: string | null;
+  statusSince: string | null
   /**
-     * Dias completos desde `statusSince`.
-     * @minimum 0
-     */
-  daysOut: number;
+   * Dias completos desde `statusSince`.
+   * @minimum 0
+   */
+  daysOut: number
   /** `emprestado` ou `fora_de_casa`. */
-  type: LentNodeDtoType;
+  type: LentNodeDtoType
   /**
-     * Com quem / onde está.
-     * @nullable
-     */
-  statusNote: string | null;
+   * Com quem / onde está.
+   * @nullable
+   */
+  statusNote: string | null
   /** Caminho de origem, em texto. */
-  originPath: string;
-  originPathNodes: PathStepDto[];
+  originPath: string
+  originPathNodes: PathStepDto[]
 }

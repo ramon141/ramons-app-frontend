@@ -6,10 +6,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type SearchNodesKind = typeof SearchNodesKind[keyof typeof SearchNodesKind];
-
+export type SearchNodesKind =
+  (typeof SearchNodesKind)[keyof typeof SearchNodesKind]
 
 export const SearchNodesKind = {
   lugar: 'lugar',
   item: 'item',
-} as const;
+} as const

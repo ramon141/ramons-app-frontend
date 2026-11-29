@@ -9,12 +9,12 @@
 /**
  * Status próprio (um conteúdo emprestado, por exemplo, mantém o seu).
  */
-export type ContentNodeDtoStatus = typeof ContentNodeDtoStatus[keyof typeof ContentNodeDtoStatus];
-
+export type ContentNodeDtoStatus =
+  (typeof ContentNodeDtoStatus)[keyof typeof ContentNodeDtoStatus]
 
 export const ContentNodeDtoStatus = {
   no_lugar: 'no_lugar',
   fora_do_lugar: 'fora_do_lugar',
   emprestado: 'emprestado',
   fora_de_casa: 'fora_de_casa',
-} as const;
+} as const

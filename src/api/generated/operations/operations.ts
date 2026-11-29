@@ -5,28 +5,20 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import {
-  useMutation
-} from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query'
 import type {
   MutationFunction,
   QueryClient,
   UseMutationOptions,
-  UseMutationResult
-} from '@tanstack/react-query';
+  UseMutationResult,
+} from '@tanstack/react-query'
 
-import type {
-  ErrorResponse,
-  UndoResultDto
-} from '../model';
+import type { ErrorResponse, UndoResultDto } from '../model'
 
-import { apiClient } from '../../client';
-import type { ErrorType } from '../../client';
+import { apiClient } from '../../client'
+import type { ErrorType } from '../../client'
 
-
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
 export type undoOperationResponse200 = {
   data: UndoResultDto
@@ -48,20 +40,19 @@ export type undoOperationResponse409 = {
   status: 409
 }
 
-export type undoOperationResponseSuccess = (undoOperationResponse200) & {
-  headers: Headers;
-};
-export type undoOperationResponseError = (undoOperationResponse401 | undoOperationResponse404 | undoOperationResponse409) & {
-  headers: Headers;
-};
+export type undoOperationResponseSuccess = undoOperationResponse200 & {
+  headers: Headers
+}
+export type undoOperationResponseError = (
+  undoOperationResponse401 | undoOperationResponse404 | undoOperationResponse409
+) & {
+  headers: Headers
+}
 
-export type undoOperationResponse = (undoOperationResponseSuccess | undoOperationResponseError)
+export type undoOperationResponse =
+  undoOperationResponseSuccess | undoOperationResponseError
 
-export const getUndoOperationUrl = (undoToken: string,) => {
-
-
-
-
+export const getUndoOperationUrl = (undoToken: string) => {
   return `/operations/${undoToken}/undo`
 }
 
@@ -69,66 +60,86 @@ export const getUndoOperationUrl = (undoToken: string,) => {
  * Restaura `parentId`, `status`, `statusSince` e `statusNote` de todos os nós da operação, ou nada. 409 `UNDO_CONFLICT` se algum nó foi alterado ou excluído depois; 409 `ALREADY_UNDONE` se já foi desfeita. Exclusões não podem ser desfeitas (404).
  * @summary Desfaz uma operação (mover, status...)
  */
-export const undoOperation = async (undoToken: string, options?: Parameters<typeof apiClient>[1]): Promise<undoOperationResponse> => {
-
-  return apiClient<undoOperationResponse>(getUndoOperationUrl(undoToken),
-  {
+export const undoOperation = async (
+  undoToken: string,
+  options?: Parameters<typeof apiClient>[1],
+): Promise<undoOperationResponse> => {
+  return apiClient<undoOperationResponse>(getUndoOperationUrl(undoToken), {
     ...options,
-    method: 'POST'
+    method: 'POST',
+  })
+}
 
+export const getUndoOperationMutationKey = () => ['undoOperation'] as const
 
+export const getUndoOperationMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof undoOperation>>,
+    TError,
+    UndoOperationMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiClient>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof undoOperation>>,
+  TError,
+  UndoOperationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUndoOperationMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof undoOperation>>,
+    UndoOperationMutationVariables
+  > = (props) => {
+    const { undoToken } = props ?? {}
+
+    return undoOperation(undoToken, requestOptions)
   }
-);}
 
+  return { mutationFn, ...mutationOptions }
+}
 
+export type UndoOperationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof undoOperation>>
+>
 
+export type UndoOperationMutationError = ErrorType<ErrorResponse>
+export type UndoOperationMutationVariables = { undoToken: string }
 
-
-export const getUndoOperationMutationKey = () => ['undoOperation'] as const;
-
-export const getUndoOperationMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoOperation>>, TError,UndoOperationMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof undoOperation>>, TError,UndoOperationMutationVariables, TContext> => {
-
-const mutationKey = getUndoOperationMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof undoOperation>>, UndoOperationMutationVariables> = (props) => {
-          const {undoToken} = props ?? {};
-
-          return  undoOperation(undoToken,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UndoOperationMutationResult = NonNullable<Awaited<ReturnType<typeof undoOperation>>>
-
-    export type UndoOperationMutationError = ErrorType<ErrorResponse>
-    export type UndoOperationMutationVariables = {undoToken: string}
-
-    /**
+/**
  * Restaura `parentId`, `status`, `statusSince` e `statusNote` de todos os nós da operação, ou nada. 409 `UNDO_CONFLICT` se algum nó foi alterado ou excluído depois; 409 `ALREADY_UNDONE` se já foi desfeita. Exclusões não podem ser desfeitas (404).
  * @summary Desfaz uma operação (mover, status...)
  */
-export const useUndoOperation = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof undoOperation>>, TError,UndoOperationMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof undoOperation>>,
-        TError,
-        UndoOperationMutationVariables,
-        TContext
-      > => {
-      return useMutation(getUndoOperationMutationOptions(options), queryClient);
-    }
+export const useUndoOperation = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof undoOperation>>,
+      TError,
+      UndoOperationMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof undoOperation>>,
+  TError,
+  UndoOperationMutationVariables,
+  TContext
+> => {
+  return useMutation(getUndoOperationMutationOptions(options), queryClient)
+}

@@ -11,8 +11,8 @@
  */
 export interface ErrorDetail {
   /** Caminho do campo (ex.: `/name`). */
-  campo: string;
-  mensagem: string;
+  campo: string
+  mensagem: string
   /** Ex.: `required`, `enum`, `type`, `invalid`. */
-  codigo: string;
+  codigo: string
 }

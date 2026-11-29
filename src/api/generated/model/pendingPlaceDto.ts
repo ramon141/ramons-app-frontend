@@ -5,17 +5,17 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { NodeRefDto } from './nodeRefDto';
+import type { NodeRefDto } from './nodeRefDto'
 
 /**
  * Lugar com pendência, com o caminho
  */
 export interface PendingPlaceDto {
-  id: number;
-  name: string;
+  id: number
+  name: string
   /** @nullable */
-  thumbUrl: string | null;
-  path: NodeRefDto[];
+  thumbUrl: string | null
+  path: NodeRefDto[]
   /** O caminho em texto, sem o próprio lugar. */
-  pathText: string;
+  pathText: string
 }

@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import type { Variants } from 'motion/react'
 import type { ReactNode } from 'react'
 
+import type { NodeSelection } from '@/components/node-selection'
 import { ItemCard } from '@/components/item-card'
 import type { NodeCardData } from '@/components/node-card'
 import { PlaceCard } from '@/components/place-card'
@@ -28,11 +29,17 @@ type NodeGridProps = {
   nodes: NodeCardData[]
   /** Menu "⋮" de cada card (ex.: ações de status). */
   renderMenu?: (node: NodeCardData) => ReactNode
+  selection?: NodeSelection
   className?: string
 }
 
 /** Grade de cards quadrados: 2 colunas no celular, até 5 no computador. */
-export function NodeGrid({ nodes, renderMenu, className }: NodeGridProps) {
+export function NodeGrid({
+  nodes,
+  renderMenu,
+  selection,
+  className,
+}: NodeGridProps) {
   const { variants } = useMotion()
 
   return (
@@ -54,13 +61,29 @@ export function NodeGrid({ nodes, renderMenu, className }: NodeGridProps) {
           {node.kind === 'lugar' ? (
             <PlaceCard
               node={node}
-              menu={renderMenu?.(node)}
+              menu={selection?.active ? undefined : renderMenu?.(node)}
+              selection={
+                selection && {
+                  active: selection.active,
+                  selected: selection.isSelected(node.id),
+                  onToggle: () => selection.toggle(node.id),
+                  onLongPress: () => selection.start(node.id),
+                }
+              }
               className="h-full"
             />
           ) : (
             <ItemCard
               node={node}
-              menu={renderMenu?.(node)}
+              menu={selection?.active ? undefined : renderMenu?.(node)}
+              selection={
+                selection && {
+                  active: selection.active,
+                  selected: selection.isSelected(node.id),
+                  onToggle: () => selection.toggle(node.id),
+                  onLongPress: () => selection.start(node.id),
+                }
+              }
               className="h-full"
             />
           )}

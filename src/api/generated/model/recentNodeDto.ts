@@ -5,25 +5,25 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { NodeRefDto } from './nodeRefDto';
-import type { RecentNodeDtoAction } from './recentNodeDtoAction';
-import type { RecentNodeDtoKind } from './recentNodeDtoKind';
+import type { NodeRefDto } from './nodeRefDto'
+import type { RecentNodeDtoAction } from './recentNodeDtoAction'
+import type { RecentNodeDtoKind } from './recentNodeDtoKind'
 
 /**
  * Nó recente, com a última ação relevante sobre ele
  */
 export interface RecentNodeDto {
-  id: number;
-  kind: RecentNodeDtoKind;
-  name: string;
+  id: number
+  kind: RecentNodeDtoKind
+  name: string
   /** Última ação: cadastrado, editado, movido, tirado do lugar ou guardado. */
-  action: RecentNodeDtoAction;
+  action: RecentNodeDtoAction
   /** Texto da ação (pt-BR). */
-  actionLabel: string;
-  at: string;
+  actionLabel: string
+  at: string
   /** @nullable */
-  thumbUrl: string | null;
-  path: NodeRefDto[];
+  thumbUrl: string | null
+  path: NodeRefDto[]
   /** O caminho em texto. */
-  pathText: string;
+  pathText: string
 }

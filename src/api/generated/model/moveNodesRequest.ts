@@ -11,17 +11,17 @@
  */
 export interface MoveNodesRequest {
   /**
-     * Ids dos nós a mover (repetidos são ignorados).
-     * @minItems 1
-     * @maxItems 500
-     * @items.minimum 1
-     * @items.maximum 2147483647
-     */
-  nodeIds: number[];
+   * Ids dos nós a mover (repetidos são ignorados).
+   * @minItems 1
+   * @maxItems 500
+   * @items.minimum 1
+   * @items.maximum 2147483647
+   */
+  nodeIds: number[]
   /**
-     * Destino: um lugar ou um item que guarda coisas.
-     * @minimum 1
-     * @maximum 2147483647
-     */
-  targetId: number;
+   * Destino: um lugar ou um item que guarda coisas.
+   * @minimum 1
+   * @maximum 2147483647
+   */
+  targetId: number
 }

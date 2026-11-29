@@ -9,10 +9,10 @@
 /**
  * `emprestado` ou `fora_de_casa`.
  */
-export type LendNodesRequestType = typeof LendNodesRequestType[keyof typeof LendNodesRequestType];
-
+export type LendNodesRequestType =
+  (typeof LendNodesRequestType)[keyof typeof LendNodesRequestType]
 
 export const LendNodesRequestType = {
   emprestado: 'emprestado',
   fora_de_casa: 'fora_de_casa',
-} as const;
+} as const

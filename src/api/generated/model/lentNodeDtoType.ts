@@ -9,10 +9,10 @@
 /**
  * `emprestado` ou `fora_de_casa`.
  */
-export type LentNodeDtoType = typeof LentNodeDtoType[keyof typeof LentNodeDtoType];
-
+export type LentNodeDtoType =
+  (typeof LentNodeDtoType)[keyof typeof LentNodeDtoType]
 
 export const LentNodeDtoType = {
   emprestado: 'emprestado',
   fora_de_casa: 'fora_de_casa',
-} as const;
+} as const

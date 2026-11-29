@@ -5,20 +5,20 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { ContentNodeDtoKind } from './contentNodeDtoKind';
-import type { ContentNodeDtoStatus } from './contentNodeDtoStatus';
+import type { ContentNodeDtoKind } from './contentNodeDtoKind'
+import type { ContentNodeDtoStatus } from './contentNodeDtoStatus'
 
 export interface ContentNodeDto {
-  id: number;
-  kind: ContentNodeDtoKind;
-  name: string;
+  id: number
+  kind: ContentNodeDtoKind
+  name: string
   /** Status próprio (um conteúdo emprestado, por exemplo, mantém o seu). */
-  status: ContentNodeDtoStatus;
+  status: ContentNodeDtoStatus
   /**
-     * URL assinada da miniatura; nulo se não há foto.
-     * @nullable
-     */
-  thumbUrl: string | null;
+   * URL assinada da miniatura; nulo se não há foto.
+   * @nullable
+   */
+  thumbUrl: string | null
   /** Conteúdo direto: lugares antes de itens, A–Z. */
-  children: ContentNodeDto[];
+  children: ContentNodeDto[]
 }

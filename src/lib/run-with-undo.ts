@@ -1,7 +1,11 @@
 import { toast } from 'sonner'
 
 import { ApiError } from '@/api/client'
-import type { ErrorResponse, StatusResultDto } from '@/api/generated/model'
+import type {
+  ErrorResponse,
+  MoveResultDto,
+  StatusResultDto,
+} from '@/api/generated/model'
 import { undoOperation } from '@/api/generated/operations/operations'
 import { invalidateAfterTreeChange } from '@/api/query-keys'
 import { showUndoToast } from '@/components/undo-toast'
@@ -11,10 +15,12 @@ import { toastPromise } from '@/lib/toast-promise'
 /** Tempo que o "Desfazer" fica na tela. */
 export const UNDO_DURATION_MS = 5000
 
-/** Resposta de uma mutação que devolve `undoToken` (status, mover). */
+/** Resultado de uma mutação que devolve `undoToken` (status, mover). */
+export type UndoableResult = StatusResultDto | MoveResultDto
+
 type UndoableResponse = {
   status: number
-  data: StatusResultDto | ErrorResponse
+  data: UndoableResult | ErrorResponse
 }
 
 function undoErrorMessage(error: Error) {
@@ -50,7 +56,7 @@ export function undoWithToast(undoToken: string) {
  */
 export async function runWithUndo(
   mutation: Promise<UndoableResponse>,
-  message: string | ((result: StatusResultDto) => string),
+  message: string | ((result: UndoableResult) => string),
 ): Promise<boolean> {
   try {
     const response = await mutation

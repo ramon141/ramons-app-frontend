@@ -6,10 +6,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type NodeDtoKind = typeof NodeDtoKind[keyof typeof NodeDtoKind];
-
+export type NodeDtoKind = (typeof NodeDtoKind)[keyof typeof NodeDtoKind]
 
 export const NodeDtoKind = {
   lugar: 'lugar',
   item: 'item',
-} as const;
+} as const

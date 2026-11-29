@@ -10,7 +10,7 @@
  * Resultado de POST /operations/{undoToken}/undo
  */
 export interface UndoResultDto {
-  undoToken: string;
+  undoToken: string
   /** Nós que voltaram ao estado anterior. */
-  restoredIds: number[];
+  restoredIds: number[]
 }

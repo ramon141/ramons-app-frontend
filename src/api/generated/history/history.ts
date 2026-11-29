@@ -5,9 +5,7 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import {
-  useQuery
-} from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query'
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -17,8 +15,8 @@ import type {
   QueryKey,
   UndefinedInitialDataOptions,
   UseQueryOptions,
-  UseQueryResult
-} from '@tanstack/react-query';
+  UseQueryResult,
+} from '@tanstack/react-query'
 
 import type {
   ErrorResponse,
@@ -26,31 +24,31 @@ import type {
   HistoryPageDto,
   ListRecentParams,
   PendingDto,
-  RecentNodeDto
-} from '../model';
+  RecentNodeDto,
+} from '../model'
 
-import { apiClient } from '../../client';
-import type { ErrorType } from '../../client';
+import { apiClient } from '../../client'
+import type { ErrorType } from '../../client'
 
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
-
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
+const withQueryKey = <T extends object, K>(
+  query: T,
+  queryKey: K,
+): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K }
   for (const key of Object.keys(query)) {
     // The explicit queryKey always wins, matching the previous
     // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
+    if (key === 'queryKey') continue
     Object.defineProperty(result, key, {
       enumerable: true,
       configurable: true,
       get: () => (query as Record<string, unknown>)[key],
-    });
+    })
   }
-  return result;
-};
+  return result
+}
 
 export type getNodeHistoryResponse200 = {
   data: HistoryPageDto
@@ -72,129 +70,192 @@ export type getNodeHistoryResponse404 = {
   status: 404
 }
 
-export type getNodeHistoryResponseSuccess = (getNodeHistoryResponse200) & {
-  headers: Headers;
-};
-export type getNodeHistoryResponseError = (getNodeHistoryResponse400 | getNodeHistoryResponse401 | getNodeHistoryResponse404) & {
-  headers: Headers;
-};
+export type getNodeHistoryResponseSuccess = getNodeHistoryResponse200 & {
+  headers: Headers
+}
+export type getNodeHistoryResponseError = (
+  | getNodeHistoryResponse400
+  | getNodeHistoryResponse401
+  | getNodeHistoryResponse404
+) & {
+  headers: Headers
+}
 
-export type getNodeHistoryResponse = (getNodeHistoryResponseSuccess | getNodeHistoryResponseError)
+export type getNodeHistoryResponse =
+  getNodeHistoryResponseSuccess | getNodeHistoryResponseError
 
-export const getGetNodeHistoryUrl = (id: number,
-    params?: GetNodeHistoryParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getGetNodeHistoryUrl = (
+  id: number,
+  params?: GetNodeHistoryParams,
+) => {
+  const normalizedParams = new URLSearchParams()
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
     }
-  });
+  })
 
-  const stringifiedParams = normalizedParams.toString();
+  const stringifiedParams = normalizedParams.toString()
 
-  return stringifiedParams.length > 0 ? `/nodes/${id}/history?${stringifiedParams}` : `/nodes/${id}/history`
+  return stringifiedParams.length > 0
+    ? `/nodes/${id}/history?${stringifiedParams}`
+    : `/nodes/${id}/history`
 }
 
 /**
  * @summary Linha do tempo do nó, do mais recente ao mais antigo
  */
-export const getNodeHistory = async (id: number,
-    params?: GetNodeHistoryParams, options?: Parameters<typeof apiClient>[1]): Promise<getNodeHistoryResponse> => {
-
-  return apiClient<getNodeHistoryResponse>(getGetNodeHistoryUrl(id,params),
-  {
+export const getNodeHistory = async (
+  id: number,
+  params?: GetNodeHistoryParams,
+  options?: Parameters<typeof apiClient>[1],
+): Promise<getNodeHistoryResponse> => {
+  return apiClient<getNodeHistoryResponse>(getGetNodeHistoryUrl(id, params), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetNodeHistoryQueryKey = (id: number,
-    params?: GetNodeHistoryParams,) => {
-    return [
-    `/nodes/${id}/history`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getGetNodeHistoryQueryOptions = <TData = Awaited<ReturnType<typeof getNodeHistory>>, TError = ErrorType<ErrorResponse>>(id: number,
-    params?: GetNodeHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetNodeHistoryQueryKey(id,params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getNodeHistory>>> = ({ signal }) => getNodeHistory(id,params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+    method: 'GET',
+  })
 }
 
-export type GetNodeHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof getNodeHistory>>>
+export const getGetNodeHistoryQueryKey = (
+  id: number,
+  params?: GetNodeHistoryParams,
+) => {
+  return [`/nodes/${id}/history`, ...(params ? [params] : [])] as const
+}
+
+export const getGetNodeHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNodeHistory>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  params?: GetNodeHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetNodeHistoryQueryKey(id, params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getNodeHistory>>> = ({
+    signal,
+  }) => getNodeHistory(id, params, { signal, ...requestOptions })
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNodeHistory>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetNodeHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNodeHistory>>
+>
 export type GetNodeHistoryQueryError = ErrorType<ErrorResponse>
 
-
 /** @summary Linha do tempo do nó, do mais recente ao mais antigo */
-export function useGetNodeHistory<TData = Awaited<ReturnType<typeof getNodeHistory>>, TError = ErrorType<ErrorResponse>>(
- id: number,
-    params: undefined |  GetNodeHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>> & Pick<
+export function useGetNodeHistory<
+  TData = Awaited<ReturnType<typeof getNodeHistory>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  params: undefined | GetNodeHistoryParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>
+    > &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNodeHistory>>,
           TError,
           Awaited<ReturnType<typeof getNodeHistory>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
 /** @summary Linha do tempo do nó, do mais recente ao mais antigo */
-export function useGetNodeHistory<TData = Awaited<ReturnType<typeof getNodeHistory>>, TError = ErrorType<ErrorResponse>>(
- id: number,
-    params?: GetNodeHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>> & Pick<
+export function useGetNodeHistory<
+  TData = Awaited<ReturnType<typeof getNodeHistory>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  params?: GetNodeHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNodeHistory>>,
           TError,
           Awaited<ReturnType<typeof getNodeHistory>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Linha do tempo do nó, do mais recente ao mais antigo */
-export function useGetNodeHistory<TData = Awaited<ReturnType<typeof getNodeHistory>>, TError = ErrorType<ErrorResponse>>(
- id: number,
-    params?: GetNodeHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/** @summary Linha do tempo do nó, do mais recente ao mais antigo */
-export function useGetNodeHistory<TData = Awaited<ReturnType<typeof getNodeHistory>>, TError = ErrorType<ErrorResponse>>(
- id: number,
-    params?: GetNodeHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getGetNodeHistoryQueryOptions(id,params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
 }
+/** @summary Linha do tempo do nó, do mais recente ao mais antigo */
+export function useGetNodeHistory<
+  TData = Awaited<ReturnType<typeof getNodeHistory>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  params?: GetNodeHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+/** @summary Linha do tempo do nó, do mais recente ao mais antigo */
+export function useGetNodeHistory<
+  TData = Awaited<ReturnType<typeof getNodeHistory>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  id: number,
+  params?: GetNodeHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getNodeHistory>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getGetNodeHistoryQueryOptions(id, params, options)
 
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
 
-
-
-
+  return withQueryKey(query, queryOptions.queryKey)
+}
 
 export type getPendingResponse200 = {
   data: PendingDto
@@ -206,20 +267,17 @@ export type getPendingResponse401 = {
   status: 401
 }
 
-export type getPendingResponseSuccess = (getPendingResponse200) & {
-  headers: Headers;
-};
-export type getPendingResponseError = (getPendingResponse401) & {
-  headers: Headers;
-};
+export type getPendingResponseSuccess = getPendingResponse200 & {
+  headers: Headers
+}
+export type getPendingResponseError = getPendingResponse401 & {
+  headers: Headers
+}
 
-export type getPendingResponse = (getPendingResponseSuccess | getPendingResponseError)
+export type getPendingResponse =
+  getPendingResponseSuccess | getPendingResponseError
 
 export const getGetPendingUrl = () => {
-
-
-
-
   return `/pending`
 }
 
@@ -227,106 +285,145 @@ export const getGetPendingUrl = () => {
  * A raiz não entra em nenhuma das listas. Cada lugar vem com o caminho até o pai.
  * @summary Pendências: lugares sem foto e lugares vazios
  */
-export const getPending = async ( options?: Parameters<typeof apiClient>[1]): Promise<getPendingResponse> => {
-
-  return apiClient<getPendingResponse>(getGetPendingUrl(),
-  {
+export const getPending = async (
+  options?: Parameters<typeof apiClient>[1],
+): Promise<getPendingResponse> => {
+  return apiClient<getPendingResponse>(getGetPendingUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getGetPendingQueryKey = () => {
-    return [
-    `/pending`
-    ] as const;
-    }
-
-
-export const getGetPendingQueryOptions = <TData = Awaited<ReturnType<typeof getPending>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getGetPendingQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPending>>> = ({ signal }) => getPending({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+    method: 'GET',
+  })
 }
 
-export type GetPendingQueryResult = NonNullable<Awaited<ReturnType<typeof getPending>>>
-export type GetPendingQueryError = ErrorType<ErrorResponse>
+export const getGetPendingQueryKey = () => {
+  return [`/pending`] as const
+}
 
+export const getGetPendingQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPending>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiClient>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getGetPendingQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPending>>> = ({
+    signal,
+  }) => getPending({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPending>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetPendingQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPending>>
+>
+export type GetPendingQueryError = ErrorType<ErrorResponse>
 
 /**
  * A raiz não entra em nenhuma das listas. Cada lugar vem com o caminho até o pai.
  * @summary Pendências: lugares sem foto e lugares vazios
  */
-export function useGetPending<TData = Awaited<ReturnType<typeof getPending>>, TError = ErrorType<ErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>> & Pick<
+export function useGetPending<
+  TData = Awaited<ReturnType<typeof getPending>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>
+    > &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPending>>,
           TError,
           Awaited<ReturnType<typeof getPending>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
 /**
  * A raiz não entra em nenhuma das listas. Cada lugar vem com o caminho até o pai.
  * @summary Pendências: lugares sem foto e lugares vazios
  */
-export function useGetPending<TData = Awaited<ReturnType<typeof getPending>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>> & Pick<
+export function useGetPending<
+  TData = Awaited<ReturnType<typeof getPending>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPending>>,
           TError,
           Awaited<ReturnType<typeof getPending>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
 /**
  * A raiz não entra em nenhuma das listas. Cada lugar vem com o caminho até o pai.
  * @summary Pendências: lugares sem foto e lugares vazios
  */
-export function useGetPending<TData = Awaited<ReturnType<typeof getPending>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetPending<
+  TData = Awaited<ReturnType<typeof getPending>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
 /**
  * A raiz não entra em nenhuma das listas. Cada lugar vem com o caminho até o pai.
  * @summary Pendências: lugares sem foto e lugares vazios
  */
-export function useGetPending<TData = Awaited<ReturnType<typeof getPending>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
+export function useGetPending<
+  TData = Awaited<ReturnType<typeof getPending>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPending>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
   const queryOptions = getGetPendingQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return withQueryKey(query, queryOptions.queryKey)
 }
-
-
-
-
-
 
 export type listRecentResponse200 = {
   data: RecentNodeDto[]
@@ -343,132 +440,182 @@ export type listRecentResponse401 = {
   status: 401
 }
 
-export type listRecentResponseSuccess = (listRecentResponse200) & {
-  headers: Headers;
-};
-export type listRecentResponseError = (listRecentResponse400 | listRecentResponse401) & {
-  headers: Headers;
-};
+export type listRecentResponseSuccess = listRecentResponse200 & {
+  headers: Headers
+}
+export type listRecentResponseError = (
+  listRecentResponse400 | listRecentResponse401
+) & {
+  headers: Headers
+}
 
-export type listRecentResponse = (listRecentResponseSuccess | listRecentResponseError)
+export type listRecentResponse =
+  listRecentResponseSuccess | listRecentResponseError
 
-export const getListRecentUrl = (params?: ListRecentParams,) => {
-  const normalizedParams = new URLSearchParams();
+export const getListRecentUrl = (params?: ListRecentParams) => {
+  const normalizedParams = new URLSearchParams()
 
   Object.entries(params || {}).forEach(([key, value]) => {
-
     if (value !== undefined) {
       normalizedParams.append(key, value === null ? 'null' : String(value))
     }
-  });
+  })
 
-  const stringifiedParams = normalizedParams.toString();
+  const stringifiedParams = normalizedParams.toString()
 
-  return stringifiedParams.length > 0 ? `/recent?${stringifiedParams}` : `/recent`
+  return stringifiedParams.length > 0
+    ? `/recent?${stringifiedParams}`
+    : `/recent`
 }
 
 /**
  * Do histórico, sem repetir o nó (vale a ação mais recente). Nós excluídos ficam de fora.
  * @summary Nós mais recentes (cadastrados, editados, movidos, tirados ou guardados)
  */
-export const listRecent = async (params?: ListRecentParams, options?: Parameters<typeof apiClient>[1]): Promise<listRecentResponse> => {
-
-  return apiClient<listRecentResponse>(getListRecentUrl(params),
-  {
+export const listRecent = async (
+  params?: ListRecentParams,
+  options?: Parameters<typeof apiClient>[1],
+): Promise<listRecentResponse> => {
+  return apiClient<listRecentResponse>(getListRecentUrl(params), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getListRecentQueryKey = (params?: ListRecentParams,) => {
-    return [
-    `/recent`, ...(params ? [params] : [])
-    ] as const;
-    }
-
-
-export const getListRecentQueryOptions = <TData = Awaited<ReturnType<typeof listRecent>>, TError = ErrorType<ErrorResponse>>(params?: ListRecentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getListRecentQueryKey(params);
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listRecent>>> = ({ signal }) => listRecent(params, { signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+    method: 'GET',
+  })
 }
 
-export type ListRecentQueryResult = NonNullable<Awaited<ReturnType<typeof listRecent>>>
+export const getListRecentQueryKey = (params?: ListRecentParams) => {
+  return [`/recent`, ...(params ? [params] : [])] as const
+}
+
+export const getListRecentQueryOptions = <
+  TData = Awaited<ReturnType<typeof listRecent>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: ListRecentParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getListRecentQueryKey(params)
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listRecent>>> = ({
+    signal,
+  }) => listRecent(params, { signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listRecent>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListRecentQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listRecent>>
+>
 export type ListRecentQueryError = ErrorType<ErrorResponse>
 
-
 /**
  * Do histórico, sem repetir o nó (vale a ação mais recente). Nós excluídos ficam de fora.
  * @summary Nós mais recentes (cadastrados, editados, movidos, tirados ou guardados)
  */
-export function useListRecent<TData = Awaited<ReturnType<typeof listRecent>>, TError = ErrorType<ErrorResponse>>(
- params: undefined |  ListRecentParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>> & Pick<
+export function useListRecent<
+  TData = Awaited<ReturnType<typeof listRecent>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params: undefined | ListRecentParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>
+    > &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listRecent>>,
           TError,
           Awaited<ReturnType<typeof listRecent>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
 /**
  * Do histórico, sem repetir o nó (vale a ação mais recente). Nós excluídos ficam de fora.
  * @summary Nós mais recentes (cadastrados, editados, movidos, tirados ou guardados)
  */
-export function useListRecent<TData = Awaited<ReturnType<typeof listRecent>>, TError = ErrorType<ErrorResponse>>(
- params?: ListRecentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>> & Pick<
+export function useListRecent<
+  TData = Awaited<ReturnType<typeof listRecent>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: ListRecentParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listRecent>>,
           TError,
           Awaited<ReturnType<typeof listRecent>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Do histórico, sem repetir o nó (vale a ação mais recente). Nós excluídos ficam de fora.
- * @summary Nós mais recentes (cadastrados, editados, movidos, tirados ou guardados)
- */
-export function useListRecent<TData = Awaited<ReturnType<typeof listRecent>>, TError = ErrorType<ErrorResponse>>(
- params?: ListRecentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-/**
- * Do histórico, sem repetir o nó (vale a ação mais recente). Nós excluídos ficam de fora.
- * @summary Nós mais recentes (cadastrados, editados, movidos, tirados ou guardados)
- */
-export function useListRecent<TData = Awaited<ReturnType<typeof listRecent>>, TError = ErrorType<ErrorResponse>>(
- params?: ListRecentParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
-  const queryOptions = getListRecentQueryOptions(params,options)
-
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  return withQueryKey(query, queryOptions.queryKey);
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
 }
+/**
+ * Do histórico, sem repetir o nó (vale a ação mais recente). Nós excluídos ficam de fora.
+ * @summary Nós mais recentes (cadastrados, editados, movidos, tirados ou guardados)
+ */
+export function useListRecent<
+  TData = Awaited<ReturnType<typeof listRecent>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: ListRecentParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
+/**
+ * Do histórico, sem repetir o nó (vale a ação mais recente). Nós excluídos ficam de fora.
+ * @summary Nós mais recentes (cadastrados, editados, movidos, tirados ou guardados)
+ */
+export function useListRecent<
+  TData = Awaited<ReturnType<typeof listRecent>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  params?: ListRecentParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listRecent>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
+  const queryOptions = getListRecentQueryOptions(params, options)
 
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
 
-
-
-
-
+  return withQueryKey(query, queryOptions.queryKey)
+}

@@ -5,15 +5,15 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import type { HistoryEntryDto } from './historyEntryDto';
+import type { HistoryEntryDto } from './historyEntryDto'
 
 /**
  * Página da linha do tempo, do mais recente ao mais antigo
  */
 export interface HistoryPageDto {
-  items: HistoryEntryDto[];
-  total: number;
-  limit: number;
-  offset: number;
-  hasMore: boolean;
+  items: HistoryEntryDto[]
+  total: number
+  limit: number
+  offset: number
+  hasMore: boolean
 }

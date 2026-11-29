@@ -5,22 +5,25 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import * as zod from 'zod';
-
+import * as zod from 'zod'
 
 /**
  * Restaura `parentId`, `status`, `statusSince` e `statusNote` de todos os nós da operação, ou nada. 409 `UNDO_CONFLICT` se algum nó foi alterado ou excluído depois; 409 `ALREADY_UNDONE` se já foi desfeita. Exclusões não podem ser desfeitas (404).
  * @summary Desfaz uma operação (mover, status...)
  */
-export const undoOperationPathUndoTokenRegExp = new RegExp('^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$');
-
+export const undoOperationPathUndoTokenRegExp = new RegExp(
+  '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
+)
 
 export const UndoOperationParams = zod.object({
-  "undoToken": zod.uuid().regex(undoOperationPathUndoTokenRegExp)
+  undoToken: zod.uuid().regex(undoOperationPathUndoTokenRegExp),
 })
 
-export const UndoOperationResponse = zod.object({
-  "undoToken": zod.uuid(),
-  "restoredIds": zod.array(zod.int()).describe('Nós que voltaram ao estado anterior.')
-}).describe('Resultado de POST /operations/{undoToken}/undo')
-
+export const UndoOperationResponse = zod
+  .object({
+    undoToken: zod.uuid(),
+    restoredIds: zod
+      .array(zod.int())
+      .describe('Nós que voltaram ao estado anterior.'),
+  })
+  .describe('Resultado de POST /operations/{undoToken}/undo')

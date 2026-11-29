@@ -9,8 +9,8 @@
 /**
  * Ação registrada (ex.: movido).
  */
-export type HistoryEntryDtoAction = typeof HistoryEntryDtoAction[keyof typeof HistoryEntryDtoAction];
-
+export type HistoryEntryDtoAction =
+  (typeof HistoryEntryDtoAction)[keyof typeof HistoryEntryDtoAction]
 
 export const HistoryEntryDtoAction = {
   criado: 'criado',
@@ -28,4 +28,4 @@ export const HistoryEntryDtoAction = {
   emprestado: 'emprestado',
   fora_de_casa: 'fora_de_casa',
   devolvido: 'devolvido',
-} as const;
+} as const

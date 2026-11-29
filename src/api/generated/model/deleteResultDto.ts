@@ -10,9 +10,9 @@
  * Resultado de DELETE /nodes/{id}
  */
 export interface DeleteResultDto {
-  operationId: string;
+  operationId: string
   /** Ids excluídos (o nó e, com `delete_all`, seus descendentes). */
-  deletedIds: number[];
+  deletedIds: number[]
   /** Ids que subiram para o pai (com `move_up`). */
-  movedIds: number[];
+  movedIds: number[]
 }

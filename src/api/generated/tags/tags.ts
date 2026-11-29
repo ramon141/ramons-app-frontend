@@ -5,10 +5,7 @@
  * Backend do Ramon's App
  * OpenAPI spec version: 0.0.1
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query'
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -21,59 +18,77 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
-} from '@tanstack/react-query';
+  UseQueryResult,
+} from '@tanstack/react-query'
 
 import type {
   CreateTagRequest,
   ErrorResponse,
   TagDeleteResultDto,
   TagDto,
-  UpdateTagRequest
-} from '../model';
+  UpdateTagRequest,
+} from '../model'
 
-import { apiClient } from '../../client';
-import type { ErrorType , BodyType } from '../../client';
+import { apiClient } from '../../client'
+import type { ErrorType, BodyType } from '../../client'
 
+type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1]
 
-type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
-
-
-const getHeaders = (...sources: (RequestInit['headers'] | Record<string, string | number | boolean | bigint | readonly string[] | undefined>)[]) => {
-  const seen = new Set<string>();
-  const layers: [string, string | readonly string[]][][] = [];
+const getHeaders = (
+  ...sources: (
+    | RequestInit['headers']
+    | Record<
+        string,
+        string | number | boolean | bigint | readonly string[] | undefined
+      >
+  )[]
+) => {
+  const seen = new Set<string>()
+  const layers: [string, string | readonly string[]][][] = []
   for (const source of sources.reverse()) {
-    if (!source) continue;
-    const entries = source instanceof Headers
-      ? source.entries()
-      : Symbol.iterator in source
-        ? Array.from(source as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string])
-        : Object.entries<string | number | boolean | bigint | readonly string[] | undefined>(source);
-    const layer: [string, string | readonly string[]][] = [];
+    if (!source) continue
+    const entries =
+      source instanceof Headers
+        ? source.entries()
+        : Symbol.iterator in source
+          ? Array.from(
+              source as Iterable<Iterable<string>>,
+              (entry) => Array.from(entry) as [string, string],
+            )
+          : Object.entries<
+              string | number | boolean | bigint | readonly string[] | undefined
+            >(source)
+    const layer: [string, string | readonly string[]][] = []
     for (const [name, value] of entries) {
-      if (value !== undefined && !seen.has(name.toLowerCase())) layer.push([name, typeof value === 'object' ? value : String(value)]);
+      if (value !== undefined && !seen.has(name.toLowerCase()))
+        layer.push([name, typeof value === 'object' ? value : String(value)])
     }
-    for (const [name] of layer) seen.add(name.toLowerCase());
-    layers.push(layer);
+    for (const [name] of layer) seen.add(name.toLowerCase())
+    layers.push(layer)
   }
-  return Object.fromEntries(layers.reverse().flat()) as Extract<RequestInit['headers'], Record<string, unknown>>;
-};
+  return Object.fromEntries(layers.reverse().flat()) as Extract<
+    RequestInit['headers'],
+    Record<string, unknown>
+  >
+}
 
-
-const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKey: K } => {
-  const result = { queryKey } as T & { queryKey: K };
+const withQueryKey = <T extends object, K>(
+  query: T,
+  queryKey: K,
+): T & { queryKey: K } => {
+  const result = { queryKey } as T & { queryKey: K }
   for (const key of Object.keys(query)) {
     // The explicit queryKey always wins, matching the previous
     // `{ ...query, queryKey }` spread where it was set last.
-    if (key === 'queryKey') continue;
+    if (key === 'queryKey') continue
     Object.defineProperty(result, key, {
       enumerable: true,
       configurable: true,
       get: () => (query as Record<string, unknown>)[key],
-    });
+    })
   }
-  return result;
-};
+  return result
+}
 
 export type updateTagResponse200 = {
   data: TagDto
@@ -100,88 +115,118 @@ export type updateTagResponse422 = {
   status: 422
 }
 
-export type updateTagResponseSuccess = (updateTagResponse200) & {
-  headers: Headers;
-};
-export type updateTagResponseError = (updateTagResponse401 | updateTagResponse404 | updateTagResponse409 | updateTagResponse422) & {
-  headers: Headers;
-};
+export type updateTagResponseSuccess = updateTagResponse200 & {
+  headers: Headers
+}
+export type updateTagResponseError = (
+  | updateTagResponse401
+  | updateTagResponse404
+  | updateTagResponse409
+  | updateTagResponse422
+) & {
+  headers: Headers
+}
 
-export type updateTagResponse = (updateTagResponseSuccess | updateTagResponseError)
+export type updateTagResponse =
+  updateTagResponseSuccess | updateTagResponseError
 
-export const getUpdateTagUrl = (id: number,) => {
-
-
-
-
+export const getUpdateTagUrl = (id: number) => {
   return `/tags/${id}`
 }
 
 /**
  * @summary Renomeia e/ou troca a cor da etiqueta
  */
-export const updateTag = async (id: number,
-    updateTagRequest: UpdateTagRequest, options?: Parameters<typeof apiClient>[1]): Promise<updateTagResponse> => {
-
-  return apiClient<updateTagResponse>(getUpdateTagUrl(id),
-  {
+export const updateTag = async (
+  id: number,
+  updateTagRequest: UpdateTagRequest,
+  options?: Parameters<typeof apiClient>[1],
+): Promise<updateTagResponse> => {
+  return apiClient<updateTagResponse>(getUpdateTagUrl(id), {
     ...options,
     method: 'PATCH',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(updateTagRequest)
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(updateTagRequest),
+  })
+}
+
+export const getUpdateTagMutationKey = () => ['updateTag'] as const
+
+export const getUpdateTagMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateTag>>,
+    TError,
+    UpdateTagMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiClient>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateTag>>,
+  TError,
+  UpdateTagMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateTagMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateTag>>,
+    UpdateTagMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {}
+
+    return updateTag(id, data, requestOptions)
   }
-);}
 
+  return { mutationFn, ...mutationOptions }
+}
 
+export type UpdateTagMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateTag>>
+>
+export type UpdateTagMutationBody = BodyType<UpdateTagRequest>
+export type UpdateTagMutationError = ErrorType<ErrorResponse>
+export type UpdateTagMutationVariables = {
+  id: number
+  data: BodyType<UpdateTagRequest>
+}
 
-
-
-export const getUpdateTagMutationKey = () => ['updateTag'] as const;
-
-export const getUpdateTagMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTag>>, TError,UpdateTagMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof updateTag>>, TError,UpdateTagMutationVariables, TContext> => {
-
-const mutationKey = getUpdateTagMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateTag>>, UpdateTagMutationVariables> = (props) => {
-          const {id,data} = props ?? {};
-
-          return  updateTag(id,data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type UpdateTagMutationResult = NonNullable<Awaited<ReturnType<typeof updateTag>>>
-    export type UpdateTagMutationBody = BodyType<UpdateTagRequest>
-    export type UpdateTagMutationError = ErrorType<ErrorResponse>
-    export type UpdateTagMutationVariables = {id: number;data: BodyType<UpdateTagRequest>}
-
-    /** @summary Renomeia e/ou troca a cor da etiqueta */
-export const useUpdateTag = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateTag>>, TError,UpdateTagMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof updateTag>>,
-        TError,
-        UpdateTagMutationVariables,
-        TContext
-      > => {
-      return useMutation(getUpdateTagMutationOptions(options), queryClient);
-    }
-    export type deleteTagResponse200 = {
+/** @summary Renomeia e/ou troca a cor da etiqueta */
+export const useUpdateTag = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateTag>>,
+      TError,
+      UpdateTagMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateTag>>,
+  TError,
+  UpdateTagMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateTagMutationOptions(options), queryClient)
+}
+export type deleteTagResponse200 = {
   data: TagDeleteResultDto
   status: 200
 }
@@ -196,20 +241,19 @@ export type deleteTagResponse404 = {
   status: 404
 }
 
-export type deleteTagResponseSuccess = (deleteTagResponse200) & {
-  headers: Headers;
-};
-export type deleteTagResponseError = (deleteTagResponse401 | deleteTagResponse404) & {
-  headers: Headers;
-};
+export type deleteTagResponseSuccess = deleteTagResponse200 & {
+  headers: Headers
+}
+export type deleteTagResponseError = (
+  deleteTagResponse401 | deleteTagResponse404
+) & {
+  headers: Headers
+}
 
-export type deleteTagResponse = (deleteTagResponseSuccess | deleteTagResponseError)
+export type deleteTagResponse =
+  deleteTagResponseSuccess | deleteTagResponseError
 
-export const getDeleteTagUrl = (id: number,) => {
-
-
-
-
+export const getDeleteTagUrl = (id: number) => {
   return `/tags/${id}`
 }
 
@@ -217,70 +261,90 @@ export const getDeleteTagUrl = (id: number,) => {
  * Os nós não são alterados além de perderem a etiqueta (sem histórico).
  * @summary Exclui a etiqueta e a remove de todos os nós
  */
-export const deleteTag = async (id: number, options?: Parameters<typeof apiClient>[1]): Promise<deleteTagResponse> => {
-
-  return apiClient<deleteTagResponse>(getDeleteTagUrl(id),
-  {
+export const deleteTag = async (
+  id: number,
+  options?: Parameters<typeof apiClient>[1],
+): Promise<deleteTagResponse> => {
+  return apiClient<deleteTagResponse>(getDeleteTagUrl(id), {
     ...options,
-    method: 'DELETE'
+    method: 'DELETE',
+  })
+}
 
+export const getDeleteTagMutationKey = () => ['deleteTag'] as const
 
+export const getDeleteTagMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteTag>>,
+    TError,
+    DeleteTagMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiClient>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteTag>>,
+  TError,
+  DeleteTagMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteTagMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteTag>>,
+    DeleteTagMutationVariables
+  > = (props) => {
+    const { id } = props ?? {}
+
+    return deleteTag(id, requestOptions)
   }
-);}
 
+  return { mutationFn, ...mutationOptions }
+}
 
+export type DeleteTagMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteTag>>
+>
 
+export type DeleteTagMutationError = ErrorType<ErrorResponse>
+export type DeleteTagMutationVariables = { id: number }
 
-
-export const getDeleteTagMutationKey = () => ['deleteTag'] as const;
-
-export const getDeleteTagMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTag>>, TError,DeleteTagMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof deleteTag>>, TError,DeleteTagMutationVariables, TContext> => {
-
-const mutationKey = getDeleteTagMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteTag>>, DeleteTagMutationVariables> = (props) => {
-          const {id} = props ?? {};
-
-          return  deleteTag(id,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DeleteTagMutationResult = NonNullable<Awaited<ReturnType<typeof deleteTag>>>
-
-    export type DeleteTagMutationError = ErrorType<ErrorResponse>
-    export type DeleteTagMutationVariables = {id: number}
-
-    /**
+/**
  * Os nós não são alterados além de perderem a etiqueta (sem histórico).
  * @summary Exclui a etiqueta e a remove de todos os nós
  */
-export const useDeleteTag = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteTag>>, TError,DeleteTagMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof deleteTag>>,
-        TError,
-        DeleteTagMutationVariables,
-        TContext
-      > => {
-      return useMutation(getDeleteTagMutationOptions(options), queryClient);
-    }
-    export type createTagResponse201 = {
+export const useDeleteTag = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteTag>>,
+      TError,
+      DeleteTagMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteTag>>,
+  TError,
+  DeleteTagMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteTagMutationOptions(options), queryClient)
+}
+export type createTagResponse201 = {
   data: TagDto
   status: 201
 }
@@ -300,20 +364,19 @@ export type createTagResponse422 = {
   status: 422
 }
 
-export type createTagResponseSuccess = (createTagResponse201) & {
-  headers: Headers;
-};
-export type createTagResponseError = (createTagResponse401 | createTagResponse409 | createTagResponse422) & {
-  headers: Headers;
-};
+export type createTagResponseSuccess = createTagResponse201 & {
+  headers: Headers
+}
+export type createTagResponseError = (
+  createTagResponse401 | createTagResponse409 | createTagResponse422
+) & {
+  headers: Headers
+}
 
-export type createTagResponse = (createTagResponseSuccess | createTagResponseError)
+export type createTagResponse =
+  createTagResponseSuccess | createTagResponseError
 
 export const getCreateTagUrl = () => {
-
-
-
-
   return `/tags`
 }
 
@@ -321,70 +384,95 @@ export const getCreateTagUrl = () => {
  * Nome duplicado (sem acento/maiúscula): 409 `TAG_NAME_TAKEN`.
  * @summary Cria uma etiqueta
  */
-export const createTag = async (createTagRequest: CreateTagRequest, options?: Parameters<typeof apiClient>[1]): Promise<createTagResponse> => {
-
-  return apiClient<createTagResponse>(getCreateTagUrl(),
-  {
+export const createTag = async (
+  createTagRequest: CreateTagRequest,
+  options?: Parameters<typeof apiClient>[1],
+): Promise<createTagResponse> => {
+  return apiClient<createTagResponse>(getCreateTagUrl(), {
     ...options,
     method: 'POST',
-    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
-    body: JSON.stringify(createTagRequest)
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createTagRequest),
+  })
+}
+
+export const getCreateTagMutationKey = () => ['createTag'] as const
+
+export const getCreateTagMutationOptions = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createTag>>,
+    TError,
+    CreateTagMutationVariables,
+    TContext
+  >
+  request?: SecondParameter<typeof apiClient>
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createTag>>,
+  TError,
+  CreateTagMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateTagMutationKey()
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined }
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createTag>>,
+    CreateTagMutationVariables
+  > = (props) => {
+    const { data } = props ?? {}
+
+    return createTag(data, requestOptions)
   }
-);}
 
+  return { mutationFn, ...mutationOptions }
+}
 
+export type CreateTagMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createTag>>
+>
+export type CreateTagMutationBody = BodyType<CreateTagRequest>
+export type CreateTagMutationError = ErrorType<ErrorResponse>
+export type CreateTagMutationVariables = { data: BodyType<CreateTagRequest> }
 
-
-
-export const getCreateTagMutationKey = () => ['createTag'] as const;
-
-export const getCreateTagMutationOptions = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTag>>, TError,CreateTagMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
-): UseMutationOptions<Awaited<ReturnType<typeof createTag>>, TError,CreateTagMutationVariables, TContext> => {
-
-const mutationKey = getCreateTagMutationKey();
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
-
-
-
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createTag>>, CreateTagMutationVariables> = (props) => {
-          const {data} = props ?? {};
-
-          return  createTag(data,requestOptions)
-        }
-
-
-
-
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type CreateTagMutationResult = NonNullable<Awaited<ReturnType<typeof createTag>>>
-    export type CreateTagMutationBody = BodyType<CreateTagRequest>
-    export type CreateTagMutationError = ErrorType<ErrorResponse>
-    export type CreateTagMutationVariables = {data: BodyType<CreateTagRequest>}
-
-    /**
+/**
  * Nome duplicado (sem acento/maiúscula): 409 `TAG_NAME_TAKEN`.
  * @summary Cria uma etiqueta
  */
-export const useCreateTag = <TError = ErrorType<ErrorResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createTag>>, TError,CreateTagMutationVariables, TContext>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof createTag>>,
-        TError,
-        CreateTagMutationVariables,
-        TContext
-      > => {
-      return useMutation(getCreateTagMutationOptions(options), queryClient);
-    }
-    export type listTagsResponse200 = {
+export const useCreateTag = <
+  TError = ErrorType<ErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createTag>>,
+      TError,
+      CreateTagMutationVariables,
+      TContext
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createTag>>,
+  TError,
+  CreateTagMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateTagMutationOptions(options), queryClient)
+}
+export type listTagsResponse200 = {
   data: TagDto[]
   status: 200
 }
@@ -394,112 +482,146 @@ export type listTagsResponse401 = {
   status: 401
 }
 
-export type listTagsResponseSuccess = (listTagsResponse200) & {
-  headers: Headers;
-};
-export type listTagsResponseError = (listTagsResponse401) & {
-  headers: Headers;
-};
+export type listTagsResponseSuccess = listTagsResponse200 & {
+  headers: Headers
+}
+export type listTagsResponseError = listTagsResponse401 & {
+  headers: Headers
+}
 
-export type listTagsResponse = (listTagsResponseSuccess | listTagsResponseError)
+export type listTagsResponse = listTagsResponseSuccess | listTagsResponseError
 
 export const getListTagsUrl = () => {
-
-
-
-
   return `/tags`
 }
 
 /**
  * @summary Etiquetas, A–Z, com a contagem de uso
  */
-export const listTags = async ( options?: Parameters<typeof apiClient>[1]): Promise<listTagsResponse> => {
-
-  return apiClient<listTagsResponse>(getListTagsUrl(),
-  {
+export const listTags = async (
+  options?: Parameters<typeof apiClient>[1],
+): Promise<listTagsResponse> => {
+  return apiClient<listTagsResponse>(getListTagsUrl(), {
     ...options,
-    method: 'GET'
-
-
-  }
-);}
-
-
-
-
-
-export const getListTagsQueryKey = () => {
-    return [
-    `/tags`
-    ] as const;
-    }
-
-
-export const getListTagsQueryOptions = <TData = Awaited<ReturnType<typeof listTags>>, TError = ErrorType<ErrorResponse>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
-) => {
-
-const {query: queryOptions, request: requestOptions} = options ?? {};
-
-  const queryKey =  queryOptions?.queryKey ?? getListTagsQueryKey();
-
-
-
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listTags>>> = ({ signal }) => listTags({ signal, ...requestOptions });
-
-
-
-
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+    method: 'GET',
+  })
 }
 
-export type ListTagsQueryResult = NonNullable<Awaited<ReturnType<typeof listTags>>>
+export const getListTagsQueryKey = () => {
+  return [`/tags`] as const
+}
+
+export const getListTagsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listTags>>,
+  TError = ErrorType<ErrorResponse>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>
+  >
+  request?: SecondParameter<typeof apiClient>
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {}
+
+  const queryKey = queryOptions?.queryKey ?? getListTagsQueryKey()
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listTags>>> = ({
+    signal,
+  }) => listTags({ signal, ...requestOptions })
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listTags>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListTagsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listTags>>
+>
 export type ListTagsQueryError = ErrorType<ErrorResponse>
 
-
 /** @summary Etiquetas, A–Z, com a contagem de uso */
-export function useListTags<TData = Awaited<ReturnType<typeof listTags>>, TError = ErrorType<ErrorResponse>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>> & Pick<
+export function useListTags<
+  TData = Awaited<ReturnType<typeof listTags>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>
+    > &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listTags>>,
           TError,
           Awaited<ReturnType<typeof listTags>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
 /** @summary Etiquetas, A–Z, com a contagem de uso */
-export function useListTags<TData = Awaited<ReturnType<typeof listTags>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>> & Pick<
+export function useListTags<
+  TData = Awaited<ReturnType<typeof listTags>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>
+    > &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listTags>>,
           TError,
           Awaited<ReturnType<typeof listTags>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
 /** @summary Etiquetas, A–Z, com a contagem de uso */
-export function useListTags<TData = Awaited<ReturnType<typeof listTags>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListTags<
+  TData = Awaited<ReturnType<typeof listTags>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+}
 /** @summary Etiquetas, A–Z, com a contagem de uso */
-export function useListTags<TData = Awaited<ReturnType<typeof listTags>>, TError = ErrorType<ErrorResponse>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>>, request?: SecondParameter<typeof apiClient>}
- , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-
+export function useListTags<
+  TData = Awaited<ReturnType<typeof listTags>>,
+  TError = ErrorType<ErrorResponse>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listTags>>, TError, TData>
+    >
+    request?: SecondParameter<typeof apiClient>
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>
+} {
   const queryOptions = getListTagsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> }
 
-  return withQueryKey(query, queryOptions.queryKey);
+  return withQueryKey(query, queryOptions.queryKey)
 }
-
-
-
-
-
-

@@ -6,8 +6,8 @@
  * OpenAPI spec version: 0.0.1
  */
 
-export type NewTagRequestColor = typeof NewTagRequestColor[keyof typeof NewTagRequestColor];
-
+export type NewTagRequestColor =
+  (typeof NewTagRequestColor)[keyof typeof NewTagRequestColor]
 
 export const NewTagRequestColor = {
   verde: 'verde',
@@ -18,4 +18,4 @@ export const NewTagRequestColor = {
   rosa: 'rosa',
   ciano: 'ciano',
   cinza: 'cinza',
-} as const;
+} as const

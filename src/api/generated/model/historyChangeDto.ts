@@ -10,11 +10,11 @@
  * Um campo que mudou numa entrada do histórico
  */
 export interface HistoryChangeDto {
-  field: string;
+  field: string
   /** Nome do campo em pt-BR. */
-  label: string;
+  label: string
   /** @nullable */
-  before: string | null;
+  before: string | null
   /** @nullable */
-  after: string | null;
+  after: string | null
 }
