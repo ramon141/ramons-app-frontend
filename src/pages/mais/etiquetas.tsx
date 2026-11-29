@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { TagsScreen } from '@/features/tags/tags-screen'
 
 export default function LabelsPage() {
-  return <PagePlaceholder title="Etiquetas" />
+  return <TagsScreen />
 }

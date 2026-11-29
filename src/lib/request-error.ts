@@ -5,6 +5,7 @@ const MESSAGE_BY_CODE: Record<string, string> = {
   INVALID_TARGET:
     'Esse destino não serve: escolha um lugar ou item que guarda coisas e que não esteja dentro do que você está movendo.',
   ROOT_NOT_MOVABLE: 'A Casa (raiz) não pode ser movida.',
+  TAG_NAME_TAKEN: 'Já existe uma etiqueta com esse nome.',
 }
 
 /** Mensagem em português para qualquer falha de requisição. */

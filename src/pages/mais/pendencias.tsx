@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { PendingScreen } from '@/features/pending/pending-screen'
 
 export default function PendingPage() {
-  return <PagePlaceholder title="Pendências" />
+  return <PendingScreen />
 }

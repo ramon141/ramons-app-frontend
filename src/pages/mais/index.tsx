@@ -1,5 +1,5 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { MoreScreen } from '@/features/more/more-screen'
 
 export default function MorePage() {
-  return <PagePlaceholder title="Mais" />
+  return <MoreScreen />
 }
