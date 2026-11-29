@@ -1,5 +1,8 @@
-import { PagePlaceholder } from '@/components/page-placeholder'
+import { useParams } from 'react-router'
+
+import { HistoryScreen } from '@/features/history/history-screen'
 
 export default function HistoryPage() {
-  return <PagePlaceholder title="Histórico" />
+  const { id } = useParams()
+  return <HistoryScreen id={Number(id)} />
 }
