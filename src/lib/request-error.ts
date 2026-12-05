@@ -17,7 +17,10 @@ export function getErrorMessageFromRequest(error: Error): string {
     if (byCode) return byCode
     if (error.status >= 500) return GENERIC_MESSAGE
     const detail = error.details?.[0]?.mensagem
-    return detail ? `${error.message} ${detail}` : error.message
+    // erro de um campo só costuma repetir a mensagem geral no detalhe
+    return detail && detail !== error.message
+      ? `${error.message} ${detail}`
+      : error.message
   }
   return GENERIC_MESSAGE
 }
