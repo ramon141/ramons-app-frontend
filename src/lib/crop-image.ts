@@ -21,12 +21,14 @@ export function disposeCanvas(canvas: HTMLCanvasElement) {
 }
 
 /**
- * Recorta `src` na área (em pixels da imagem) e devolve o Blob já comprimido
- * (lado ≤ 1600 px, WebP/JPEG ~0.8, < 1 MB).
+ * Recorta `src` na área e devolve o Blob já comprimido (lado ≤ 1600 px,
+ * WebP/JPEG ~0.8, < 1 MB). `rotation` é em graus, no sentido horário; a área é
+ * em pixels da caixa que envolve a imagem já girada.
  */
 export async function cropImageToBlob(
   src: string,
   area: CropArea,
+  rotation = 0,
 ): Promise<Blob> {
   const image = await loadImage(src)
   const scale = Math.min(1, MAX_SIDE / Math.max(area.width, area.height))
@@ -40,17 +42,16 @@ export async function cropImageToBlob(
   if (!context) throw new Error('Canvas indisponível.')
 
   try {
-    context.drawImage(
-      image,
-      area.x,
-      area.y,
-      area.width,
-      area.height,
-      0,
-      0,
-      width,
-      height,
-    )
+    const radians = (rotation * Math.PI) / 180
+    const sin = Math.abs(Math.sin(radians))
+    const cos = Math.abs(Math.cos(radians))
+    const rotatedWidth = image.naturalWidth * cos + image.naturalHeight * sin
+    const rotatedHeight = image.naturalWidth * sin + image.naturalHeight * cos
+
+    context.scale(width / area.width, height / area.height)
+    context.translate(rotatedWidth / 2 - area.x, rotatedHeight / 2 - area.y)
+    context.rotate(radians)
+    context.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2)
     return await encodeCanvas(canvas)
   } finally {
     disposeCanvas(canvas)

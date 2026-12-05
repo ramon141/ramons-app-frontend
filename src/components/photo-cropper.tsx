@@ -1,4 +1,4 @@
-import { ImagePlus, Loader2, X } from 'lucide-react'
+import { ImagePlus, Loader2, RotateCw, X } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import Cropper from 'react-easy-crop'
@@ -28,16 +28,22 @@ export function PhotoCropper({
   const motionConfig = useMotion()
   const [crop, setCrop] = useState({ x: 0, y: 0 })
   const [zoom, setZoom] = useState(MIN_ZOOM)
+  const [rotation, setRotation] = useState(0)
   const [area, setArea] = useState<CropArea | null>(null)
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
+
+  function rotate() {
+    setRotation((current) => (current + 90) % 360)
+    setCrop({ x: 0, y: 0 })
+  }
 
   async function confirm() {
     if (!area || busy) return
     setBusy(true)
     setFailed(false)
     try {
-      onConfirm(await cropImageToBlob(src, area))
+      onConfirm(await cropImageToBlob(src, area, rotation))
     } catch {
       setFailed(true)
     } finally {
@@ -81,6 +87,7 @@ export function PhotoCropper({
           image={src}
           crop={crop}
           zoom={zoom}
+          rotation={rotation}
           minZoom={MIN_ZOOM}
           maxZoom={MAX_ZOOM}
           aspect={1}
@@ -93,6 +100,18 @@ export function PhotoCropper({
       </div>
 
       <footer className="space-y-4 px-page pt-4 pb-safe-4">
+        <div className="flex justify-center">
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={rotate}
+            disabled={busy}
+            aria-label="Girar foto 90 graus"
+            className="h-tap text-scrim-foreground hover:bg-scrim-foreground/10 hover:text-scrim-foreground"
+          >
+            <RotateCw aria-hidden /> Girar
+          </Button>
+        </div>
         <label className="flex h-tap items-center gap-3 text-sm">
           <span className="w-12 shrink-0 text-scrim-foreground/70">Zoom</span>
           <input
