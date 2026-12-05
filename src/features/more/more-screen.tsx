@@ -35,7 +35,7 @@ export function MoreScreen() {
   })
 
   return (
-    <main>
+    <main className="flex min-h-[calc(100dvh-5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex-col">
       <PageHeader title="Mais" />
       <motion.ul
         variants={variants(stagger)}
@@ -70,6 +70,10 @@ export function MoreScreen() {
           onClick={() => setConfirming(true)}
         />
       </motion.ul>
+
+      <p className="mt-auto px-page py-4 text-center text-xs text-muted-foreground">
+        Versão {__APP_VERSION__}
+      </p>
 
       <ConfirmSheet
         open={confirming}
