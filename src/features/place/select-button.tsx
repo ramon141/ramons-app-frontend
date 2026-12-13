@@ -15,8 +15,13 @@ export function SelectButton({
 }) {
   if (hidden || selection.active) return null
   return (
-    <Button variant="ghost" onClick={selection.begin}>
-      <CheckSquare aria-hidden /> Selecionar
+    <Button
+      variant="ghost"
+      size="icon"
+      aria-label="Selecionar"
+      onClick={selection.begin}
+    >
+      <CheckSquare aria-hidden />
     </Button>
   )
 }
