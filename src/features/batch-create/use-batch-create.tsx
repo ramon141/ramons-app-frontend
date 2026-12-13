@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { createPortal } from 'react-dom'
 import { toast } from 'sonner'
 
 import type { NodeRefDto } from '@/api/generated/model'
@@ -134,29 +135,33 @@ export function useBatchCreate(
   const node = (
     <>
       {picker.portal}
-      <AnimatePresence>
-        {isOpen && (
-          <BatchCreateScreen
-            key="batch"
-            entries={queue.entries}
-            counts={queue.counts}
-            current={current}
-            place={place}
-            created={savedContainers(queue.entries)}
-            lastParent={lastParent}
-            preparing={picker.preparing}
-            finishing={finishing}
-            onTakePhoto={picker.openCamera}
-            onGallery={picker.openGallery}
-            onSave={(draft) => save(draft, false)}
-            onSaveAndFinish={(draft) => save(draft, true)}
-            onFinish={finish}
-            onDiscardCurrentAndFinish={discardCurrentAndFinish}
-            onRetry={queue.retry}
-            onDiscard={queue.discard}
-          />
-        )}
-      </AnimatePresence>
+      {createPortal(
+        // no body: o z-index da transição de tela prenderia a tela sob as abas
+        <AnimatePresence>
+          {isOpen && (
+            <BatchCreateScreen
+              key="batch"
+              entries={queue.entries}
+              counts={queue.counts}
+              current={current}
+              place={place}
+              created={savedContainers(queue.entries)}
+              lastParent={lastParent}
+              preparing={picker.preparing}
+              finishing={finishing}
+              onTakePhoto={picker.openCamera}
+              onGallery={picker.openGallery}
+              onSave={(draft) => save(draft, false)}
+              onSaveAndFinish={(draft) => save(draft, true)}
+              onFinish={finish}
+              onDiscardCurrentAndFinish={discardCurrentAndFinish}
+              onRetry={queue.retry}
+              onDiscard={queue.discard}
+            />
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </>
   )
 

@@ -57,6 +57,7 @@ export function Fab({
       </AnimatePresence>
 
       <div
+        data-fab
         className={cn(
           'fixed right-app bottom-above-nav z-50 flex flex-col items-end gap-3',
           className,

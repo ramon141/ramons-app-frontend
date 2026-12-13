@@ -6,6 +6,7 @@ import { Breadcrumb } from '@/components/breadcrumb'
 import { Fab } from '@/components/fab'
 import { PageHeader } from '@/components/page-header'
 import { EditNodeSheet } from '@/features/edit-node/edit-node-sheet'
+import { HomeHeader } from '@/features/home/home-header'
 import { useBatchCreate } from '@/features/batch-create/use-batch-create'
 import { useNewItem } from '@/features/node-form/use-new-item'
 import { useNewPlace } from '@/features/node-form/use-new-place'
@@ -83,44 +84,49 @@ export function PlaceView({ id }: { id: number }) {
     { id: place.id, name: place.name, kind: place.kind },
   ]
 
-  return (
-    <div className={cn(place.isRoot && 'bg-gradient-soft')}>
-      <PageHeader
-        title={place.name}
-        subtitle={subtitleOf(children.data, place.childrenCount)}
-        back={parentHref(place)}
-        actions={
-          <>
-            <SelectButton
-              selection={selection}
-              hidden={!children.data || children.data.length === 0}
-            />
-            <PlaceActionsMenu
-              actions={{
-                ...actions,
-                ...statusFlow.handlersFor(place),
-                onDelete: () =>
-                  deleteFlow.open([{ id: place.id, name: place.name }]),
-                onMove: () =>
-                  moveFlow.open([
-                    {
-                      id: place.id,
-                      name: place.name,
-                      status: place.status,
-                      parentId: place.parentId,
-                    },
-                  ]),
-              }}
-              isRoot={place.isRoot}
-              status={place.status}
-            />
-          </>
-        }
-        className="bg-transparent"
+  const headerActions = (
+    <>
+      <SelectButton
+        selection={selection}
+        hidden={!children.data || children.data.length === 0}
       />
+      <PlaceActionsMenu
+        actions={{
+          ...actions,
+          ...statusFlow.handlersFor(place),
+          onDelete: () => deleteFlow.open([{ id: place.id, name: place.name }]),
+          onMove: () =>
+            moveFlow.open([
+              {
+                id: place.id,
+                name: place.name,
+                status: place.status,
+                parentId: place.parentId,
+              },
+            ]),
+        }}
+        isRoot={place.isRoot}
+        status={place.status}
+      />
+    </>
+  )
+
+  return (
+    <div>
+      {place.isRoot ? (
+        <HomeHeader actions={headerActions} />
+      ) : (
+        <PageHeader
+          title={place.name}
+          subtitle={subtitleOf(children.data, place.childrenCount)}
+          back={parentHref(place)}
+          actions={headerActions}
+          className="rounded-b-3xl bg-gradient-primary py-4 text-primary-foreground shadow-md [&_.text-muted-foreground]:text-primary-foreground/80"
+        />
+      )}
       {!place.isRoot && <Breadcrumb items={trail} className="px-page pb-2" />}
 
-      <div className={cn('pt-2', selection.active && 'pb-44')}>
+      <div className={cn('pt-6', selection.active && 'pb-44')}>
         <PlaceCover place={place} />
         <NodeChildren
           id={id}

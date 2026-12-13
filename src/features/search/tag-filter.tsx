@@ -29,7 +29,7 @@ export function TagFilter({ selected, onChange }: TagFilterProps) {
     <div
       role="group"
       aria-label="Filtrar por etiquetas"
-      className="-mx-page no-scrollbar flex gap-2 overflow-x-auto px-page"
+      className="-mx-page no-scrollbar flex gap-2 overflow-x-auto px-page py-1"
     >
       {tags.data.map((tag) => {
         const active = selected.includes(tag.id)
@@ -41,7 +41,7 @@ export function TagFilter({ selected, onChange }: TagFilterProps) {
             aria-pressed={active}
             onClick={() => toggle(tag.id)}
             className={cn(
-              'inline-flex min-h-tap shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium transition-shadow outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+              'inline-flex min-h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-sm font-medium transition-shadow outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
               colors.soft,
               active && 'ring-2 ring-foreground/70',
             )}

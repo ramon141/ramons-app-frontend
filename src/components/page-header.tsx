@@ -28,7 +28,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'sticky top-0 z-30 flex items-center gap-2 bg-background/90 px-page py-2 backdrop-blur-sm',
+        'sticky top-0 z-30 flex items-center gap-2 bg-background/90 px-page py-3 backdrop-blur-sm',
         className,
       )}
     >
